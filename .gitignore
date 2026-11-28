@@ -38,3 +38,8 @@ Thumbs.db
 # Cache
 .eslintcache
 *.tsbuildinfo
+
+# Rapports Playwright
+playwright-report/
+test-results/
+blob-report/
