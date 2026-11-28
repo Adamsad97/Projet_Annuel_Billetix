@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { translate } from "@/lib/i18n/translate";
 import { fictionalTickets, findFictionalEvent, searchFictionalEvents } from "./catalogue";
 
 describe("catalogue fictif", () => {
@@ -22,5 +23,15 @@ describe("catalogue fictif", () => {
     expect(event?.title).toBe("Jazz à l'Olympia");
     expect(fictionalTickets(event!.id)).toHaveLength(2);
     expect(findFictionalEvent("inconnu")).toBeNull();
+  });
+
+  it("traduit les textes fictifs en anglais", () => {
+    const event = findFictionalEvent("jazz-a-l-olympia");
+    expect(translate("en", event!.title)).toBe("Jazz at the Olympia");
+    expect(translate("en", event!.description)).not.toBe(event!.description);
+    expect(translate("en", "Placement libre")).toBe("General admission");
+    expect(translate("en", "Ouverture des portes une heure avant le début.")).toBe(
+      "Doors open one hour before the start.",
+    );
   });
 });

@@ -68,16 +68,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const event = await loadEvent(id).catch(() => null);
   const tr = translatorFor(await getLocale());
   if (!event) return { title: tr("Événement introuvable — BilleTix") };
-  const description = event.description.replace(/\s+/g, " ").trim().slice(0, 160);
+  const description = tr(event.description).replace(/\s+/g, " ").trim().slice(0, 160);
   // Adresse de référence : le lien lisible (slug), quel que soit le lien utilisé.
   const path = `/evenements/${event.slug ?? event.id}`;
   return {
-    title: `${event.title} — BilleTix`,
+    title: `${tr(event.title)} — BilleTix`,
     description,
     alternates: { canonical: path },
     openGraph: {
       ...SHARED_OPEN_GRAPH,
-      title: event.title,
+      title: tr(event.title),
       description,
       url: path,
       images: event.poster_url ? [{ url: event.poster_url }] : undefined,

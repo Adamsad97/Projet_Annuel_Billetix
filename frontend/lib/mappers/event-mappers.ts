@@ -125,9 +125,9 @@ export function apiEventToFeatured(
   return {
     id: event.id,
     slug: event.slug,
-    title: event.title,
-    venueName: event.venue_name,
-    city: event.venue_city,
+    title: tr(event.title),
+    venueName: tr(event.venue_name),
+    city: tr(event.venue_city),
     country: event.venue_country,
     posterUrl: event.poster_url,
     coverUrl: event.cover_url ?? null,
@@ -165,7 +165,7 @@ export function apiEventToDetail(
     .filter((c) => c.is_active && c.visibility === "PUBLIC")
     .map((c) => ({
       id: c.id,
-      label: c.name,
+      label: tr(c.name),
       // Prix payé par le client (TVA incluse) — le HT sert au détail de la TVA.
       price: Number(c.price_ttc),
       priceHt: Number(c.price_ht),
@@ -173,16 +173,18 @@ export function apiEventToDetail(
       maxPerOrder: c.max_per_order,
     }));
 
-  const addressParts = [event.venue_address_line1, event.venue_address_line2].filter(Boolean);
+  const addressParts = [event.venue_address_line1, event.venue_address_line2].filter((part): part is string =>
+    Boolean(part),
+  );
 
   return {
     id: event.id,
     categoryLabel: tr(display.label),
     categoryEmoji: display.emoji,
-    title: event.title,
-    venueName: event.venue_name,
+    title: tr(event.title),
+    venueName: tr(event.venue_name),
     dateLabel: `${dateFormat(FULL_DATE, locale).format(start)} — ${dateFormat(TIME, locale).format(start)}`,
-    address: `${addressParts.join(", ")}, ${event.venue_postal_code} ${event.venue_city}`,
+    address: `${addressParts.map((part) => tr(part)).join(", ")}, ${event.venue_postal_code} ${tr(event.venue_city)}`,
     latitude: event.venue_latitude !== null ? Number(event.venue_latitude) : null,
     longitude: event.venue_longitude !== null ? Number(event.venue_longitude) : null,
     city: `${event.venue_name}, ${event.venue_city}`,
@@ -192,8 +194,10 @@ export function apiEventToDetail(
     statusLabel: tr("Validé"),
     heroEmoji: display.emoji,
     band: meta.band,
-    description: event.description,
-    accessConditions: event.access_conditions ?? tr("Aucune condition d'accès particulière."),
+    description: tr(event.description),
+    accessConditions: event.access_conditions
+      ? tr(event.access_conditions)
+      : tr("Aucune condition d'accès particulière."),
     tickets,
     posterUrl: event.poster_url,
     dateRangeLabel: (() => {
