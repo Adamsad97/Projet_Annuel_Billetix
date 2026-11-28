@@ -1,7 +1,8 @@
 // Client des catégories d'événement gérées par l'admin (GET et CRUD /events/categories).
 
 import { getApiBaseUrl } from "./base-url";
-import { eventsQueryString, type ListEventsParams } from "./events";
+import { FICTIONAL_CATEGORIES, fictionalCategoryCounts } from "@/lib/demo/catalogue";
+import { eventsQueryString, useFictionalCatalogue, type ListEventsParams } from "./events";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
 import { ApiError, extractErrorMessage } from "./http-error";
 import { t } from "@/lib/i18n/translate";
@@ -39,12 +40,14 @@ async function getPublicJson<T>(path: string): Promise<T> {
 }
 
 /** Catégories actives, pour le dropdown organisateur et les filtres catalogue. */
-export function listCategories(): Promise<ApiCategory[]> {
+export async function listCategories(): Promise<ApiCategory[]> {
+  if (await useFictionalCatalogue()) return FICTIONAL_CATEGORIES;
   return getPublicJson<ApiCategory[]>("/events/categories");
 }
 
 /** Nombre d'événements par catégorie selon les autres filtres choisis. */
-export function getCategoryCounts(filters: ListEventsParams = {}): Promise<Record<string, number>> {
+export async function getCategoryCounts(filters: ListEventsParams = {}): Promise<Record<string, number>> {
+  if (await useFictionalCatalogue()) return fictionalCategoryCounts(filters);
   return getPublicJson<Record<string, number>>(`/events/categories/counts${eventsQueryString(filters)}`);
 }
 

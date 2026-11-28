@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getApiBaseUrl } from "@/lib/api/base-url";
-import type { ApiEvent, ListEventsResult } from "@/lib/api/events";
+import { listPublishedEvents, type ApiEvent, type ListEventsResult } from "@/lib/api/events";
 import { eventPath } from "@/lib/format/event-path";
 import { PUBLIC_PATHS } from "@/lib/seo/routes";
 import { SITE_URL } from "@/lib/site-url";
@@ -13,14 +12,11 @@ const MAX_PAGES = 20;
 async function publishedEvents(): Promise<ApiEvent[]> {
   const events: ApiEvent[] = [];
   const seen = new Set<string>();
-  const base = getApiBaseUrl();
 
   for (let page = 1; page <= MAX_PAGES; page++) {
     let body: ListEventsResult;
     try {
-      const response = await fetch(`${base}/events?page=${page}`, { cache: "no-store" });
-      if (!response.ok) break;
-      body = (await response.json()) as ListEventsResult;
+      body = await listPublishedEvents({ page });
     } catch {
       break;
     }
