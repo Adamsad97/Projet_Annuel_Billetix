@@ -6,11 +6,7 @@ import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/http-error";
-import {
-  containsPersonalInfo,
-  evaluatePassword,
-  PERSONAL_INFO_ERROR,
-} from "@/lib/auth/password-policy";
+import { containsPersonalInfo, evaluatePassword, PERSONAL_INFO_ERROR } from "@/lib/auth/password-policy";
 import { ageInYears, underageMessage } from "@/lib/auth/age";
 import { useRegistrationPolicy } from "@/lib/auth/use-registration-policy";
 import { FormError } from "@/components/ui/alert";
@@ -93,11 +89,7 @@ export function SignupForm() {
       });
       setSuccess(true);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : t("Impossible de créer le compte, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Impossible de créer le compte, veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -110,11 +102,17 @@ export function SignupForm() {
           ✓
         </div>
         <h1 className="text-xl font-bold text-ink-1">{t("Compte créé !")}</h1>
-        <p className="mt-2 text-sm text-accent/70">{t("Cliquez sur le lien reçu par email pour activer votre compte, puis connectez-vous — l'accès n'est possible qu'une fois l'adresse vérifiée.")}</p>
+        <p className="mt-2 text-sm text-accent/70">
+          {t(
+            "Cliquez sur le lien reçu par email pour activer votre compte, puis connectez-vous — l'accès n'est possible qu'une fois l'adresse vérifiée.",
+          )}
+        </p>
         <Link
           href="/connexion"
           className={buttonClass("primary", "mt-5 inline-block rounded-full px-5 py-2.5 text-sm")}
-        >{t("Aller à la connexion →")}</Link>
+        >
+          {t("Aller à la connexion →")}
+        </Link>
       </div>
     );
   }
@@ -122,7 +120,8 @@ export function SignupForm() {
   return (
     <div className={cardClass("w-full max-w-md p-8")}>
       <div className="mb-6 text-center">
-        <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">{t("Créer un compte")}{" "}<span>✨</span>
+        <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
+          {t("Créer un compte")} <span>✨</span>
         </h1>
         <p className="mt-1 text-sm text-accent/70">{t("Retrouvez vos billets et vos commandes au même endroit.")}</p>
       </div>
@@ -135,6 +134,7 @@ export function SignupForm() {
             <button
               key={type.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setAccountType(type.id)}
               className={
                 isActive
@@ -143,13 +143,7 @@ export function SignupForm() {
               }
             >
               <span className="text-xl">{type.icon}</span>
-              <span
-                className={
-                  isActive
-                    ? "text-sm font-semibold text-accent"
-                    : "text-sm font-semibold text-ink-2"
-                }
-              >
+              <span className={isActive ? "text-sm font-semibold text-accent" : "text-sm font-semibold text-ink-2"}>
                 {t(type.label)}
               </span>
               <span className="text-xs text-ink-5">{t(type.description)}</span>
@@ -163,12 +157,16 @@ export function SignupForm() {
           href={`${API_URL}/auth/google`}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-hairline-2 bg-hairline-1 py-3 text-sm font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1"
         >
-          <span className="font-bold">G</span>{t("S'inscrire avec Google")}</a>
+          <span className="font-bold">G</span>
+          {t("S'inscrire avec Google")}
+        </a>
         <a
           href={`${API_URL}/auth/facebook`}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-hairline-2 bg-hairline-1 py-3 text-sm font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1"
         >
-          <span className="font-bold">f</span>{t("S'inscrire avec Facebook")}</a>
+          <span className="font-bold">f</span>
+          {t("S'inscrire avec Facebook")}
+        </a>
       </div>
 
       <div className="my-6 flex items-center gap-3">
@@ -177,11 +175,7 @@ export function SignupForm() {
         <div className="h-px flex-1 bg-hairline-2" />
       </div>
 
-      {error ? (
-        <FormError>
-          {error}
-        </FormError>
-      ) : null}
+      {error ? <FormError>{error}</FormError> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
@@ -238,13 +232,7 @@ export function SignupForm() {
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="jean@email.com"
-            className={fieldClass("px-4 py-3")}
-          />
+          <input type="email" name="email" required placeholder="jean@email.com" className={fieldClass("px-4 py-3")} />
         </label>
 
         <label className="flex flex-col gap-1.5">
@@ -273,26 +261,25 @@ export function SignupForm() {
           />
         </label>
 
-        <PasswordRequirements
-          rules={passwordRules}
-          password={password}
-          confirmPassword={confirmPassword}
-        />
+        <PasswordRequirements rules={passwordRules} password={password} confirmPassword={confirmPassword} />
 
         <button
           type="submit"
           disabled={loading || underage || !passwordValid || password !== confirmPassword}
-          className={buttonClass("primary", "mt-1 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+          className={buttonClass(
+            "primary",
+            "mt-1 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           {loading ? t("Création du compte…") : t("Créer mon compte →")}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-ink-5">{t("Déjà inscrit ?")}{" "}
-        <Link
-          href="/connexion"
-          className="font-medium text-link transition-colors hover:text-link-hover"
-        >{t("Se connecter")}</Link>
+      <p className="mt-5 text-center text-sm text-ink-5">
+        {t("Déjà inscrit ?")}{" "}
+        <Link href="/connexion" className="font-medium text-link transition-colors hover:text-link-hover">
+          {t("Se connecter")}
+        </Link>
       </p>
     </div>
   );
