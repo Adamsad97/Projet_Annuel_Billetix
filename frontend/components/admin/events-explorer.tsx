@@ -126,12 +126,23 @@ export function EventsExplorer() {
           <FilterMenu label={t("Catégorie")} value={categoryLabel} active={category !== ""} align="right">
             {(close) => (
               <div role="menu">
-                <FilterOption selected={category === ""} onSelect={() => { setCategory(""); close(); }}>{t("Toutes les catégories")}</FilterOption>
+                <FilterOption
+                  selected={category === ""}
+                  onSelect={() => {
+                    setCategory("");
+                    close();
+                  }}
+                >
+                  {t("Toutes les catégories")}
+                </FilterOption>
                 {categories.map((option) => (
                   <FilterOption
                     key={option.id}
                     selected={category === option.code}
-                    onSelect={() => { setCategory(option.code); close(); }}
+                    onSelect={() => {
+                      setCategory(option.code);
+                      close();
+                    }}
                   >
                     {t(option.label)}
                     {option.is_active ? "" : t(" (désactivée)")}
@@ -149,7 +160,14 @@ export function EventsExplorer() {
             {(close) => (
               <div role="menu">
                 {whenOptions.map((option) => (
-                  <FilterOption key={option.id} selected={when === option.id} onSelect={() => { setWhen(option.id); close(); }}>
+                  <FilterOption
+                    key={option.id}
+                    selected={when === option.id}
+                    onSelect={() => {
+                      setWhen(option.id);
+                      close();
+                    }}
+                  >
                     {t(option.label)}
                   </FilterOption>
                 ))}
@@ -176,16 +194,18 @@ export function EventsExplorer() {
       <div className="flex flex-wrap items-center gap-3">
         <FilterPills options={eventStatusFilters} active={status} onChange={setStatus} />
         {hasFilters ? (
-          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">{t("Réinitialiser")}</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">
+            {t("Réinitialiser")}
+          </button>
         ) : null}
       </div>
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {events ? (
-        <p className="text-sm text-ink-5" role="status">{(total > 1 ? t("{total} événements", { total }) : t("{total} événement", { total }))}</p>
+        <p className="text-sm text-ink-5" role="status">
+          {total > 1 ? t("{total} événements", { total }) : t("{total} événement", { total })}
+        </p>
       ) : null}
 
       <div className={cardClass("overflow-hidden")}>

@@ -21,9 +21,7 @@ export function OrderRow({ order }: { order: ProfileOrder }) {
         </p>
       </div>
 
-      <span
-        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}
-      >
+      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}>
         {t(badge.label)}
       </span>
     </Link>

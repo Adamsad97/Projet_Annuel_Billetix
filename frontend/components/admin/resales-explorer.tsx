@@ -50,7 +50,12 @@ export function ResalesExplorer() {
   // Recherche différée (300ms) pour éviter une requête à chaque frappe.
   useEffect(() => {
     const timeout = setTimeout(() => {
-      listResales({ status: status === "all" ? undefined : status, q: search.trim() || undefined, page, limit: PAGE_SIZE })
+      listResales({
+        status: status === "all" ? undefined : status,
+        q: search.trim() || undefined,
+        page,
+        limit: PAGE_SIZE,
+      })
         .then((result) => {
           setResales(result.data);
           setTotal(result.total);
@@ -108,8 +113,12 @@ export function ResalesExplorer() {
                 const badge = resaleStatusBadge[resale.status];
                 return (
                   <tr key={resale.id} className="border-b border-hairline-1 last:border-b-0">
-                    <td className="whitespace-nowrap px-5 py-3 text-ink-3">{dateTimeFormatter.format(new Date(resale.listed_at))}</td>
-                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-1">{resale.ticket_reference ?? "—"}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink-3">
+                      {dateTimeFormatter.format(new Date(resale.listed_at))}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-1">
+                      {resale.ticket_reference ?? "—"}
+                    </td>
                     <td className="px-5 py-3 text-ink-3">{resale.event_name ?? "—"}</td>
                     <td className="px-5 py-3">
                       <Badge tone={badge.className} size="md" className="whitespace-nowrap ring-1 ring-inset">
@@ -121,7 +130,9 @@ export function ResalesExplorer() {
                         type="button"
                         onClick={() => setSelected(resale)}
                         className="whitespace-nowrap rounded-lg bg-hairline-1 px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-                      >{t("Consulter")}</button>
+                      >
+                        {t("Consulter")}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -136,7 +147,9 @@ export function ResalesExplorer() {
       <DetailDialog
         open={selected !== null}
         title={selected ? t("Revente du billet {value}", { value: selected.ticket_reference ?? "" }) : ""}
-        subtitle={selected ? [selected.event_name, selected.ticket_category_name].filter(Boolean).join(" · ") : undefined}
+        subtitle={
+          selected ? [selected.event_name, selected.ticket_category_name].filter(Boolean).join(" · ") : undefined
+        }
         onClose={() => setSelected(null)}
       >
         {selected ? (
@@ -147,15 +160,29 @@ export function ResalesExplorer() {
               >
                 {t(resaleStatusBadge[selected.status].label)}
               </span>
-              <p className="mt-2 text-ink-4">{t("Mis en vente le {value}", { value: dateTimeFormatter.format(new Date(selected.listed_at)) })}</p>
-              {selected.sold_at ? <p className="text-ink-4">{t("Vendu le {value}", { value: dateTimeFormatter.format(new Date(selected.sold_at)) })}</p> : null}
+              <p className="mt-2 text-ink-4">
+                {t("Mis en vente le {value}", { value: dateTimeFormatter.format(new Date(selected.listed_at)) })}
+              </p>
+              {selected.sold_at ? (
+                <p className="text-ink-4">
+                  {t("Vendu le {value}", { value: dateTimeFormatter.format(new Date(selected.sold_at)) })}
+                </p>
+              ) : null}
               {selected.status === "RESERVED" && selected.reservation_expires_at ? (
-                <p className="text-ink-4">{t("Paiement en cours, réservation jusqu'au {value}", { value: dateTimeFormatter.format(new Date(selected.reservation_expires_at)) })}</p>
+                <p className="text-ink-4">
+                  {t("Paiement en cours, réservation jusqu'au {value}", {
+                    value: dateTimeFormatter.format(new Date(selected.reservation_expires_at)),
+                  })}
+                </p>
               ) : null}
             </DetailSection>
             <DetailSection title={t("Prix")}>
               <p className="font-medium text-ink-1">{currency.format(Number(selected.resale_price))}</p>
-              {selected.face_value !== null ? <p className="text-ink-4">{t("Valeur faciale : {value}", { value: currency.format(selected.face_value) })}</p> : null}
+              {selected.face_value !== null ? (
+                <p className="text-ink-4">
+                  {t("Valeur faciale : {value}", { value: currency.format(selected.face_value) })}
+                </p>
+              ) : null}
             </DetailSection>
             <DetailSection title={t("Vendeur")}>
               <Account account={selected.seller} />

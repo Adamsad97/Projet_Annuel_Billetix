@@ -27,9 +27,7 @@ export function FilterPills({
             }
           >
             {t(option.label)}
-            {option.count !== undefined ? (
-              <span className="ml-1.5 opacity-70">{option.count}</span>
-            ) : null}
+            {option.count !== undefined ? <span className="ml-1.5 opacity-70">{option.count}</span> : null}
           </button>
         );
       })}

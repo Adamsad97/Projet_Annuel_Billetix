@@ -11,9 +11,7 @@ function AdminNav({ active }: { active: string }) {
     <nav className="flex flex-col gap-6">
       {adminNavSections.map((section) => (
         <div key={section.id}>
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-6">
-            {t(section.label)}
-          </p>
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-6">{t(section.label)}</p>
           <div className="flex flex-col gap-0.5">
             {section.items.map((item) => {
               const isActive = item.href === active;
@@ -54,7 +52,9 @@ export function AdminSidebar({ active = "/admin" }: { active?: string }) {
   return (
     <>
       <details className="border-b border-hairline-1 px-4 py-3 lg:hidden">
-        <summary className="cursor-pointer list-none rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-hairline-1">{t("☰ Menu d'administration")}</summary>
+        <summary className="cursor-pointer list-none rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-hairline-1">
+          {t("☰ Menu d'administration")}
+        </summary>
         <div className="pt-3">
           <AdminNav active={active} />
         </div>

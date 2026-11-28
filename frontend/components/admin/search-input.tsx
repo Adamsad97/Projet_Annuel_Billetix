@@ -11,9 +11,7 @@ export function SearchInput({
 }) {
   return (
     <div className="relative w-full max-w-xs">
-      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-5">
-        🔍
-      </span>
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-5">🔍</span>
       <input
         type="text"
         value={value}

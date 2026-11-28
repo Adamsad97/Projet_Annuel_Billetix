@@ -87,7 +87,11 @@ export function FeaturedEvents({
   }, [paused, overflowing, step]);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 pb-20" aria-roledescription="carrousel" aria-label={t("Événements à la une")}>
+    <section
+      className="mx-auto max-w-7xl px-6 pb-20"
+      aria-roledescription="carrousel"
+      aria-label={t("Événements à la une")}
+    >
       <div className="mb-8">
         <EventFilterBar search={search} />
       </div>
@@ -128,7 +132,9 @@ export function FeaturedEvents({
                 : t("Aucun événement publié pour l'instant.")}
           </p>
           {!loading && hasActiveFilters ? (
-            <button type="button" onClick={resetAll} className="text-sm font-medium text-link hover:text-link-hover">{t("Effacer les filtres")}</button>
+            <button type="button" onClick={resetAll} className="text-sm font-medium text-link hover:text-link-hover">
+              {t("Effacer les filtres")}
+            </button>
           ) : null}
         </div>
       ) : (
@@ -158,7 +164,9 @@ export function FeaturedEvents({
         <Link
           href={`/evenements${filtersToUrl(search.filters)}`}
           className="rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white shadow-lg shadow-brand/30 transition-opacity hover:opacity-90"
-        >{t("Voir les événements")}</Link>
+        >
+          {t("Voir les événements")}
+        </Link>
       </div>
     </section>
   );
@@ -166,7 +174,17 @@ export function FeaturedEvents({
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
     </svg>
   );

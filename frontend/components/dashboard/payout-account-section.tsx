@@ -31,8 +31,16 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { t, msg } from "@/lib/i18n/translate";
 
 const METHODS: Array<{ value: PayoutMethod; label: string; hint: string }> = [
-  { value: "BANK_TRANSFER", label: msg("Virement sur mon IBAN"), hint: msg("Viré par BilleTix après la date prévue de chaque événement.") },
-  { value: "STRIPE", label: "Stripe Connect", hint: msg("Versé automatiquement par Stripe sur le compte configuré chez Stripe.") },
+  {
+    value: "BANK_TRANSFER",
+    label: msg("Virement sur mon IBAN"),
+    hint: msg("Viré par BilleTix après la date prévue de chaque événement."),
+  },
+  {
+    value: "STRIPE",
+    label: "Stripe Connect",
+    hint: msg("Versé automatiquement par Stripe sur le compte configuré chez Stripe."),
+  },
 ];
 
 /** Compte de reversement : IBAN protégé par mot de passe ; un changement alerte par email et suspend les reversements. */
@@ -171,21 +179,41 @@ export function PayoutAccountSection() {
       ) : (
         <div className="flex flex-col gap-5">
           {heldUntil ? (
-            <Alert tone="warning">{t("Votre IBAN vient d'être modifié : par sécurité, vos reversements sont suspendus jusqu'au {value}.", { value: longDateTime.format(heldUntil) })}</Alert>
+            <Alert tone="warning">
+              {t("Votre IBAN vient d'être modifié : par sécurité, vos reversements sont suspendus jusqu'au {value}.", {
+                value: longDateTime.format(heldUntil),
+              })}
+            </Alert>
           ) : null}
           {notice ? <Alert tone="success">{notice}</Alert> : null}
 
           {editing ? (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <p className="text-sm text-ink-4">{t("Le produit de vos ventes vous est viré sur ce compte. Votre IBAN est chiffré et n'est jamais affiché en entier.")}</p>
+              <p className="text-sm text-ink-4">
+                {t(
+                  "Le produit de vos ventes vous est viré sur ce compte. Votre IBAN est chiffré et n'est jamais affiché en entier.",
+                )}
+              </p>
               {formError ? <FormError className="">{formError}</FormError> : null}
               {reauthRequired ? (
                 <Alert tone="warning">
-                  <p>{t("Votre connexion date de plus de {sensitive_action_reauth_minutes} minutes. Reconnectez-vous avec Google ou Facebook : vous reviendrez ici pour enregistrer votre IBAN.", { sensitive_action_reauth_minutes: account.sensitive_action_reauth_minutes })}</p>
-                  <a href={reauthUrl("/dashboard/paiements")} className={buttonClass("primary", "mt-3 inline-flex rounded-full px-4 py-2 text-sm")}>{t("Me reconnecter")}</a>
+                  <p>
+                    {t(
+                      "Votre connexion date de plus de {sensitive_action_reauth_minutes} minutes. Reconnectez-vous avec Google ou Facebook : vous reviendrez ici pour enregistrer votre IBAN.",
+                      { sensitive_action_reauth_minutes: account.sensitive_action_reauth_minutes },
+                    )}
+                  </p>
+                  <a
+                    href={reauthUrl("/dashboard/paiements")}
+                    className={buttonClass("primary", "mt-3 inline-flex rounded-full px-4 py-2 text-sm")}
+                  >
+                    {t("Me reconnecter")}
+                  </a>
                 </Alert>
               ) : null}
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Titulaire du compte")}<input
+              <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+                {t("Titulaire du compte")}
+                <input
                   required
                   minLength={2}
                   maxLength={140}
@@ -195,7 +223,9 @@ export function PayoutAccountSection() {
                   className={fieldClass("px-4 py-3")}
                 />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Pays du compte")}<select
+              <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+                {t("Pays du compte")}
+                <select
                   value={country}
                   onChange={(event) => {
                     const code = event.target.value;
@@ -228,7 +258,9 @@ export function PayoutAccountSection() {
                 <IbanLengthHint value={iban} country={country} />
               </label>
               {account.has_password ? (
-                <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Mot de passe de votre compte")}<PasswordInput
+                <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+                  {t("Mot de passe de votre compte")}
+                  <PasswordInput
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -237,12 +269,23 @@ export function PayoutAccountSection() {
                   />
                 </label>
               ) : (
-                <p className="text-xs text-ink-5">{t("Votre compte utilise une connexion Google ou Facebook : l'IBAN ne peut être enregistré que dans les")}{" "}{account.sensitive_action_reauth_minutes}{" "}{t("minutes suivant votre connexion.")}{" "}
-                  <a href={reauthUrl("/dashboard/paiements")} className="font-medium text-link hover:text-link-hover">{t("Me reconnecter maintenant")}</a>
+                <p className="text-xs text-ink-5">
+                  {t(
+                    "Votre compte utilise une connexion Google ou Facebook : l'IBAN ne peut être enregistré que dans les",
+                  )}{" "}
+                  {account.sensitive_action_reauth_minutes} {t("minutes suivant votre connexion.")}{" "}
+                  <a href={reauthUrl("/dashboard/paiements")} className="font-medium text-link hover:text-link-hover">
+                    {t("Me reconnecter maintenant")}
+                  </a>
                 </p>
               )}
               {account.has_iban ? (
-                <p className="text-xs text-ink-5">{t("Après un changement d'IBAN, vos reversements sont suspendus pendant {iban_change_payout_hold_hours} heures et un email d'alerte vous est envoyé.", { iban_change_payout_hold_hours: account.iban_change_payout_hold_hours })}</p>
+                <p className="text-xs text-ink-5">
+                  {t(
+                    "Après un changement d'IBAN, vos reversements sont suspendus pendant {iban_change_payout_hold_hours} heures et un email d'alerte vous est envoyé.",
+                    { iban_change_payout_hold_hours: account.iban_change_payout_hold_hours },
+                  )}
+                </p>
               ) : null}
               <div className="flex flex-wrap justify-end gap-2">
                 {account.has_iban ? (
@@ -255,7 +298,9 @@ export function PayoutAccountSection() {
                       setPassword("");
                     }}
                     className={buttonClass("secondary", "rounded-full px-5 py-2.5 text-sm")}
-                  >{t("Annuler")}</button>
+                  >
+                    {t("Annuler")}
+                  </button>
                 ) : null}
                 <button
                   type="submit"
@@ -269,7 +314,9 @@ export function PayoutAccountSection() {
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hairline-1 px-4 py-3 ring-1 ring-inset ring-hairline-2">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="text-xl">🏦</span>
+                <span aria-hidden="true" className="text-xl">
+                  🏦
+                </span>
                 <div>
                   <p className="text-sm font-semibold text-ink-1">{account.bank_owner_name}</p>
                   <p className="font-mono text-xs text-ink-5">{account.iban_masked}</p>
@@ -282,7 +329,9 @@ export function PayoutAccountSection() {
                   setEditing(true);
                 }}
                 className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-              >{t("Modifier")}</button>
+              >
+                {t("Modifier")}
+              </button>
             </div>
           )}
 
@@ -326,16 +375,28 @@ export function PayoutAccountSection() {
 
 /** « IBAN France : 27 caractères — 21 / 27 », vert une fois la longueur atteinte. */
 function IbanLengthHint({ value, country }: { value: string; country: string }) {
-  const typedCountry = value.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
+  const typedCountry = value
+    .replace(/[^A-Za-z0-9]/g, "")
+    .slice(0, 2)
+    .toUpperCase();
   const code = typedCountry.length === 2 && /^[A-Z]{2}$/.test(typedCountry) ? typedCountry : country;
   const expected = IBAN_LENGTHS[code];
   const typed = ibanLength(value);
   if (!expected) {
     return (
-      <span id="iban-length" className="text-xs font-normal text-ink-5">{t("Code pays « {code} » inconnu : vérifiez les 2 premières lettres de votre IBAN.", { code })}</span>
+      <span id="iban-length" className="text-xs font-normal text-ink-5">
+        {t("Code pays « {code} » inconnu : vérifiez les 2 premières lettres de votre IBAN.", { code })}
+      </span>
     );
   }
   return (
-    <span id="iban-length" className={`text-xs font-normal ${typed === expected ? "text-success" : "text-ink-5"}`}>{t("IBAN {countryName} : {expected} caractères — {typed} / {expected2}", { countryName: countryName(code), expected, typed, expected2: expected })}</span>
+    <span id="iban-length" className={`text-xs font-normal ${typed === expected ? "text-success" : "text-ink-5"}`}>
+      {t("IBAN {countryName} : {expected} caractères — {typed} / {expected2}", {
+        countryName: countryName(code),
+        expected,
+        typed,
+        expected2: expected,
+      })}
+    </span>
   );
 }

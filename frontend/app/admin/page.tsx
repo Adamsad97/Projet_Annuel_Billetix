@@ -10,7 +10,14 @@ import { ValidationRow } from "@/components/admin/validation-row";
 import { RevenueTrendChart } from "@/components/admin/revenue-trend-chart";
 import { ActionDialog, type ActionDialogState } from "@/components/ui/action-dialog";
 import { listCategories, type ApiCategory } from "@/lib/api/categories";
-import { approveEvent, getAdminDashboard, getPendingEvents, rejectEvent, type ApiAdminDashboard, type ApiPendingEvent } from "@/lib/api/admin";
+import {
+  approveEvent,
+  getAdminDashboard,
+  getPendingEvents,
+  rejectEvent,
+  type ApiAdminDashboard,
+  type ApiPendingEvent,
+} from "@/lib/api/admin";
 import { apiDashboardToAdminStats } from "@/lib/mappers/admin-mappers";
 import { ApiError } from "@/lib/api/http-error";
 import { Alert } from "@/components/ui/alert";
@@ -29,14 +36,18 @@ export default function AdminDashboardPage() {
   function loadPending() {
     getPendingEvents()
       .then(setPending)
-      .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger la file de validation.")));
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : t("Impossible de charger la file de validation.")),
+      );
   }
 
   useEffect(() => {
     getAdminDashboard()
       .then(setDashboard)
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger le dashboard.")));
-    listCategories().then(setCategories).catch(() => setCategories([]));
+    listCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
     loadPending();
   }, []);
 
@@ -90,11 +101,7 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-bold text-ink-1">{t("Dashboard administrateur")}</h1>
       </div>
 
-      {error ? (
-        <Alert className="mb-6">
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       {dashboard === undefined ? (
         <MutedMessage />
@@ -130,9 +137,12 @@ export default function AdminDashboardPage() {
 
       <div className="mb-4 mt-10 flex items-center justify-between">
         <h2 className="text-lg font-bold text-ink-1">
-          {t("File de validation")}{" "}{pending !== undefined ? t("— {length} événement(s) en attente", { length: pending.length }) : ""}
+          {t("File de validation")}{" "}
+          {pending !== undefined ? t("— {length} événement(s) en attente", { length: pending.length }) : ""}
         </h2>
-        <Link href="/admin/validation" className="text-sm font-medium text-link hover:text-link-hover">{t("Tout voir →")}</Link>
+        <Link href="/admin/validation" className="text-sm font-medium text-link hover:text-link-hover">
+          {t("Tout voir →")}
+        </Link>
       </div>
 
       <div className={cardClass("overflow-hidden")}>

@@ -17,16 +17,14 @@ export function CategoryPicker({
 }) {
   if (categories.length === 0) {
     return (
-      <p className="text-sm text-ink-5">{t("Aucune catégorie disponible pour le moment — contactez l'équipe BilleTix.")}</p>
+      <p className="text-sm text-ink-5">
+        {t("Aucune catégorie disponible pour le moment — contactez l'équipe BilleTix.")}
+      </p>
     );
   }
 
   return (
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className={fieldClass("px-4 py-3")}
-    >
+    <select value={value} onChange={(event) => onChange(event.target.value)} className={fieldClass("px-4 py-3")}>
       {categories.map((category) => (
         <option key={category.code} value={category.code} className="bg-card">
           {category.emoji ? `${category.emoji} ` : ""}

@@ -60,8 +60,12 @@ export default function AdminCreateEventForOrganizerPage() {
   const [creatingAccount, setCreatingAccount] = useState(false);
 
   useEffect(() => {
-    listCategories().then(setCategories).catch(() => setCategories([]));
-    listTicketTierTypes().then(setTierTypes).catch(() => setTierTypes([]));
+    listCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+    listTicketTierTypes()
+      .then(setTierTypes)
+      .catch(() => setTierTypes([]));
   }, []);
 
   useEffect(() => {
@@ -151,7 +155,9 @@ export default function AdminCreateEventForOrganizerPage() {
 
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold text-ink-1">{t("Créer un événement pour un organisateur")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Pour un organisateur venu directement au bureau — l'événement sera créé sous son compte.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Pour un organisateur venu directement au bureau — l'événement sera créé sous son compte.")}
+        </p>
       </div>
 
       {!selected ? (
@@ -187,7 +193,13 @@ export default function AdminCreateEventForOrganizerPage() {
                       <button
                         key={account.id}
                         type="button"
-                        onClick={() => (selectable ? (needsPromotion ? handlePromoteAndSelect(account) : setSelected(account)) : undefined)}
+                        onClick={() =>
+                          selectable
+                            ? needsPromotion
+                              ? handlePromoteAndSelect(account)
+                              : setSelected(account)
+                            : undefined
+                        }
                         disabled={!selectable || busyId === account.id}
                         className="flex w-full items-center justify-between gap-3 border-b border-hairline-1 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-hairline-1 disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -195,10 +207,14 @@ export default function AdminCreateEventForOrganizerPage() {
                           <span className="block text-sm font-medium text-ink-1">
                             {account.first_name} {account.last_name}
                           </span>
-                          <span className="block text-xs text-ink-5">{account.email} · {t(roleLabel[account.role])}</span>
+                          <span className="block text-xs text-ink-5">
+                            {account.email} · {t(roleLabel[account.role])}
+                          </span>
                         </span>
                         {account.is_suspended ? (
-                          <span className="shrink-0 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">{t("Suspendu")}</span>
+                          <span className="shrink-0 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
+                            {t("Suspendu")}
+                          </span>
                         ) : busyId === account.id ? (
                           <span className="shrink-0 text-xs text-ink-5">…</span>
                         ) : needsPromotion ? (
@@ -216,11 +232,10 @@ export default function AdminCreateEventForOrganizerPage() {
 
               {isValidEmail(query.trim()) ? (
                 showCreateAccount ? (
-                  <form
-                    onSubmit={handleCreateAccount}
-                    className={cardClass("flex flex-col gap-3 p-4")}
-                  >
-                    <p className="text-sm font-medium text-ink-1">{t("Nouveau compte organisateur — {value}", { value: query.trim() })}</p>
+                  <form onSubmit={handleCreateAccount} className={cardClass("flex flex-col gap-3 p-4")}>
+                    <p className="text-sm font-medium text-ink-1">
+                      {t("Nouveau compte organisateur — {value}", { value: query.trim() })}
+                    </p>
                     <div className="grid grid-cols-2 gap-3">
                       <input
                         required
@@ -237,7 +252,9 @@ export default function AdminCreateEventForOrganizerPage() {
                         className={fieldClass("px-3 py-2")}
                       />
                     </div>
-                    <label className="flex flex-col gap-1 text-xs text-ink-4">{t("Date de naissance")}<input
+                    <label className="flex flex-col gap-1 text-xs text-ink-4">
+                      {t("Date de naissance")}
+                      <input
                         type="date"
                         required
                         max={new Date().toISOString().slice(0, 10)}
@@ -248,7 +265,10 @@ export default function AdminCreateEventForOrganizerPage() {
                       />
                     </label>
                     {newAccountUnderage ? (
-                      <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-medium text-danger ring-1 ring-inset ring-danger/30">
+                      <p
+                        role="alert"
+                        className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-medium text-danger ring-1 ring-inset ring-danger/30"
+                      >
                         {underageMessage(minimumAge)}
                       </p>
                     ) : null}
@@ -258,7 +278,9 @@ export default function AdminCreateEventForOrganizerPage() {
                       placeholder={t("Téléphone (optionnel)")}
                       className={fieldClass("px-3 py-2")}
                     />
-                    <p className="text-xs text-ink-5">{t("Un email lui sera envoyé pour qu'il définisse son mot de passe.")}</p>
+                    <p className="text-xs text-ink-5">
+                      {t("Un email lui sera envoyé pour qu'il définisse son mot de passe.")}
+                    </p>
                     <button
                       type="submit"
                       disabled={creatingAccount || newAccountUnderage}
@@ -272,7 +294,9 @@ export default function AdminCreateEventForOrganizerPage() {
                     type="button"
                     onClick={() => setShowCreateAccount(true)}
                     className="rounded-xl border border-dashed border-hairline-2 py-2.5 text-sm font-medium text-link transition-colors hover:border-hairline-4 hover:text-link-hover"
-                  >{t("+ Nouveau compte organisateur pour « {value} »", { value: query.trim() })}</button>
+                  >
+                    {t("+ Nouveau compte organisateur pour « {value} »", { value: query.trim() })}
+                  </button>
                 )
               ) : null}
             </>
@@ -281,13 +305,20 @@ export default function AdminCreateEventForOrganizerPage() {
       ) : (
         <>
           <div className="mx-auto mb-6 flex max-w-2xl items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/5 px-5 py-3">
-            <p className="text-sm text-accent">{t("Pour")}{" "}<span className="font-semibold">{selected.first_name} {selected.last_name}</span> ({selected.email})
+            <p className="text-sm text-accent">
+              {t("Pour")}{" "}
+              <span className="font-semibold">
+                {selected.first_name} {selected.last_name}
+              </span>{" "}
+              ({selected.email})
             </p>
             <button
               type="button"
               onClick={() => setSelected(null)}
               className="text-sm font-medium text-ink-4 hover:text-ink-1"
-            >{t("Changer")}</button>
+            >
+              {t("Changer")}
+            </button>
           </div>
 
           <CreateEventForm categories={categories} tierTypes={tierTypes} adminOrganizerId={selected.id} />

@@ -57,12 +57,16 @@ export function TicketTierTypeRow({
             disabled={busy}
             onClick={handleSave}
             className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          >{t("Enregistrer")}</button>
+          >
+            {t("Enregistrer")}
+          </button>
           <button
             type="button"
             onClick={() => setEditing(false)}
             className="rounded-lg border border-hairline-2 px-3 py-1.5 text-xs font-medium text-ink-3 hover:border-hairline-4"
-          >{t("Annuler")}</button>
+          >
+            {t("Annuler")}
+          </button>
         </div>
       </div>
     );
@@ -91,12 +95,16 @@ export function TicketTierTypeRow({
           type="button"
           onClick={() => setEditing(true)}
           className="rounded-lg border border-hairline-2 px-2.5 py-1 text-xs font-medium text-ink-3 transition-colors hover:border-hairline-4"
-        >{t("Modifier")}</button>
+        >
+          {t("Modifier")}
+        </button>
         <button
           type="button"
           onClick={() => onDelete(type.id)}
           className="rounded-lg border border-hairline-2 px-2.5 py-1 text-xs font-medium text-red-400 transition-colors hover:border-red-500/30 hover:bg-red-500/5"
-        >{t("Supprimer")}</button>
+        >
+          {t("Supprimer")}
+        </button>
       </div>
     </div>
   );

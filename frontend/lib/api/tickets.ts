@@ -3,13 +3,7 @@
 
 import { apiGet, apiPost } from "./client";
 
-export type ApiTicketStatus =
-  | "GENERATED"
-  | "SENT"
-  | "FOR_RESALE"
-  | "USED"
-  | "CANCELLED"
-  | "REFUNDED";
+export type ApiTicketStatus = "GENERATED" | "SENT" | "FOR_RESALE" | "USED" | "CANCELLED" | "REFUNDED";
 
 export interface ApiTicket {
   id: string;
@@ -109,7 +103,10 @@ export function requestTransferRevert(transferId: string, reason: string): Promi
 export function giftTicket(
   ticketId: string,
   data: { recipient_email: string; holder_first_name: string; holder_last_name: string },
-): Promise<{ success: true; transfer: { to_email: string; to_holder_first_name: string; to_holder_last_name: string; at: string } }> {
+): Promise<{
+  success: true;
+  transfer: { to_email: string; to_holder_first_name: string; to_holder_last_name: string; at: string };
+}> {
   return apiPost(`/tickets/${ticketId}/gift`, data);
 }
 
@@ -123,11 +120,7 @@ export function getTicket(id: string): Promise<ApiTicket> {
 
 // Prix plafonné à la valeur faciale du billet — vérifié aussi côté serveur
 // (backend/ticket-service/src/resale/ticket-resale.service.ts).
-export function requestResale(
-  ticketId: string,
-  originalOrderId: string,
-  resalePrice: number,
-): Promise<unknown> {
+export function requestResale(ticketId: string, originalOrderId: string, resalePrice: number): Promise<unknown> {
   return apiPost(`/tickets/${ticketId}/request-resale`, {
     original_order_id: originalOrderId,
     resale_price: resalePrice,

@@ -70,7 +70,8 @@ export function requestUserPosition(): Promise<UserPosition> {
         setUserPosition(next);
         resolve(next);
       },
-      () => reject(new Error(t("Position refusée ou indisponible : autorisez la géolocalisation dans votre navigateur."))),
+      () =>
+        reject(new Error(t("Position refusée ou indisponible : autorisez la géolocalisation dans votre navigateur."))),
       { enableHighAccuracy: false, timeout: 10_000 },
     );
   });

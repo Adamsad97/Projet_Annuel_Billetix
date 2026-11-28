@@ -27,7 +27,10 @@ export function listEventAgents(eventId: string): Promise<ApiEventAgent[]> {
 }
 
 /** `account_created` : un compte agent a été créé et un lien envoyé pour choisir le mot de passe. */
-export function inviteEventAgent(eventId: string, input: InviteAgentInput): Promise<{ user_id: string; account_created: boolean }> {
+export function inviteEventAgent(
+  eventId: string,
+  input: InviteAgentInput,
+): Promise<{ user_id: string; account_created: boolean }> {
   return apiPost(`/tickets/event/${eventId}/agents`, input);
 }
 
@@ -48,6 +51,9 @@ export function resendAgentInvitation(eventId: string, userId: string): Promise<
 }
 
 /** Plusieurs invitations en un envoi, résultat ligne par ligne. */
-export function inviteEventAgentsBulk(eventId: string, agents: InviteAgentInput[]): Promise<{ results: BulkInviteResult[] }> {
+export function inviteEventAgentsBulk(
+  eventId: string,
+  agents: InviteAgentInput[],
+): Promise<{ results: BulkInviteResult[] }> {
   return apiPost(`/tickets/event/${eventId}/agents/bulk`, { agents });
 }

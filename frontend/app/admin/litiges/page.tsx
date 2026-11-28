@@ -8,7 +8,9 @@ export default async function AdminDisputesPage() {
     <AdminShell active="/admin/litiges">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Litiges")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Réclamations, contestations bancaires et remboursements en cours de traitement.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Réclamations, contestations bancaires et remboursements en cours de traitement.")}
+        </p>
       </div>
 
       <DisputesExplorer />

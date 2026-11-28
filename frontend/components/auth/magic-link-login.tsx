@@ -71,8 +71,13 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
         </p>
         <Link
           href="/connexion"
-          className={buttonClass("primary", "mt-6 inline-flex w-full items-center justify-center rounded-xl py-3 text-sm")}
-        >{t("Demander un nouveau lien")}</Link>
+          className={buttonClass(
+            "primary",
+            "mt-6 inline-flex w-full items-center justify-center rounded-xl py-3 text-sm",
+          )}
+        >
+          {t("Demander un nouveau lien")}
+        </Link>
       </div>
     );
   }
@@ -82,7 +87,11 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
       <div className={cardClass("w-full max-w-md p-8")}>
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-ink-1">{t("Code de vérification")}</h1>
-          <p className="mt-1 text-sm text-accent/70">{t("Entrez le code affiché dans votre application d'authentification ({method}).", { method: pending2fa.method })}</p>
+          <p className="mt-1 text-sm text-accent/70">
+            {t("Entrez le code affiché dans votre application d'authentification ({method}).", {
+              method: pending2fa.method,
+            })}
+          </p>
         </div>
         {error ? <FormError>{error}</FormError> : null}
         <form onSubmit={handleTwoFactor} className="flex flex-col gap-4">
@@ -100,7 +109,10 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
           <button
             type="submit"
             disabled={loading}
-            className={buttonClass("primary", "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+            className={buttonClass(
+              "primary",
+              "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
             {loading ? t("Vérification…") : t("Confirmer")}
           </button>
@@ -111,11 +123,16 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
 
   return (
     <div className={cardClass("w-full max-w-md p-8 text-center")}>
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-hairline-1 text-2xl" aria-hidden="true">
+      <div
+        className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-hairline-1 text-2xl"
+        aria-hidden="true"
+      >
         ✉️
       </div>
       <h1 className="text-2xl font-bold text-ink-1">{t("Connexion à BilleTix")}</h1>
-      <p className="mt-2 text-sm text-ink-4">{t("Cliquez sur le bouton ci-dessous pour ouvrir votre session. Ce lien ne fonctionne qu'une seule fois.")}</p>
+      <p className="mt-2 text-sm text-ink-4">
+        {t("Cliquez sur le bouton ci-dessous pour ouvrir votre session. Ce lien ne fonctionne qu'une seule fois.")}
+      </p>
 
       <label className="mt-6 flex items-center justify-center gap-2 text-sm text-ink-4">
         <input
@@ -123,13 +140,18 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
           checked={rememberMe}
           onChange={(event) => setRememberMe(event.target.checked)}
           className="h-4 w-4 rounded border-hairline-4 bg-hairline-1 accent-blue-600"
-        />{t("Se souvenir de moi")}</label>
+        />
+        {t("Se souvenir de moi")}
+      </label>
 
       <button
         type="button"
         onClick={handleLogin}
         disabled={loading}
-        className={buttonClass("primary", "mt-4 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+        className={buttonClass(
+          "primary",
+          "mt-4 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+        )}
       >
         {loading ? t("Connexion…") : t("Me connecter")}
       </button>

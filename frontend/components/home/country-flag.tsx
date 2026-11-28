@@ -21,12 +21,7 @@ const FLAGS: Record<string, Flag> = {
 };
 
 function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[’`]/g, "'")
-    .trim()
-    .toLowerCase();
+  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").trim().toLowerCase();
 }
 
 export function CountryFlag({ country }: { country: string }) {
@@ -34,7 +29,16 @@ export function CountryFlag({ country }: { country: string }) {
 
   if (!flag) {
     return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="10" />
         <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
       </svg>
@@ -43,7 +47,13 @@ export function CountryFlag({ country }: { country: string }) {
 
   const vertical = flag.direction === "vertical";
   return (
-    <svg width="18" height="13" viewBox="0 0 18 12" aria-hidden="true" className="shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10">
+    <svg
+      width="18"
+      height="13"
+      viewBox="0 0 18 12"
+      aria-hidden="true"
+      className="shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10"
+    >
       {flag.stripes.map((color, i) =>
         vertical ? (
           <rect key={i} x={i * 6} y="0" width="6" height="12" fill={color} />

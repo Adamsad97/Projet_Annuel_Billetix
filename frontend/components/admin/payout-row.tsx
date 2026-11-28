@@ -9,10 +9,22 @@ import { payoutSettlement } from "@/lib/finance/payout-settlement";
 import { t, msg } from "@/lib/i18n/translate";
 
 export const payoutStatusBadge: Record<ApiPayoutStatus, { label: string; className: string }> = {
-  PENDING: { label: msg("⏳ En attente"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
-  PROCESSING: { label: msg("⏳ Virement en cours"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
-  TO_TRANSFER: { label: msg("🏦 À virer"), className: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30" },
-  COMPLETED: { label: msg("✓ Versé"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
+  PENDING: {
+    label: msg("⏳ En attente"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
+  PROCESSING: {
+    label: msg("⏳ Virement en cours"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
+  TO_TRANSFER: {
+    label: msg("🏦 À virer"),
+    className: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
+  },
+  COMPLETED: {
+    label: msg("✓ Versé"),
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+  },
   BLOCKED: { label: msg("⛔ Bloqué"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
   FAILED: { label: msg("✕ Échoué"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
 };
@@ -43,11 +55,15 @@ export function PayoutRow({
           </p>
           <Badge tone={badge.className}>{t(badge.label)}</Badge>
           {payout.on_hold_for_postponement ? (
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">{t("Événement reporté")}</span>
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">
+              {t("Événement reporté")}
+            </span>
           ) : null}
           {settlement.badge ? <Badge tone={settlement.badge.className}>{t(settlement.badge.label)}</Badge> : null}
           {awaitingEarlyApproval ? (
-            <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">{t("Demande anticipée")}</span>
+            <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">
+              {t("Demande anticipée")}
+            </span>
           ) : null}
         </div>
         <p className="mt-0.5 text-xs text-ink-5">
@@ -68,7 +84,9 @@ export function PayoutRow({
             disabled={busy}
             onClick={onApproveEarly}
             className="rounded-lg bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-          >{t("✓ Approuver l'anticipation")}</button>
+          >
+            {t("✓ Approuver l'anticipation")}
+          </button>
         ) : null}
 
         {payout.status === "BLOCKED" ? (
@@ -77,20 +95,26 @@ export function PayoutRow({
             disabled={busy}
             onClick={onUnblock}
             className="rounded-lg bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-          >{t("Débloquer")}</button>
+          >
+            {t("Débloquer")}
+          </button>
         ) : payout.status === "PENDING" && !payout.settled_by_payout_id ? (
           <button
             type="button"
             disabled={busy}
             onClick={onBlock}
             className="rounded-lg bg-red-500/15 px-3.5 py-2 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-          >{t("Bloquer")}</button>
+          >
+            {t("Bloquer")}
+          </button>
         ) : null}
 
         <Link
           href={`/admin/reversements/${payout.id}`}
           className="rounded-lg bg-hairline-1 px-3.5 py-2 text-xs font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-        >{t("● Détails")}</Link>
+        >
+          {t("● Détails")}
+        </Link>
       </div>
     </div>
   );

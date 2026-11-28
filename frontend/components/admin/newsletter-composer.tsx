@@ -41,11 +41,15 @@ export function NewsletterComposer() {
     const recipientsLabel =
       recipientsCount === null
         ? t("tous les abonnés")
-        : (recipientsCount > 1 ? t("{recipientsCount} abonnés", { recipientsCount }) : t("{recipientsCount} abonné", { recipientsCount }));
+        : recipientsCount > 1
+          ? t("{recipientsCount} abonnés", { recipientsCount })
+          : t("{recipientsCount} abonné", { recipientsCount });
 
     setDialog({
       title: t("Envoyer la newsletter ?"),
-      message: t("Elle sera envoyée immédiatement à {recipientsLabel}. Un envoi ne peut pas être annulé.", { recipientsLabel }),
+      message: t("Elle sera envoyée immédiatement à {recipientsLabel}. Un envoi ne peut pas être annulé.", {
+        recipientsLabel,
+      }),
       confirmLabel: t("Envoyer maintenant"),
       details: (
         <dl className="flex flex-col gap-3 rounded-xl bg-hairline-1 p-4 text-sm ring-1 ring-inset ring-hairline-2">
@@ -93,24 +97,23 @@ export function NewsletterComposer() {
         <p className="text-xs uppercase tracking-wide text-ink-5">{t("Destinataires")}</p>
         <p className="mt-1 text-2xl font-bold text-ink-1">
           {recipientsCount === null ? "…" : recipientsCount}
-          <span className="ml-2 text-sm font-normal text-ink-5">{recipientsCount === 1 ? t("acheteur abonné à la newsletter") : t("acheteurs abonnés à la newsletter")}</span>
+          <span className="ml-2 text-sm font-normal text-ink-5">
+            {recipientsCount === 1 ? t("acheteur abonné à la newsletter") : t("acheteurs abonnés à la newsletter")}
+          </span>
         </p>
       </div>
 
       {result ? (
-        <Alert tone="success">{result.sent === 1 ? t("✓ Newsletter envoyée à {sent} destinataire.", { sent: result.sent }) : t("✓ Newsletter envoyée à {sent} destinataires.", { sent: result.sent })}</Alert>
-      ) : null}
-
-      {error ? (
-        <Alert>
-          {error}
+        <Alert tone="success">
+          {result.sent === 1
+            ? t("✓ Newsletter envoyée à {sent} destinataire.", { sent: result.sent })
+            : t("✓ Newsletter envoyée à {sent} destinataires.", { sent: result.sent })}
         </Alert>
       ) : null}
 
-      <form
-        onSubmit={handleSubmit}
-        className={cardClass("flex flex-col gap-4 p-6")}
-      >
+      {error ? <Alert>{error}</Alert> : null}
+
+      <form onSubmit={handleSubmit} className={cardClass("flex flex-col gap-4 p-6")}>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Sujet")}</span>
           <input
@@ -138,7 +141,10 @@ export function NewsletterComposer() {
         <button
           type="submit"
           disabled={sending || !subject.trim() || !body.trim() || recipientsCount === 0}
-          className={buttonClass("primary", "mt-1 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-40")}
+          className={buttonClass(
+            "primary",
+            "mt-1 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-40",
+          )}
         >
           {sending ? t("Envoi en cours…") : t("Envoyer la newsletter →")}
         </button>

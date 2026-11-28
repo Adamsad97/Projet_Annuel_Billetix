@@ -71,7 +71,10 @@ export function auditLogToValidationHistoryEntry(
     emoji: categoryEmoji,
     iconBg: "bg-hairline-1",
     performedBy: log.performed_by_email,
-    decidedLabel: log.action === "EVENT_APPROVED" ? t("Validé le {date}", { date: dateTimeFormatter.format(new Date(log.created_at)) }) : t("Rejeté le {date}", { date: dateTimeFormatter.format(new Date(log.created_at)) }),
+    decidedLabel:
+      log.action === "EVENT_APPROVED"
+        ? t("Validé le {date}", { date: dateTimeFormatter.format(new Date(log.created_at)) })
+        : t("Rejeté le {date}", { date: dateTimeFormatter.format(new Date(log.created_at)) }),
     reason: log.reason ?? undefined,
   };
 }

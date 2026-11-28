@@ -12,7 +12,9 @@ export default async function MesBilletsPage() {
 
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Mes billets")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Tous les billets liés à votre compte, valides ou déjà utilisés.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Tous les billets liés à votre compte, valides ou déjà utilisés.")}
+        </p>
       </div>
 
       <TwoFactorPromo className="mb-6" />

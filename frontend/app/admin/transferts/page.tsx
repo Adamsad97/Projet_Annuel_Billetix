@@ -8,7 +8,11 @@ export default async function AdminTransfersPage() {
     <AdminShell active="/admin/transferts">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Billets offerts")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Historique des transferts de billets entre comptes. Sur appel de l'expéditeur ou à sa demande en ligne, un transfert peut être annulé : le billet lui est rendu et le bénéficiaire le perd.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t(
+            "Historique des transferts de billets entre comptes. Sur appel de l'expéditeur ou à sa demande en ligne, un transfert peut être annulé : le billet lui est rendu et le bénéficiaire le perd.",
+          )}
+        </p>
       </div>
 
       <TransfersExplorer />

@@ -18,8 +18,8 @@ export function AttendeeRow({ attendee }: { attendee: Attendee }) {
       <div>
         <p className="text-sm font-bold text-ink-1">{attendee.name}</p>
         <p className="text-xs text-ink-5">
-          {attendee.email} · {attendee.category} · <span className="font-mono">{attendee.reference}</span>{" "}{t("· acheté le")}{" "}
-          {attendee.purchasedLabel}
+          {attendee.email} · {attendee.category} · <span className="font-mono">{attendee.reference}</span>{" "}
+          {t("· acheté le")} {attendee.purchasedLabel}
         </p>
       </div>
 

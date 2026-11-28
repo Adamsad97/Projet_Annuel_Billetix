@@ -60,7 +60,9 @@ function DocumentThumb({ doc, src, large = false }: { doc: SubmittedDocument; sr
         className={`flex items-center justify-center bg-hairline-2 text-xs text-ink-3 ${
           large ? "aspect-[3/4] w-full max-w-sm rounded-2xl" : "h-40 w-full rounded-xl"
         }`}
-      >{t("Chargement…")}</div>
+      >
+        {t("Chargement…")}
+      </div>
     );
   }
 
@@ -84,9 +86,7 @@ function DocumentThumb({ doc, src, large = false }: { doc: SubmittedDocument; sr
       src={src}
       alt={t(doc.label)}
       className={
-        large
-          ? "aspect-[3/4] w-full max-w-sm rounded-2xl object-cover"
-          : "h-40 w-full rounded-xl object-cover"
+        large ? "aspect-[3/4] w-full max-w-sm rounded-2xl object-cover" : "h-40 w-full rounded-xl object-cover"
       }
     />
   );
@@ -138,16 +138,16 @@ export function DocumentGrid({ documents }: { documents: SubmittedDocument[] }) 
 
       {open ? (
         <Modal open onClose={() => setOpen(null)} label={t(open.doc.label)} className="cursor-pointer bg-black/80 p-6">
-          <div
-            className="flex w-full max-w-md cursor-auto flex-col items-center gap-4 rounded-2xl border border-hairline-2 bg-card p-6"
-          >
+          <div className="flex w-full max-w-md cursor-auto flex-col items-center gap-4 rounded-2xl border border-hairline-2 bg-card p-6">
             <DocumentThumb doc={open.doc} src={open.src} large />
             <p className="text-center font-medium text-ink-1">{t(open.doc.label)}</p>
             <button
               type="button"
               onClick={() => setOpen(null)}
               className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-            >{t("Fermer")}</button>
+            >
+              {t("Fermer")}
+            </button>
           </div>
         </Modal>
       ) : null}

@@ -98,18 +98,12 @@ export function clearSession(): void {
 
 export function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem(ACCESS_TOKEN_KEY) ??
-    window.sessionStorage.getItem(ACCESS_TOKEN_KEY)
-  );
+  return window.localStorage.getItem(ACCESS_TOKEN_KEY) ?? window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function getRefreshToken(): string | null {
   if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem(REFRESH_TOKEN_KEY) ??
-    window.sessionStorage.getItem(REFRESH_TOKEN_KEY)
-  );
+  return window.localStorage.getItem(REFRESH_TOKEN_KEY) ?? window.sessionStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 // Remplace seulement les jetons après un refresh, en gardant l'utilisateur et le stockage choisi.
@@ -124,9 +118,7 @@ export function updateTokens(accessToken: string, refreshToken: string): void {
 
 export function getStoredUser(): AuthUser | null {
   if (typeof window === "undefined") return null;
-  const raw =
-    window.localStorage.getItem(USER_KEY) ??
-    window.sessionStorage.getItem(USER_KEY);
+  const raw = window.localStorage.getItem(USER_KEY) ?? window.sessionStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as AuthUser;

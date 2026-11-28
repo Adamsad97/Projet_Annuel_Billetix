@@ -10,12 +10,7 @@ export type ApiPaymentMethod =
   // Réservation gratuite : aucun paiement.
   | "FREE";
 
-export type ApiOrderStatus =
-  | "PENDING_PAYMENT"
-  | "CONFIRMED"
-  | "TICKETS_SENT"
-  | "CANCELLED"
-  | "REFUNDED";
+export type ApiOrderStatus = "PENDING_PAYMENT" | "CONFIRMED" | "TICKETS_SENT" | "CANCELLED" | "REFUNDED";
 
 export interface ReserveStockItem {
   ticket_category_id: string;
@@ -84,10 +79,7 @@ export interface OrderDetailResult {
   items: ApiOrderItem[];
 }
 
-export function reserveStock(
-  eventId: string,
-  items: ReserveStockItem[],
-): Promise<ReservationResult> {
+export function reserveStock(eventId: string, items: ReserveStockItem[]): Promise<ReservationResult> {
   return apiPost<ReservationResult>("/orders/reserve", {
     event_id: eventId,
     items,

@@ -100,7 +100,9 @@ export function RevenueTrendChart() {
       ) : trend === undefined ? (
         <p className="px-1 py-6 text-center text-sm text-ink-5">{t("Chargement…")}</p>
       ) : trend.length === 0 ? (
-        <p className="px-1 py-6 text-center text-sm text-ink-5">{t("Pas encore de données de vente sur cette période.")}</p>
+        <p className="px-1 py-6 text-center text-sm text-ink-5">
+          {t("Pas encore de données de vente sur cette période.")}
+        </p>
       ) : (
         <div className="flex items-end gap-2 overflow-x-auto" style={{ height: 160 }}>
           {trend.map((point) => {
@@ -108,7 +110,10 @@ export function RevenueTrendChart() {
             const value = point[metric];
             const heightPercent = Math.max((value / maxValue) * 100, value > 0 ? 4 : 0);
             return (
-              <div key={point.day} className="flex h-full min-w-[2.5rem] flex-1 flex-col items-center justify-end gap-1.5">
+              <div
+                key={point.day}
+                className="flex h-full min-w-[2.5rem] flex-1 flex-col items-center justify-end gap-1.5"
+              >
                 <span className="text-[11px] font-medium text-ink-4">{activeMetric.format(value)}</span>
                 <div
                   title={`${dayFormatter.format(new Date(point.day))} — ${activeMetric.format(value)}`}

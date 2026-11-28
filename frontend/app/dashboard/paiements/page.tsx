@@ -13,7 +13,9 @@ export default async function OrganizerPaymentsOnboardingPage() {
 
       <div className="mb-6 text-center">
         <h1 className="text-xl font-bold text-ink-1">{t("Configurer les paiements")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Deux étapes pour recevoir le produit de vos ventes : votre identité, puis votre IBAN.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Deux étapes pour recevoir le produit de vos ventes : votre identité, puis votre IBAN.")}
+        </p>
       </div>
 
       <div className="flex flex-col gap-6">

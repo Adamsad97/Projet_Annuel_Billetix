@@ -57,9 +57,14 @@ export function CreditNotes({ orderId, refreshKey = 0 }: { orderId: string; refr
       <h2 className="mb-3 text-sm font-semibold text-ink-2">{t("Avoirs")}</h2>
       <div className={cardClass("overflow-hidden")}>
         {notes.map((note) => (
-          <div key={note.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-1 px-5 py-4 last:border-b-0">
+          <div
+            key={note.id}
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-1 px-5 py-4 last:border-b-0"
+          >
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink-1">{t("Avoir {number} · {value}", { number: note.number, value: euros.format(note.amount_ttc) })}</p>
+              <p className="text-sm font-semibold text-ink-1">
+                {t("Avoir {number} · {value}", { number: note.number, value: euros.format(note.amount_ttc) })}
+              </p>
               <p className="text-xs text-ink-5">
                 {longDate.format(new Date(note.created_at))} · {note.reason}
               </p>
@@ -70,7 +75,11 @@ export function CreditNotes({ orderId, refreshKey = 0 }: { orderId: string; refr
               onClick={() => download(note)}
               className={buttonClass("secondary", "rounded-full px-4 py-2 text-xs disabled:opacity-50")}
             >
-              {!note.pdf_ready ? t("En préparation…") : downloading === note.id ? t("Téléchargement…") : t("📄 Télécharger (PDF)")}
+              {!note.pdf_ready
+                ? t("En préparation…")
+                : downloading === note.id
+                  ? t("Téléchargement…")
+                  : t("📄 Télécharger (PDF)")}
             </button>
           </div>
         ))}

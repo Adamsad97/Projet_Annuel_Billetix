@@ -1,11 +1,7 @@
 import { msg } from "@/lib/i18n/translate";
 // Tunnel de commande : étapes et lignes du récapitulatif.
 
-export type CheckoutStepId =
-  | "selection"
-  | "identification"
-  | "paiement"
-  | "confirmation";
+export type CheckoutStepId = "selection" | "identification" | "paiement" | "confirmation";
 
 export interface CheckoutStep {
   id: CheckoutStepId;

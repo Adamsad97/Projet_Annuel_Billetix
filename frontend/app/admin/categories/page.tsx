@@ -46,10 +46,16 @@ export default function AdminCategoriesPage() {
   useEffect(() => {
     listAllCategories()
       .then(setCategories)
-      .catch((err) => setCategoriesError(err instanceof ApiError ? err.message : t("Impossible de charger les catégories.")));
+      .catch((err) =>
+        setCategoriesError(err instanceof ApiError ? err.message : t("Impossible de charger les catégories.")),
+      );
     listAllTicketTierTypes()
       .then(setTierTypes)
-      .catch((err) => setTierTypesError(err instanceof ApiError ? err.message : t("Impossible de charger les noms de catégorie de billet.")));
+      .catch((err) =>
+        setTierTypesError(
+          err instanceof ApiError ? err.message : t("Impossible de charger les noms de catégorie de billet."),
+        ),
+      );
   }, []);
 
   async function handleCreateCategory(event: FormEvent<HTMLFormElement>) {
@@ -74,7 +80,10 @@ export default function AdminCategoriesPage() {
     }
   }
 
-  async function handleSaveCategory(id: string, dto: { code: string; label: string; emoji: string; display_order: number }) {
+  async function handleSaveCategory(
+    id: string,
+    dto: { code: string; label: string; emoji: string; display_order: number },
+  ) {
     setCategoriesError(null);
     try {
       const updated = await updateCategory(id, {
@@ -103,7 +112,9 @@ export default function AdminCategoriesPage() {
   function handleDeleteCategory(id: string) {
     setDialog({
       title: t("Supprimer cette catégorie ?"),
-      message: t("Définitif — impossible si elle est déjà utilisée par un événement (désactivez-la plutôt dans ce cas)."),
+      message: t(
+        "Définitif — impossible si elle est déjà utilisée par un événement (désactivez-la plutôt dans ce cas).",
+      ),
       confirmLabel: t("Supprimer"),
       danger: true,
       onConfirm: async () => {
@@ -132,7 +143,9 @@ export default function AdminCategoriesPage() {
       setNewTierLabel("");
       setNewTierEmoji("");
     } catch (err) {
-      setTierTypesError(err instanceof ApiError ? err.message : t("Impossible de créer ce nom de catégorie de billet."));
+      setTierTypesError(
+        err instanceof ApiError ? err.message : t("Impossible de créer ce nom de catégorie de billet."),
+      );
     } finally {
       setCreatingTierType(false);
     }
@@ -141,10 +154,16 @@ export default function AdminCategoriesPage() {
   async function handleSaveTierType(id: string, dto: { label: string; emoji: string; display_order: number }) {
     setTierTypesError(null);
     try {
-      const updated = await updateTicketTierType(id, { label: dto.label, emoji: dto.emoji || undefined, display_order: dto.display_order });
+      const updated = await updateTicketTierType(id, {
+        label: dto.label,
+        emoji: dto.emoji || undefined,
+        display_order: dto.display_order,
+      });
       setTierTypes((prev) => prev?.map((type) => (type.id === id ? updated : type)));
     } catch (err) {
-      setTierTypesError(err instanceof ApiError ? err.message : t("Impossible de modifier ce nom de catégorie de billet."));
+      setTierTypesError(
+        err instanceof ApiError ? err.message : t("Impossible de modifier ce nom de catégorie de billet."),
+      );
     }
   }
 
@@ -154,14 +173,18 @@ export default function AdminCategoriesPage() {
       const updated = await updateTicketTierType(id, { is_active: isActive });
       setTierTypes((prev) => prev?.map((type) => (type.id === id ? updated : type)));
     } catch (err) {
-      setTierTypesError(err instanceof ApiError ? err.message : t("Impossible de modifier ce nom de catégorie de billet."));
+      setTierTypesError(
+        err instanceof ApiError ? err.message : t("Impossible de modifier ce nom de catégorie de billet."),
+      );
     }
   }
 
   function handleDeleteTierType(id: string) {
     setDialog({
       title: t("Supprimer ce nom de catégorie de billet ?"),
-      message: t("Définitif — impossible s'il est déjà utilisé par une catégorie de billet (désactivez-le plutôt dans ce cas)."),
+      message: t(
+        "Définitif — impossible s'il est déjà utilisé par une catégorie de billet (désactivez-le plutôt dans ce cas).",
+      ),
       confirmLabel: t("Supprimer"),
       danger: true,
       onConfirm: async () => {
@@ -170,7 +193,9 @@ export default function AdminCategoriesPage() {
           await deleteTicketTierType(id);
           setTierTypes((prev) => prev?.filter((type) => type.id !== id));
         } catch (err) {
-          setTierTypesError(err instanceof ApiError ? err.message : t("Impossible de supprimer ce nom de catégorie de billet."));
+          setTierTypesError(
+            err instanceof ApiError ? err.message : t("Impossible de supprimer ce nom de catégorie de billet."),
+          );
         }
       },
     });
@@ -180,16 +205,17 @@ export default function AdminCategoriesPage() {
     <AdminShell active="/admin/categories">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Catégories")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Ces listes alimentent les listes déroulantes du formulaire de création d'événement côté organisateur : catégories, noms de billets et taux de TVA. Désactivez une entrée plutôt que de la supprimer si elle est déjà utilisée.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t(
+            "Ces listes alimentent les listes déroulantes du formulaire de création d'événement côté organisateur : catégories, noms de billets et taux de TVA. Désactivez une entrée plutôt que de la supprimer si elle est déjà utilisée.",
+          )}
+        </p>
       </div>
 
       <section className="mb-10">
         <h2 className="mb-3 text-lg font-semibold text-ink-1">{t("Catégories d'événement")}</h2>
 
-        <form
-          onSubmit={handleCreateCategory}
-          className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}
-        >
+        <form onSubmit={handleCreateCategory} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-accent/80">{t("Emoji")}</span>
             <input
@@ -240,7 +266,9 @@ export default function AdminCategoriesPage() {
         {categories === undefined ? (
           <MutedMessage />
         ) : categories.length === 0 ? (
-          <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Aucune catégorie — ajoutez la première ci-dessus.")}</div>
+          <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>
+            {t("Aucune catégorie — ajoutez la première ci-dessus.")}
+          </div>
         ) : (
           <div className={cardClass("overflow-hidden")}>
             <div className="grid grid-cols-[60px_1fr_90px_auto] gap-3 border-b border-hairline-1 px-4 py-2 text-xs font-medium uppercase tracking-wide text-ink-5">
@@ -264,12 +292,13 @@ export default function AdminCategoriesPage() {
 
       <section>
         <h2 className="mb-3 text-lg font-semibold text-ink-1">{t("Catégories de billets")}</h2>
-        <p className="mb-3 text-sm text-ink-5">{t("Noms disponibles quand un organisateur ajoute une catégorie de billet à son événement (ex: Standard, VIP) — plus de saisie libre.")}</p>
+        <p className="mb-3 text-sm text-ink-5">
+          {t(
+            "Noms disponibles quand un organisateur ajoute une catégorie de billet à son événement (ex: Standard, VIP) — plus de saisie libre.",
+          )}
+        </p>
 
-        <form
-          onSubmit={handleCreateTierType}
-          className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}
-        >
+        <form onSubmit={handleCreateTierType} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-accent/80">{t("Emoji")}</span>
             <input
@@ -308,7 +337,9 @@ export default function AdminCategoriesPage() {
         {tierTypes === undefined ? (
           <MutedMessage />
         ) : tierTypes.length === 0 ? (
-          <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Aucun nom — ajoutez le premier ci-dessus.")}</div>
+          <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>
+            {t("Aucun nom — ajoutez le premier ci-dessus.")}
+          </div>
         ) : (
           <div className={cardClass("overflow-hidden")}>
             <div className="grid grid-cols-[60px_1fr_90px_auto] gap-3 border-b border-hairline-1 px-4 py-2 text-xs font-medium uppercase tracking-wide text-ink-5">

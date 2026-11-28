@@ -161,7 +161,10 @@ export function CreateEventForm({
     const totalQuota = validTiers.reduce((sum, row) => sum + Number(row.quota), 0);
     if (totalQuota > Number(totalCapacity)) {
       setError(
-        t("La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}) — ajustez les catégories de billets ou la capacité.", { totalQuota, totalCapacity }),
+        t(
+          "La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}) — ajustez les catégories de billets ou la capacité.",
+          { totalQuota, totalCapacity },
+        ),
       );
       return;
     }
@@ -186,8 +189,7 @@ export function CreateEventForm({
     try {
       const { url: posterUrl } = await uploadPoster(posterFile);
       const coverUrl = coverFile ? (await uploadPoster(coverFile)).url : undefined;
-      const nonProfitDocumentUrl =
-        isNonProfit && nonProfitFile ? (await uploadDocument(nonProfitFile)).url : undefined;
+      const nonProfitDocumentUrl = isNonProfit && nonProfitFile ? (await uploadDocument(nonProfitFile)).url : undefined;
 
       const eventDto = {
         title,
@@ -201,9 +203,7 @@ export function CreateEventForm({
         venue_city: city,
         venue_postal_code: postalCode,
         venue_country: country,
-        ...(latitude !== null && longitude !== null
-          ? { venue_latitude: latitude, venue_longitude: longitude }
-          : {}),
+        ...(latitude !== null && longitude !== null ? { venue_latitude: latitude, venue_longitude: longitude } : {}),
         poster_url: posterUrl,
         ...(coverUrl ? { cover_url: coverUrl } : {}),
         total_capacity: Number(totalCapacity),
@@ -410,13 +410,21 @@ export function CreateEventForm({
                 }}
                 className="mt-0.5 h-4 w-4 accent-blue-600"
               />
-              <span className="text-sm text-ink-3">{t("Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.")}</span>
+              <span className="text-sm text-ink-3">
+                {t(
+                  "Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.",
+                )}
+              </span>
             </label>
             {isNonProfit ? (
               <p className="text-xs text-ink-5">
                 {isFree
-                  ? t("Billetterie passée en « Gratuit ». Si vous vendez des billets (gala caritatif…), cochez « Payant » dans la section Billetterie.")
-                  : t("Billetterie payante : la commission de la plateforme ne s'appliquera pas après vérification du justificatif.")}
+                  ? t(
+                      "Billetterie passée en « Gratuit ». Si vous vendez des billets (gala caritatif…), cochez « Payant » dans la section Billetterie.",
+                    )
+                  : t(
+                      "Billetterie payante : la commission de la plateforme ne s'appliquera pas après vérification du justificatif.",
+                    )}
               </p>
             ) : null}
             {isNonProfit ? (
@@ -447,17 +455,21 @@ export function CreateEventForm({
               />
             </label>
             {isFree ? null : (
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement *")}</span>
-              <select
-                value={refundPolicy}
-                onChange={(event) => setRefundPolicy(event.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
-                className={fieldClassName}
-              >
-                <option value="NON_REFUNDABLE" className="bg-card">{t("Non remboursable")}</option>
-                <option value="REFUNDABLE" className="bg-card">{t("Remboursable")}</option>
-              </select>
-            </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement *")}</span>
+                <select
+                  value={refundPolicy}
+                  onChange={(event) => setRefundPolicy(event.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
+                  className={fieldClassName}
+                >
+                  <option value="NON_REFUNDABLE" className="bg-card">
+                    {t("Non remboursable")}
+                  </option>
+                  <option value="REFUNDABLE" className="bg-card">
+                    {t("Remboursable")}
+                  </option>
+                </select>
+              </label>
             )}
           </div>
 
@@ -508,7 +520,10 @@ export function CreateEventForm({
       <button
         type="submit"
         disabled={submitting}
-        className={buttonClass("primary", "w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-50")}
+        className={buttonClass(
+          "primary",
+          "w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+        )}
       >
         {submitting
           ? t("Envoi en cours…")
@@ -520,11 +535,17 @@ export function CreateEventForm({
       </button>
 
       {adminOrganizerId ? (
-        <p className="text-center text-xs text-ink-5">{t("L'événement sera créé sous le compte de l'organisateur puis soumis à validation — vous serez redirigé vers sa fiche pour la traiter.")}</p>
+        <p className="text-center text-xs text-ink-5">
+          {t(
+            "L'événement sera créé sous le compte de l'organisateur puis soumis à validation — vous serez redirigé vers sa fiche pour la traiter.",
+          )}
+        </p>
       ) : mode === "create" ? (
         <p className="text-center text-xs text-ink-5">{t("⏱️ Délai de traitement : 48h ouvrées maximum")}</p>
       ) : (
-        <p className="text-center text-xs text-ink-5">{t("⏱️ Toute modification substantielle repasse en validation (48h ouvrées).")}</p>
+        <p className="text-center text-xs text-ink-5">
+          {t("⏱️ Toute modification substantielle repasse en validation (48h ouvrées).")}
+        </p>
       )}
     </form>
   );

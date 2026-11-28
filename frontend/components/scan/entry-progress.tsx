@@ -26,7 +26,9 @@ export function EntryProgress({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-xs font-semibold uppercase tracking-wide text-ink-5">{t("Entrées de l'événement")}</p>
         <p className="text-[11px] text-ink-5">
-          {live ? t("Tous les agents · {value}", { value: time.format(updatedAt) }) : t("Sans réseau · liste de {value}", { value: time.format(updatedAt) })}
+          {live
+            ? t("Tous les agents · {value}", { value: time.format(updatedAt) })
+            : t("Sans réseau · liste de {value}", { value: time.format(updatedAt) })}
         </p>
       </div>
 
@@ -47,7 +49,10 @@ export function EntryProgress({
             aria-label={t("Participants entrés")}
             className="mt-2.5 h-2 overflow-hidden rounded-full bg-hairline-2"
           >
-            <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-500" style={{ width: `${percent}%` }} />
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+              style={{ width: `${percent}%` }}
+            />
           </div>
           <p className="mt-2 text-xs text-ink-5">
             {waiting === 0

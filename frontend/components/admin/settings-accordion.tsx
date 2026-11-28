@@ -31,7 +31,11 @@ export function SettingsAccordion() {
     if (!settings) return [];
     const byId = new Map<string, SectionGroup>();
     for (const setting of settings) {
-      const group = byId.get(setting.section) ?? { id: setting.section, superAdminOnly: setting.super_admin_only, settings: [] };
+      const group = byId.get(setting.section) ?? {
+        id: setting.section,
+        superAdminOnly: setting.super_admin_only,
+        settings: [],
+      };
       group.settings.push(setting);
       byId.set(setting.section, group);
     }
@@ -112,7 +116,13 @@ function SectionPanel({
         const original = group.settings.find((setting) => setting.key === key)!;
         saved.push({ ...original, value: result.value });
       }
-      setMessage({ kind: "success", text: (saved.length > 1 ? t("{length} paramètres enregistrés.", { length: saved.length }) : t("{length} paramètre enregistré.", { length: saved.length })) });
+      setMessage({
+        kind: "success",
+        text:
+          saved.length > 1
+            ? t("{length} paramètres enregistrés.", { length: saved.length })
+            : t("{length} paramètre enregistré.", { length: saved.length }),
+      });
     } catch (err) {
       setMessage({
         kind: "error",
@@ -143,7 +153,17 @@ function SectionPanel({
               {group.superAdminOnly ? (
                 // Indication discrète : section invisible pour un admin.
                 <span title={t("Visible uniquement par le super admin")} className="inline-flex text-ink-5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <rect x="4" y="11" width="16" height="10" rx="2" />
                     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                   </svg>
@@ -155,7 +175,8 @@ function SectionPanel({
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3 text-xs text-ink-5">
-          {group.settings.length}{" "}{t("réglage")}{group.settings.length > 1 ? "s" : ""}
+          {group.settings.length} {t("réglage")}
+          {group.settings.length > 1 ? "s" : ""}
           <span aria-hidden="true" className={`text-base transition-transform ${open ? "rotate-180" : ""}`}>
             ▾
           </span>
@@ -170,7 +191,9 @@ function SectionPanel({
               const isText = field?.format === "text" || setting.type === "string";
               return (
                 <label key={setting.key} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-ink-2">{settingLabel(setting.key, setting.description)}</span>
+                  <span className="text-sm font-medium text-ink-2">
+                    {settingLabel(setting.key, setting.description)}
+                  </span>
                   <span className="flex items-center gap-2">
                     <input
                       type="text"
@@ -196,14 +219,20 @@ function SectionPanel({
                 type="button"
                 onClick={onToggle}
                 className="rounded-full border border-hairline-3 px-4 py-2 text-sm font-medium text-ink-3 transition-colors hover:border-hairline-5 hover:text-ink-1"
-              >{t("Fermer")}</button>
+              >
+                {t("Fermer")}
+              </button>
               <button
                 type="button"
                 onClick={save}
                 disabled={saving || changedKeys.length === 0}
                 className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {saving ? t("Enregistrement…") : changedKeys.length ? `Enregistrer (${changedKeys.length})` : t("Enregistrer")}
+                {saving
+                  ? t("Enregistrement…")
+                  : changedKeys.length
+                    ? `Enregistrer (${changedKeys.length})`
+                    : t("Enregistrer")}
               </button>
             </div>
           </div>

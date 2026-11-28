@@ -34,11 +34,15 @@ export function NonProfitResubmit({ event, onSubmitted }: { event: ApiEvent; onS
       <h2 className="text-base font-semibold text-ink-1">{t("Justificatif « à but non lucratif » refusé")}</h2>
       {event.non_profit_rejection_reason ? (
         <p className="mt-2 text-sm text-ink-3">
-          <span className="font-medium text-ink-2">{t("Motif :")}{" "}</span>
+          <span className="font-medium text-ink-2">{t("Motif :")} </span>
           {event.non_profit_rejection_reason}
         </p>
       ) : null}
-      <p className="mt-2 text-sm text-ink-4">{t("La commission standard s'applique. Envoyez un nouveau justificatif : il sera examiné à nouveau par notre équipe.")}</p>
+      <p className="mt-2 text-sm text-ink-4">
+        {t(
+          "La commission standard s'applique. Envoyez un nouveau justificatif : il sera examiné à nouveau par notre équipe.",
+        )}
+      </p>
       <div className="mt-4">
         <DocumentDropzone
           onFileSelected={setFile}

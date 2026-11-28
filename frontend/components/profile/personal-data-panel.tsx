@@ -36,17 +36,28 @@ export function PersonalDataPanel() {
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-ink-1">{t("Télécharger mes données")}</p>
-          <p className="text-xs text-ink-5">{t("Compte, commandes, billets, transferts et reventes, dans un fichier JSON réutilisable (RGPD).")}</p>
+          <p className="text-xs text-ink-5">
+            {t("Compte, commandes, billets, transferts et reventes, dans un fichier JSON réutilisable (RGPD).")}
+          </p>
           {status === "done" ? (
-            <p role="status" className="mt-1 text-xs text-emerald-400">{t("✓ Fichier téléchargé.")}</p>
+            <p role="status" className="mt-1 text-xs text-emerald-400">
+              {t("✓ Fichier téléchargé.")}
+            </p>
           ) : null}
-          {error ? <p role="alert" className="mt-1 text-xs text-red-400">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="mt-1 text-xs text-red-400">
+              {error}
+            </p>
+          ) : null}
         </div>
         <button
           type="button"
           onClick={handleDownload}
           disabled={status === "loading"}
-          className={buttonClass("secondary", "shrink-0 rounded-full px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+          className={buttonClass(
+            "secondary",
+            "shrink-0 rounded-full px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           {status === "loading" ? t("Préparation…") : t("Télécharger")}
         </button>

@@ -82,13 +82,26 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
   if (step === "done") {
     return (
       <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-2xl">✓</div>
+        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-2xl">
+          ✓
+        </div>
         <h2 className="text-lg font-bold text-ink-1">{t("Billet offert")}</h2>
-        <p className="mt-1 text-sm text-ink-4">{t("Il est maintenant dans l'espace de {recipientEmail}, au nom de {holderFirstName} {holderLastName}. Vous avez reçu tous les deux un email de confirmation.", { recipientEmail: draft.recipientEmail, holderFirstName: draft.holderFirstName, holderLastName: draft.holderLastName })}</p>
+        <p className="mt-1 text-sm text-ink-4">
+          {t(
+            "Il est maintenant dans l'espace de {recipientEmail}, au nom de {holderFirstName} {holderLastName}. Vous avez reçu tous les deux un email de confirmation.",
+            {
+              recipientEmail: draft.recipientEmail,
+              holderFirstName: draft.holderFirstName,
+              holderLastName: draft.holderLastName,
+            },
+          )}
+        </p>
         <Link
           href="/profil/billets"
           className="mt-4 inline-flex rounded-full bg-hairline-1 px-4 py-2 text-sm font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-        >{t("Retour à mes billets")}</Link>
+        >
+          {t("Retour à mes billets")}
+        </Link>
       </div>
     );
   }
@@ -123,7 +136,10 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
             onChange={(event) => setUnderstood(event.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
           />
-          <span>{t("Je comprends que le transfert est")}{" "}<strong>{t("immédiat et définitif")}</strong>{" "}{t(": le billet quittera mon compte et son QR code actuel ne sera plus valable.")}</span>
+          <span>
+            {t("Je comprends que le transfert est")} <strong>{t("immédiat et définitif")}</strong>{" "}
+            {t(": le billet quittera mon compte et son QR code actuel ne sera plus valable.")}
+          </span>
         </label>
 
         <div className="mt-5 flex flex-col gap-2">
@@ -140,7 +156,9 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
             onClick={() => setStep("form")}
             disabled={submitting}
             className="w-full rounded-full py-2.5 text-sm font-medium text-ink-4 transition-colors hover:text-ink-2"
-          >{t("Modifier")}</button>
+          >
+            {t("Modifier")}
+          </button>
         </div>
       </div>
     );
@@ -165,7 +183,9 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
           className={inputClass}
         />
       </label>
-      <p className="mt-1.5 text-xs text-ink-5">{t("La personne doit déjà avoir un compte BilleTix avec un email vérifié.")}</p>
+      <p className="mt-1.5 text-xs text-ink-5">
+        {t("La personne doit déjà avoir un compte BilleTix avec un email vérifié.")}
+      </p>
 
       <p className="mt-5 text-sm font-medium text-ink-2">{t("Personne qui assistera à l'événement")}</p>
       <div className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -193,7 +213,11 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
         />
       </div>
 
-      <p className="mt-4 text-xs text-ink-5">{t("🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (prix plafonné à la valeur faciale). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.")}</p>
+      <p className="mt-4 text-xs text-ink-5">
+        {t(
+          "🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (prix plafonné à la valeur faciale). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.",
+        )}
+      </p>
 
       {error ? (
         <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>
@@ -202,7 +226,9 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
       <button
         type="submit"
         className="mt-5 w-full rounded-full bg-blue-700 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-      >{t("Continuer")}</button>
+      >
+        {t("Continuer")}
+      </button>
     </form>
   );
 }

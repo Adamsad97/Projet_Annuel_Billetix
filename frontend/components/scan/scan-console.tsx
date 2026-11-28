@@ -59,16 +59,36 @@ const VERDICTS: Record<ScanResultCode, { label: string; hint: string; tone: Tone
     hint: msg("Son titulaire l'a mis en vente : entrée impossible tant que l'annonce est active."),
     tone: "danger",
   },
-  WRONG_EVENT: { label: msg("Autre événement"), hint: msg("Ce billet est valable pour un autre événement."), tone: "danger" },
-  EVENT_UNAVAILABLE: { label: msg("Événement fermé"), hint: msg("Événement annulé, suspendu ou non publié."), tone: "danger" },
-  TOO_LATE: { label: msg("Contrôle terminé"), hint: msg("L'événement est terminé : plus d'entrée possible."), tone: "danger" },
-  EXPIRED: { label: msg("QR expiré"), hint: msg("Demandez d'afficher le billet en direct dans l'application."), tone: "warning" },
+  WRONG_EVENT: {
+    label: msg("Autre événement"),
+    hint: msg("Ce billet est valable pour un autre événement."),
+    tone: "danger",
+  },
+  EVENT_UNAVAILABLE: {
+    label: msg("Événement fermé"),
+    hint: msg("Événement annulé, suspendu ou non publié."),
+    tone: "danger",
+  },
+  TOO_LATE: {
+    label: msg("Contrôle terminé"),
+    hint: msg("L'événement est terminé : plus d'entrée possible."),
+    tone: "danger",
+  },
+  EXPIRED: {
+    label: msg("QR expiré"),
+    hint: msg("Demandez d'afficher le billet en direct dans l'application."),
+    tone: "warning",
+  },
   STATIC_REFUSED: {
     label: msg("Capture ou PDF"),
     hint: msg("Demandez d'afficher le billet en direct dans l'application."),
     tone: "warning",
   },
-  TOO_EARLY: { label: msg("Contrôle pas encore ouvert"), hint: msg("Trop tôt : la personne doit revenir à l'ouverture."), tone: "warning" },
+  TOO_EARLY: {
+    label: msg("Contrôle pas encore ouvert"),
+    hint: msg("Trop tôt : la personne doit revenir à l'ouverture."),
+    tone: "warning",
+  },
 };
 
 const TONE_STYLES: Record<Tone, string> = {
@@ -80,9 +100,22 @@ const TONE_STYLES: Record<Tone, string> = {
 /** Icône du verdict, dessinée (les symboles ✓ ✕ ne sont pas dans toutes les polices). */
 function VerdictIcon({ tone, className = "" }: { tone: Tone; className?: string }) {
   const path =
-    tone === "success" ? "m5 12.5 4.5 4.5L19 7.5" : tone === "warning" ? "M12 6v8M12 18.5v.01" : "M6.5 6.5l11 11M17.5 6.5l-11 11";
+    tone === "success"
+      ? "m5 12.5 4.5 4.5L19 7.5"
+      : tone === "warning"
+        ? "M12 6v8M12 18.5v.01"
+        : "M6.5 6.5l11 11M17.5 6.5l-11 11";
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
       <path d={path} />
     </svg>
   );
@@ -108,7 +141,8 @@ function currentEvent(all: ScanEvent[], now = Date.now()): ScanEvent | undefined
   // Un événement ouvert au contrôle passe avant un événement annulé ou fermé.
   const open = all.filter((e) => !scanEventStatus(e, now).closed);
   const list = open.length > 0 ? open : all;
-  const endOf = (e: ScanEvent) => new Date(e.end_date ?? e.start_date).getTime() || new Date(e.start_date).getTime() + 6 * HOUR;
+  const endOf = (e: ScanEvent) =>
+    new Date(e.end_date ?? e.start_date).getTime() || new Date(e.start_date).getTime() + 6 * HOUR;
   const ongoing = list.find((e) => new Date(e.start_date).getTime() <= now && now <= endOf(e));
   if (ongoing) return ongoing;
   const upcoming = list.filter((e) => new Date(e.start_date).getTime() > now);
@@ -127,17 +161,23 @@ function agentSchedule(list: ScanEvent[], now = Date.now()): { current: ScanEven
 }
 
 /** État du contrôle selon la fenêtre du paquet hors ligne (réglages admin). */
-function checkpointState(pack: OfflinePack | null, now = Date.now()): { label: string; tone: "open" | "soon" | "closed" } | null {
+function checkpointState(
+  pack: OfflinePack | null,
+  now = Date.now(),
+): { label: string; tone: "open" | "soon" | "closed" } | null {
   if (!pack) return null;
   if (pack.event.is_hidden || !["PUBLISHED", "TERMINATED"].includes(pack.event.status)) {
     return { label: tr("Événement fermé au public"), tone: "closed" };
   }
   const opens = new Date(pack.event.start_date).getTime() - pack.scan_opens_before_minutes * 60_000;
-  const closes = new Date(pack.event.end_date ?? pack.event.start_date).getTime() + pack.scan_closes_after_minutes * 60_000;
+  const closes =
+    new Date(pack.event.end_date ?? pack.event.start_date).getTime() + pack.scan_closes_after_minutes * 60_000;
   if (now < opens) {
     const sameDay = new Date(opens).toDateString() === new Date(now).toDateString();
     return {
-      label: sameDay ? tr("Contrôle ouvert à {time}", { time: timeOnly.format(new Date(opens)) }) : tr("Contrôle ouvert le {date}", { date: dateTime.format(new Date(opens)) }),
+      label: sameDay
+        ? tr("Contrôle ouvert à {time}", { time: timeOnly.format(new Date(opens)) })
+        : tr("Contrôle ouvert le {date}", { date: dateTime.format(new Date(opens)) }),
       tone: "soon",
     };
   }
@@ -242,7 +282,9 @@ export function ScanConsole() {
           remembered && sorted.some((e) => e.id === remembered) ? remembered : (currentEvent(sorted)?.id ?? null),
         );
       })
-      .catch((err) => setEventsError(err instanceof ApiError ? err.message : tr("Impossible de charger vos événements.")));
+      .catch((err) =>
+        setEventsError(err instanceof ApiError ? err.message : tr("Impossible de charger vos événements.")),
+      );
   }, []);
 
   // --- Connexion réseau
@@ -294,10 +336,22 @@ export function ScanConsole() {
         clearQueue(id);
         setPending(0);
         setSyncMessage(
-          (queue.length > 1 ? tr("{length} scans hors ligne synchronisés : ", { length: queue.length }) : tr("{length} scan hors ligne synchronisé : ", { length: queue.length })) +
-            (result.synced > 1 ? tr("{synced} validés", { synced: result.synced }) : tr("{synced} validé", { synced: result.synced })) +
-            (result.conflicts ? (result.conflicts > 1 ? tr(", {conflicts} déjà utilisés", { conflicts: result.conflicts }) : tr(", {conflicts} déjà utilisé", { conflicts: result.conflicts })) : "") +
-            (result.errors ? (result.errors > 1 ? tr(", {errors} refusés", { errors: result.errors }) : tr(", {errors} refusé", { errors: result.errors })) : "") +
+          (queue.length > 1
+            ? tr("{length} scans hors ligne synchronisés : ", { length: queue.length })
+            : tr("{length} scan hors ligne synchronisé : ", { length: queue.length })) +
+            (result.synced > 1
+              ? tr("{synced} validés", { synced: result.synced })
+              : tr("{synced} validé", { synced: result.synced })) +
+            (result.conflicts
+              ? result.conflicts > 1
+                ? tr(", {conflicts} déjà utilisés", { conflicts: result.conflicts })
+                : tr(", {conflicts} déjà utilisé", { conflicts: result.conflicts })
+              : "") +
+            (result.errors
+              ? result.errors > 1
+                ? tr(", {errors} refusés", { errors: result.errors })
+                : tr(", {errors} refusé", { errors: result.errors })
+              : "") +
             ".",
         );
         await refreshPack(id);
@@ -374,17 +428,38 @@ export function ScanConsole() {
   async function judgeOffline(text: string, id: string) {
     const current = loadPack(id);
     if (!current) {
-      show({ code: "ERROR", label: tr("Pas de réseau"), hint: tr("La liste des billets n'est pas encore enregistrée sur ce téléphone : reconnectez-vous pour l'obtenir."), tone: "danger", offline: true });
+      show({
+        code: "ERROR",
+        label: tr("Pas de réseau"),
+        hint: tr(
+          "La liste des billets n'est pas encore enregistrée sur ce téléphone : reconnectez-vous pour l'obtenir.",
+        ),
+        tone: "danger",
+        offline: true,
+      });
       return;
     }
     const now = new Date();
     const verdictOffline = await verifyOffline(text, current, now);
     if (verdictOffline.result === null) {
-      show({ code: "ERROR", label: tr("Vérification impossible"), hint: tr("Ce navigateur ne sait pas vérifier les QR hors ligne : utilisez un navigateur récent."), tone: "danger", offline: true });
+      show({
+        code: "ERROR",
+        label: tr("Vérification impossible"),
+        hint: tr("Ce navigateur ne sait pas vérifier les QR hors ligne : utilisez un navigateur récent."),
+        tone: "danger",
+        offline: true,
+      });
       return;
     }
     if (verdictOffline.result === "SUCCESS" && verdictOffline.ticketId) {
-      setPending(enqueue(id, { qr_token: text, ticket_id: verdictOffline.ticketId, scanned_at_offline: now.toISOString(), device_info: navigator.userAgent.slice(0, 300) }).length);
+      setPending(
+        enqueue(id, {
+          qr_token: text,
+          ticket_id: verdictOffline.ticketId,
+          scanned_at_offline: now.toISOString(),
+          device_info: navigator.userAgent.slice(0, 300),
+        }).length,
+      );
       setPack(markUsedInPack(id, verdictOffline.ticketId));
     }
     show({ ...VERDICTS[verdictOffline.result], code: verdictOffline.result, offline: true });
@@ -412,7 +487,9 @@ export function ScanConsole() {
         ...VERDICTS[response.result],
         code: response.result,
         offline: false,
-        holder: response.ticket ? `${response.ticket.holder_first_name} ${response.ticket.holder_last_name} — ${response.ticket.ticket_category_name}` : undefined,
+        holder: response.ticket
+          ? `${response.ticket.holder_first_name} ${response.ticket.holder_last_name} — ${response.ticket.ticket_category_name}`
+          : undefined,
       });
     } catch (err) {
       if (err instanceof ApiError && err.status !== 0) {
@@ -447,7 +524,9 @@ export function ScanConsole() {
             at: new Date(pack.generated_at),
           }
         : null;
-  const selectedStatus = selected ? scanEventStatus({ ...selected, end_date: details?.end_date ?? selected.end_date }) : null;
+  const selectedStatus = selected
+    ? scanEventStatus({ ...selected, end_date: details?.end_date ?? selected.end_date })
+    : null;
   const closedNotice = selected && selectedStatus ? closedEventNotice(selectedStatus.key, selected.reason) : null;
 
   return (
@@ -459,35 +538,56 @@ export function ScanConsole() {
       <section className="relative isolate overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element -- fond décoratif, affiche hébergée sur MinIO
-          <img src={poster} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+          <img
+            src={poster}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-50 blur-2xl"
+          />
         ) : null}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950/60 via-slate-950/80 to-blue-950/90" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950/60 via-slate-950/80 to-blue-950/90"
+        />
 
         <div className="flex items-center justify-between gap-3 px-5 pt-4">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">{tr("Contrôle d'accès")}</p>
           <div className="flex items-center gap-2">
-          {isAgent ? (
-            // Mobile : l'en-tête du site masque le menu agent, accès au compte ici.
-            <Link
-              href="/profil"
-              aria-label={tr("Mon compte")}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 sm:hidden"
+            {isAgent ? (
+              // Mobile : l'en-tête du site masque le menu agent, accès au compte ici.
+              <Link
+                href="/profil"
+                aria-label={tr("Mon compte")}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 sm:hidden"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-4 4.2-6 8-6s7 2 8 6" />
+                </svg>
+              </Link>
+            ) : null}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                // En-tête toujours sombre : couleurs fixes, hors des nuances adaptées au thème clair.
+                online ? "bg-[#34d399]/15 text-[#6ee7b7]" : "bg-[#fbbf24]/20 text-[#fde68a]"
+              }`}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c1-4 4.2-6 8-6s7 2 8 6" />
-              </svg>
-            </Link>
-          ) : null}
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              // En-tête toujours sombre : couleurs fixes, hors des nuances adaptées au thème clair.
-              online ? "bg-[#34d399]/15 text-[#6ee7b7]" : "bg-[#fbbf24]/20 text-[#fde68a]"
-            }`}
-          >
-            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${online ? "bg-[#34d399]" : "bg-[#fcd34d] animate-pulse"}`} />
-            {online ? tr("En ligne") : tr("Hors ligne")}
-          </span>
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${online ? "bg-[#34d399]" : "bg-[#fcd34d] animate-pulse"}`}
+              />
+              {online ? tr("En ligne") : tr("Hors ligne")}
+            </span>
           </div>
         </div>
 
@@ -497,7 +597,9 @@ export function ScanConsole() {
               // eslint-disable-next-line @next/next/no-img-element -- affiche hébergée sur MinIO
               <img src={poster} alt="" className="h-full w-full object-cover" />
             ) : (
-              <span className="flex h-full w-full items-center justify-center text-2xl" aria-hidden="true">🎫</span>
+              <span className="flex h-full w-full items-center justify-center text-2xl" aria-hidden="true">
+                🎫
+              </span>
             )}
           </div>
           <div className="min-w-0 flex-1">
@@ -508,7 +610,12 @@ export function ScanConsole() {
                   {dateTime.format(new Date(selected.start_date))} · {selected.venue}
                 </p>
                 {closedNotice && selectedStatus ? (
-                  <span className={`mt-2 inline-flex items-center rounded-full bg-white px-2.5 py-1 text-xs font-semibold ${selectedStatus.badge.split(" ").filter((c) => c.startsWith("text-")).join(" ")}`}>
+                  <span
+                    className={`mt-2 inline-flex items-center rounded-full bg-white px-2.5 py-1 text-xs font-semibold ${selectedStatus.badge
+                      .split(" ")
+                      .filter((c) => c.startsWith("text-"))
+                      .join(" ")}`}
+                  >
                     {tr(selectedStatus.label)}
                   </span>
                 ) : checkpoint ? (
@@ -558,7 +665,6 @@ export function ScanConsole() {
             </button>
           </div>
         ) : null}
-
       </section>
 
       {showSchedule && events ? (
@@ -581,32 +687,38 @@ export function ScanConsole() {
                       active ? "bg-blue-500/5" : canChoose ? "hover:bg-hairline-1" : ""
                     }`}
                   >
-                  <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-hairline-2">
-                    {e.poster_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- affiche hébergée sur MinIO
-                      <img src={e.poster_url} alt="" className={`h-full w-full object-cover ${isPast ? "opacity-50 grayscale" : ""}`} />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`truncate text-sm font-semibold ${isPast || status.closed ? "text-ink-4" : "text-ink-1"} ${
-                        status.key === "CANCELLED" ? "line-through" : ""
-                      }`}
-                    >
-                      {e.title}
-                    </p>
-                    <p className="truncate text-xs text-ink-5">
-                      {dateTime.format(new Date(e.start_date))} · {e.venue}
-                    </p>
-                    {active && status.key === "ONGOING" ? (
-                      <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Contrôle en cours")}</p>
-                    ) : active && status.key === "UPCOMING" ? (
-                      <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Prochain contrôle")}</p>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${status.badge}`}>{tr(status.label)}</span>
-                  </div>
+                    <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-hairline-2">
+                      {e.poster_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- affiche hébergée sur MinIO
+                        <img
+                          src={e.poster_url}
+                          alt=""
+                          className={`h-full w-full object-cover ${isPast ? "opacity-50 grayscale" : ""}`}
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`truncate text-sm font-semibold ${isPast || status.closed ? "text-ink-4" : "text-ink-1"} ${
+                          status.key === "CANCELLED" ? "line-through" : ""
+                        }`}
+                      >
+                        {e.title}
+                      </p>
+                      <p className="truncate text-xs text-ink-5">
+                        {dateTime.format(new Date(e.start_date))} · {e.venue}
+                      </p>
+                      {active && status.key === "ONGOING" ? (
+                        <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Contrôle en cours")}</p>
+                      ) : active && status.key === "UPCOMING" ? (
+                        <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Prochain contrôle")}</p>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${status.badge}`}>
+                        {tr(status.label)}
+                      </span>
+                    </div>
                   </button>
                 </li>
               );
@@ -614,8 +726,12 @@ export function ScanConsole() {
             return (
               <>
                 <div className="border-b border-hairline-1 px-4 py-2.5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-5">{tr("À venir · du plus proche au plus lointain")}</p>
-                  {canChoose ? <p className="mt-0.5 text-[11px] text-ink-5">{tr("Touchez un événement pour le contrôler.")}</p> : null}
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-5">
+                    {tr("À venir · du plus proche au plus lointain")}
+                  </p>
+                  {canChoose ? (
+                    <p className="mt-0.5 text-[11px] text-ink-5">{tr("Touchez un événement pour le contrôler.")}</p>
+                  ) : null}
                 </div>
                 {current.length > 0 ? (
                   <ul className="divide-y divide-hairline-1">{current.map((e) => row(e, false))}</ul>
@@ -624,7 +740,9 @@ export function ScanConsole() {
                 )}
                 {past.length > 0 ? (
                   <>
-                    <p className="border-y border-hairline-1 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-5">{tr("Passés")}</p>
+                    <p className="border-y border-hairline-1 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-5">
+                      {tr("Passés")}
+                    </p>
                     <ul className="divide-y divide-hairline-1">{past.map((e) => row(e, true))}</ul>
                   </>
                 ) : null}
@@ -640,7 +758,9 @@ export function ScanConsole() {
         <div className="aspect-square w-full animate-pulse rounded-3xl bg-hairline-1" />
       ) : events.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-hairline-2 bg-card px-6 py-12 text-center">
-          <span className="text-4xl" aria-hidden="true">🛡️</span>
+          <span className="text-4xl" aria-hidden="true">
+            🛡️
+          </span>
           <p className="font-semibold text-ink-1">
             {isAgent ? tr("Aucun événement ne vous est assigné") : tr("Aucun événement à contrôler")}
           </p>
@@ -654,22 +774,37 @@ export function ScanConsole() {
         <div
           role="status"
           className={`flex flex-col items-center gap-3 rounded-3xl px-6 py-12 text-center ${
-            selectedStatus?.key === "CANCELLED" ? "bg-red-500/10 ring-1 ring-inset ring-red-500/25" : "bg-amber-500/10 ring-1 ring-inset ring-amber-500/30"
+            selectedStatus?.key === "CANCELLED"
+              ? "bg-red-500/10 ring-1 ring-inset ring-red-500/25"
+              : "bg-amber-500/10 ring-1 ring-inset ring-amber-500/30"
           }`}
         >
           <span
             aria-hidden="true"
             className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${selectedStatus?.key === "CANCELLED" ? "bg-red-600" : "bg-amber-500"}`}
           >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              {selectedStatus?.key === "CANCELLED" ? <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /> : <path d="M12 6v8M12 18.5v.01" />}
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {selectedStatus?.key === "CANCELLED" ? (
+                <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+              ) : (
+                <path d="M12 6v8M12 18.5v.01" />
+              )}
             </svg>
           </span>
           <p className="text-lg font-bold text-ink-1">{tr(closedNotice.title)}</p>
           <p className="max-w-sm text-sm text-ink-3">{tr(closedNotice.text)}</p>
           {closedNotice.reason ? (
             <p className="max-w-sm rounded-xl bg-card/70 px-4 py-2 text-sm text-ink-2">
-              <span className="font-semibold">{tr("Motif :")}{" "}</span>
+              <span className="font-semibold">{tr("Motif :")} </span>
               {closedNotice.reason}
             </p>
           ) : null}
@@ -690,7 +825,17 @@ export function ScanConsole() {
                 className="group flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900 text-white shadow-xl transition-transform active:scale-[0.99]"
               >
                 <span className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-900/50 transition-transform group-hover:scale-105">
-                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    width="34"
+                    height="34"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" />
                   </svg>
                 </span>
@@ -712,14 +857,19 @@ export function ScanConsole() {
               <div
                 className={`absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl px-6 text-center shadow-2xl ${TONE_STYLES[verdict.tone]}`}
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/20 text-5xl font-black" aria-hidden="true">
+                <span
+                  className="flex h-20 w-20 items-center justify-center rounded-full bg-white/20 text-5xl font-black"
+                  aria-hidden="true"
+                >
                   <VerdictIcon tone={verdict.tone} className="h-3/5 w-3/5" />
                 </span>
                 <p className="text-3xl font-extrabold leading-tight">{tr(verdict.label)}</p>
                 {verdict.holder ? <p className="text-lg font-semibold">{verdict.holder}</p> : null}
                 <p className="text-sm opacity-90">{tr(verdict.hint)}</p>
                 {verdict.offline ? (
-                  <span className="rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">{tr("Vérifié hors ligne")}</span>
+                  <span className="rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                    {tr("Vérifié hors ligne")}
+                  </span>
                 ) : null}
               </div>
             ) : null}
@@ -766,13 +916,33 @@ export function ScanConsole() {
 
           {/* Bilan de l'appareil : entrées, refus, cas à vérifier */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-ink-5">{tr("Bilan de cet appareil")}</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-ink-5">
+              {tr("Bilan de cet appareil")}
+            </p>
             <div className="grid grid-cols-3 gap-2.5">
               {(
                 [
-                  { tone: "success", label: entered > 1 ? tr("Entrées") : tr("Entrée"), value: entered, color: "text-emerald-600", ring: "border-emerald-500/30" },
-                  { tone: "danger", label: refused > 1 ? tr("Refusés") : tr("Refusé"), value: refused, color: "text-red-600", ring: "border-red-500/30" },
-                  { tone: "warning", label: tr("À vérifier"), value: toCheck, color: "text-amber-500", ring: "border-amber-500/30" },
+                  {
+                    tone: "success",
+                    label: entered > 1 ? tr("Entrées") : tr("Entrée"),
+                    value: entered,
+                    color: "text-emerald-600",
+                    ring: "border-emerald-500/30",
+                  },
+                  {
+                    tone: "danger",
+                    label: refused > 1 ? tr("Refusés") : tr("Refusé"),
+                    value: refused,
+                    color: "text-red-600",
+                    ring: "border-red-500/30",
+                  },
+                  {
+                    tone: "warning",
+                    label: tr("À vérifier"),
+                    value: toCheck,
+                    color: "text-amber-500",
+                    ring: "border-amber-500/30",
+                  },
                 ] as const
               ).map((item) => (
                 <button
@@ -785,7 +955,9 @@ export function ScanConsole() {
                     item.value > 0 ? item.ring : "border-hairline-1"
                   } ${historyFilter === item.tone ? "ring-2 ring-offset-2 ring-offset-page ring-current " + item.color : ""}`}
                 >
-                  <p className={`text-2xl font-extrabold ${item.value > 0 ? item.color : "text-ink-4"}`}>{item.value}</p>
+                  <p className={`text-2xl font-extrabold ${item.value > 0 ? item.color : "text-ink-4"}`}>
+                    {item.value}
+                  </p>
                   <p className="text-xs font-semibold text-ink-2">{tr(item.label)}</p>
                 </button>
               ))}
@@ -799,21 +971,38 @@ export function ScanConsole() {
                 <p className="text-sm font-semibold text-ink-1">
                   {pending} {pending > 1 ? tr("entrées à envoyer") : tr("entrée à envoyer")}
                 </p>
-                <p className="text-xs text-ink-5">{tr("Validées sans réseau : envoyées automatiquement au retour de la connexion.")}</p>
+                <p className="text-xs text-ink-5">
+                  {tr("Validées sans réseau : envoyées automatiquement au retour de la connexion.")}
+                </p>
               </div>
               {online ? (
                 <button
                   type="button"
                   onClick={() => eventId && syncQueue(eventId)}
                   className="shrink-0 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950"
-                >{tr("Envoyer")}</button>
+                >
+                  {tr("Envoyer")}
+                </button>
               ) : null}
             </div>
           ) : (
             <p className="flex items-center justify-center gap-1.5 text-xs text-ink-5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-emerald-600">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="text-emerald-600"
+              >
                 <path d="m5 12.5 4.5 4.5L19 7.5" />
-              </svg>{tr("Toutes les entrées sont enregistrées sur le serveur.")}</p>
+              </svg>
+              {tr("Toutes les entrées sont enregistrées sur le serveur.")}
+            </p>
           )}
 
           {/* Historique des scans */}
@@ -827,30 +1016,38 @@ export function ScanConsole() {
                     : ""}
                 </p>
                 {historyFilter ? (
-                  <button type="button" onClick={() => setHistoryFilter(null)} className="text-xs font-semibold text-link hover:text-link-hover">{tr("Tout afficher")}</button>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryFilter(null)}
+                    className="text-xs font-semibold text-link hover:text-link-hover"
+                  >
+                    {tr("Tout afficher")}
+                  </button>
                 ) : null}
               </div>
               <ul className="max-h-80 divide-y divide-hairline-1 overflow-y-auto">
                 {history
                   .filter((item) => !historyFilter || (item.tone === historyFilter && item.code !== "ERROR"))
                   .map((item, index) => (
-                  <li key={`${item.at}-${index}`} className="flex items-center gap-3 px-4 py-2.5">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${TONE_STYLES[item.tone]}`}
-                    >
-                      <VerdictIcon tone={item.tone} className="h-3.5 w-3.5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink-1">{tr(item.label)}</p>
-                      <p className="truncate text-xs text-ink-5">
-                        {item.holder ?? (item.hint ? tr(item.hint) : item.hint)}
-                        {item.offline ? tr(" · sans réseau") : ""}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs tabular-nums text-ink-5">{timeWithSeconds.format(new Date(item.at))}</span>
-                  </li>
-                ))}
+                    <li key={`${item.at}-${index}`} className="flex items-center gap-3 px-4 py-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${TONE_STYLES[item.tone]}`}
+                      >
+                        <VerdictIcon tone={item.tone} className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-ink-1">{tr(item.label)}</p>
+                        <p className="truncate text-xs text-ink-5">
+                          {item.holder ?? (item.hint ? tr(item.hint) : item.hint)}
+                          {item.offline ? tr(" · sans réseau") : ""}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs tabular-nums text-ink-5">
+                        {timeWithSeconds.format(new Date(item.at))}
+                      </span>
+                    </li>
+                  ))}
               </ul>
             </div>
           ) : null}
@@ -867,18 +1064,34 @@ export function ScanConsole() {
               <section aria-label={tr("Contrôle sans réseau")} className={cardClass("p-4")}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01" />
                         <path d="M3 3l18 18" />
                       </svg>
                     </span>
                     <div>
                       <p className="text-sm font-bold text-ink-1">{tr("Contrôle sans réseau")}</p>
-                      <p className="text-xs text-ink-5">{tr("Si la connexion coupe, ce téléphone vérifie seul les billets.")}</p>
+                      <p className="text-xs text-ink-5">
+                        {tr("Si la connexion coupe, ce téléphone vérifie seul les billets.")}
+                      </p>
                     </div>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${state.className}`}>{tr(state.label)}</span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${state.className}`}>
+                    {tr(state.label)}
+                  </span>
                 </div>
 
                 <dl className="mt-4 grid grid-cols-2 gap-2.5">
@@ -890,7 +1103,9 @@ export function ScanConsole() {
                   </div>
                   <div className="rounded-xl bg-hairline-1 px-3 py-2.5">
                     <dt className="text-[11px] font-medium text-ink-5">{tr("Liste actualisée à")}</dt>
-                    <dd className="text-base font-bold text-ink-1">{pack ? timeOnly.format(new Date(pack.generated_at)) : "—"}</dd>
+                    <dd className="text-base font-bold text-ink-1">
+                      {pack ? timeOnly.format(new Date(pack.generated_at)) : "—"}
+                    </dd>
                   </div>
                 </dl>
 
@@ -937,11 +1152,15 @@ export function ScanConsole() {
               type="button"
               onClick={() => setCameraOn(false)}
               className={buttonClass("secondary", "rounded-full py-3 text-sm")}
-            >{tr("Arrêter la caméra")}</button>
+            >
+              {tr("Arrêter la caméra")}
+            </button>
           ) : null}
         </>
       ) : (
-        <p className={cardClass("px-4 py-6 text-center text-sm text-ink-5")}>{tr("Choisissez l'événement à contrôler.")}</p>
+        <p className={cardClass("px-4 py-6 text-center text-sm text-ink-5")}>
+          {tr("Choisissez l'événement à contrôler.")}
+        </p>
       )}
     </div>
   );

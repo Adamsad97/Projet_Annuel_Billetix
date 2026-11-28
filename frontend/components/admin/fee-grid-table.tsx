@@ -40,12 +40,18 @@ export function FeeGridTable() {
 
   if (settings.commission_standard_percent === undefined) {
     return (
-      <p className={cardClass("px-5 py-6 text-sm text-ink-5")}>{t("Le barème des commissions est réservé au super admin.")}</p>
+      <p className={cardClass("px-5 py-6 text-sm text-ink-5")}>
+        {t("Le barème des commissions est réservé au super admin.")}
+      </p>
     );
   }
 
   const stats = [
-    { id: "standard", label: t("Commission standard"), value: t("{percent} du HT", { percent: formatPercent(settings.commission_standard_percent) }) },
+    {
+      id: "standard",
+      label: t("Commission standard"),
+      value: t("{percent} du HT", { percent: formatPercent(settings.commission_standard_percent) }),
+    },
     {
       id: "large",
       label: t("Grand événement (dès {value} places)", { value: settings.large_event_threshold ?? "—" }),

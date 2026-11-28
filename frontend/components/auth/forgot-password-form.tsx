@@ -26,9 +26,7 @@ export function ForgotPasswordForm() {
       // (le backend ne révèle jamais si un email est enregistré).
       setSent(true);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : t("Impossible d'envoyer l'email, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Impossible d'envoyer l'email, veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -41,19 +39,30 @@ export function ForgotPasswordForm() {
           ✓
         </div>
         <h1 className="text-2xl font-bold text-ink-1">{t("Email envoyé")}</h1>
-        <p className="mt-2 text-sm text-accent/70">{t("Si un compte existe pour")}{" "}<span className="text-ink-1">{email}</span>{t(", un lien de réinitialisation vient de lui être envoyé.")}</p>
+        <p className="mt-2 text-sm text-accent/70">
+          {t("Si un compte existe pour")} <span className="text-ink-1">{email}</span>
+          {t(", un lien de réinitialisation vient de lui être envoyé.")}
+        </p>
 
         <Link
           href="/connexion"
-          className={buttonClass("primary", "mt-6 inline-flex w-full items-center justify-center rounded-xl py-3 text-sm")}
-        >{t("Retour à la connexion")}</Link>
+          className={buttonClass(
+            "primary",
+            "mt-6 inline-flex w-full items-center justify-center rounded-xl py-3 text-sm",
+          )}
+        >
+          {t("Retour à la connexion")}
+        </Link>
 
-        <p className="mt-4 text-sm text-ink-5">{t("Rien reçu ?")}{" "}
+        <p className="mt-4 text-sm text-ink-5">
+          {t("Rien reçu ?")}{" "}
           <button
             type="button"
             onClick={() => setSent(false)}
             className="font-medium text-link transition-colors hover:text-link-hover"
-          >{t("Renvoyer le lien")}</button>
+          >
+            {t("Renvoyer le lien")}
+          </button>
         </p>
       </div>
     );
@@ -62,16 +71,15 @@ export function ForgotPasswordForm() {
   return (
     <div className={cardClass("w-full max-w-md p-8")}>
       <div className="mb-6 text-center">
-        <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">{t("Mot de passe oublié")}{" "}<span>🔑</span>
+        <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
+          {t("Mot de passe oublié")} <span>🔑</span>
         </h1>
-        <p className="mt-1 text-sm text-accent/70">{t("Entrez votre email pour recevoir un lien de réinitialisation")}</p>
+        <p className="mt-1 text-sm text-accent/70">
+          {t("Entrez votre email pour recevoir un lien de réinitialisation")}
+        </p>
       </div>
 
-      {error ? (
-        <FormError>
-          {error}
-        </FormError>
-      ) : null}
+      {error ? <FormError>{error}</FormError> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
@@ -89,17 +97,19 @@ export function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={loading}
-          className={buttonClass("primary", "mt-1 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+          className={buttonClass(
+            "primary",
+            "mt-1 w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           {loading ? t("Envoi…") : t("Envoyer le lien →")}
         </button>
       </form>
 
       <p className="mt-5 text-center text-sm text-ink-5">
-        <Link
-          href="/connexion"
-          className="font-medium text-link transition-colors hover:text-link-hover"
-        >{t("← Retour à la connexion")}</Link>
+        <Link href="/connexion" className="font-medium text-link transition-colors hover:text-link-hover">
+          {t("← Retour à la connexion")}
+        </Link>
       </p>
     </div>
   );

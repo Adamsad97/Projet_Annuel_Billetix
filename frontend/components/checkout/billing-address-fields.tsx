@@ -50,7 +50,8 @@ export function BillingAddressFields({ fieldClassName }: { fieldClassName: strin
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Code postal")}{" "}<span className="font-normal text-ink-5">{t("(si applicable)")}</span>
+          <span className="text-sm font-medium text-accent/80">
+            {t("Code postal")} <span className="font-normal text-ink-5">{t("(si applicable)")}</span>
           </span>
           <input
             type="text"

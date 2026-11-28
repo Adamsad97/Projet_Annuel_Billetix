@@ -48,11 +48,15 @@ export default function OrganizerProfilePage() {
       {justCreated ? (
         <div role="status" className="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4">
           <p className="text-sm font-semibold text-ink-1">{t("Votre profil organisateur est créé.")}</p>
-          <p className="mt-1 text-sm text-ink-3">{t("Étape suivante : fournissez votre pièce d'identité pour recevoir les reversements de vos ventes.")}</p>
+          <p className="mt-1 text-sm text-ink-3">
+            {t("Étape suivante : fournissez votre pièce d'identité pour recevoir les reversements de vos ventes.")}
+          </p>
           <Link
             href="/dashboard/paiements"
             className="mt-3 inline-flex rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >{t("Configurer les paiements →")}</Link>
+          >
+            {t("Configurer les paiements →")}
+          </Link>
         </div>
       ) : null}
 

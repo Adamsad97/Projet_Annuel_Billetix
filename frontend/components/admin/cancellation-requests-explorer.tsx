@@ -68,11 +68,13 @@ export function CancellationRequestsExplorer() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FilterPills options={statusFilters} active={status} onChange={(id) => setStatus(id as "all" | CancellationStatus)} />
+      <FilterPills
+        options={statusFilters}
+        active={status}
+        onChange={(id) => setStatus(id as "all" | CancellationStatus)}
+      />
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {requests ? (
         <p className="text-sm text-ink-5" role="status">
@@ -105,8 +107,11 @@ export function CancellationRequestsExplorer() {
                     <Badge tone={badge.className}>{t(badge.label)}</Badge>
                   </div>
                   <p className="mt-0.5 text-xs text-ink-5">
-                    {request.organizer_name ?? t("Organisateur")} · {t("demandée le {date}", { date: dateTime.format(new Date(request.created_at)) })} ·{" "}
-                    {request.messages.length > 1 ? t("{count} messages", { count: request.messages.length }) : t("{count} message", { count: request.messages.length })}
+                    {request.organizer_name ?? t("Organisateur")} ·{" "}
+                    {t("demandée le {date}", { date: dateTime.format(new Date(request.created_at)) })} ·{" "}
+                    {request.messages.length > 1
+                      ? t("{count} messages", { count: request.messages.length })
+                      : t("{count} message", { count: request.messages.length })}
                   </p>
                   <p className="mt-1 line-clamp-2 text-sm text-ink-3">
                     {lastMessage
@@ -126,9 +131,7 @@ export function CancellationRequestsExplorer() {
         )}
       </div>
 
-      {requests && requests.length < total ? (
-        <LoadMoreButton onClick={loadMore} loading={loadingMore} />
-      ) : null}
+      {requests && requests.length < total ? <LoadMoreButton onClick={loadMore} loading={loadingMore} /> : null}
     </div>
   );
 }

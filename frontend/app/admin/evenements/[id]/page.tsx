@@ -24,13 +24,22 @@ import { Badge } from "@/components/ui/badge";
 import { t, msg } from "@/lib/i18n/translate";
 
 const statusBadge: Record<string, { label: string; className: string }> = {
-  PUBLISHED: { label: msg("● Publié"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
-  PENDING_VALIDATION: { label: msg("⏳ En validation"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
+  PUBLISHED: {
+    label: msg("● Publié"),
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+  },
+  PENDING_VALIDATION: {
+    label: msg("⏳ En validation"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
   DRAFT: { label: msg("Brouillon"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
   ARCHIVED: { label: msg("Archivé"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
   CANCELLED: { label: msg("✕ Annulé"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
   SUSPENDED: { label: msg("⊘ Désactivé"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
-  POSTPONED: { label: msg("↻ Reporté"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
+  POSTPONED: {
+    label: msg("↻ Reporté"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
   TERMINATED: { label: msg("Terminé"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
 };
 
@@ -91,39 +100,50 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
   }
 
   const badge = statusBadge[event.status] ?? statusBadge.DRAFT;
-  const address = [event.venue_address_line1, event.venue_address_line2, `${event.venue_postal_code} ${event.venue_city}`, event.venue_country]
+  const address = [
+    event.venue_address_line1,
+    event.venue_address_line2,
+    `${event.venue_postal_code} ${event.venue_city}`,
+    event.venue_country,
+  ]
     .filter(Boolean)
     .join(", ");
-  const exportName = `participants-${event.title.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}`;
+  const exportName = `participants-${event.title
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .toLowerCase()}`;
 
   return (
     <AdminShell active="/admin/evenements">
       <BackLink href="/admin/evenements">{t("Événements")}</BackLink>
 
-      {error ? (
-        <Alert className="mb-6">{error}</Alert>
-      ) : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-ink-1">{event.title}</h1>
-            <Badge tone={badge.className} size="md">{t(badge.label)}</Badge>
+            <Badge tone={badge.className} size="md">
+              {t(badge.label)}
+            </Badge>
             <span className="rounded-full bg-hairline-1 px-2.5 py-1 text-xs font-medium text-ink-3 ring-1 ring-inset ring-hairline-2">
               {eventTiming(event.start_date, event.end_date)}
             </span>
             {event.is_hidden ? (
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">{t("Masqué au public")}</span>
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">
+                {t("Masqué au public")}
+              </span>
             ) : null}
           </div>
           <p className="mt-1 text-sm text-ink-5">
-            {dateFormatter.format(new Date(event.start_date))} · {event.venue_name}, {event.venue_city} · {event.category_label}
+            {dateFormatter.format(new Date(event.start_date))} · {event.venue_name}, {event.venue_city} ·{" "}
+            {event.category_label}
           </p>
         </div>
-        <Link
-          href={eventPath(event)}
-          className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-        >{t("Voir la page publique →")}</Link>
+        <Link href={eventPath(event)} className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>
+          {t("Voir la page publique →")}
+        </Link>
       </div>
 
       <EventAdminControls event={event} onChanged={load} />
@@ -135,7 +155,9 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
               <p className="font-semibold text-ink-1">
                 {overview.organizer.first_name} {overview.organizer.last_name}
                 {overview.organizer.is_suspended ? (
-                  <span className="ml-2 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">{t("Compte suspendu")}</span>
+                  <span className="ml-2 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">
+                    {t("Compte suspendu")}
+                  </span>
                 ) : null}
               </p>
               <p className="text-ink-4">{overview.organizer.email}</p>
@@ -147,7 +169,9 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
           <Link
             href={`/admin/utilisateurs/${event.organizer_id}`}
             className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-          >{t("Voir la fiche de l'organisateur")}</Link>
+          >
+            {t("Voir la fiche de l'organisateur")}
+          </Link>
         </div>
       </Section>
 
@@ -195,7 +219,13 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
               { id: "poster", label: t("Affiche de l'événement"), url: event.poster_url ?? "" },
               ...(event.cover_url ? [{ id: "cover", label: t("Image de couverture"), url: event.cover_url }] : []),
               ...(event.non_profit_document_url
-                ? [{ id: "non-profit", label: t("Justificatif à but non lucratif"), url: event.non_profit_document_url }]
+                ? [
+                    {
+                      id: "non-profit",
+                      label: t("Justificatif à but non lucratif"),
+                      url: event.non_profit_document_url,
+                    },
+                  ]
                 : []),
             ]}
           />
@@ -207,12 +237,15 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
           <div className="flex flex-col gap-3">
             {overview.validation_requests.map((request) => (
               <div key={request.id} className={cardClass("px-5 py-4 text-sm")}>
-                <p className="text-xs text-ink-5">{t("Demandé le {value}", { value: shortDateTime.format(new Date(request.created_at)) })}</p>
+                <p className="text-xs text-ink-5">
+                  {t("Demandé le {value}", { value: shortDateTime.format(new Date(request.created_at)) })}
+                </p>
                 <p className="mt-1 text-ink-1">{request.message}</p>
                 {request.response ? (
                   <p className="mt-2 rounded-xl bg-hairline-1 px-3 py-2 text-ink-3">
                     <span className="font-semibold">{t("Réponse de l'organisateur")}</span>
-                    {request.responded_at ? ` (${shortDateTime.format(new Date(request.responded_at))})` : ""} : {request.response}
+                    {request.responded_at ? ` (${shortDateTime.format(new Date(request.responded_at))})` : ""} :{" "}
+                    {request.response}
                   </p>
                 ) : (
                   <p className="mt-2 text-xs text-amber-500">{t("En attente de réponse de l'organisateur.")}</p>
@@ -238,11 +271,15 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
               <div key={log.id} className="border-b border-hairline-1 px-5 py-3 text-sm last:border-b-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-ink-1">
-                    {log.action === "CUSTOM" && log.reason ? log.reason : t(auditActionLabels[log.action] ?? log.action)}
+                    {log.action === "CUSTOM" && log.reason
+                      ? log.reason
+                      : t(auditActionLabels[log.action] ?? log.action)}
                   </span>
                   <span className="text-xs text-ink-5">{shortDateTime.format(new Date(log.created_at))}</span>
                 </div>
-                <p className="text-xs text-ink-5">{t("Par {value}", { value: log.performed_by_email ?? log.performed_by })}</p>
+                <p className="text-xs text-ink-5">
+                  {t("Par {value}", { value: log.performed_by_email ?? log.performed_by })}
+                </p>
                 {log.reason && log.action !== "CUSTOM" ? <p className="mt-1 text-ink-3">{log.reason}</p> : null}
               </div>
             ))

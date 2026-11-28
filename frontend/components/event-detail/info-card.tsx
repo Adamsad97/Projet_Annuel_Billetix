@@ -17,9 +17,7 @@ export function InfoCard({
 }) {
   return (
     <div className={cardClass("p-5")}>
-      <h2
-        className={`mb-3 flex items-center gap-2 text-sm font-semibold ${titleClassName ?? "text-ink-2"}`}
-      >
+      <h2 className={`mb-3 flex items-center gap-2 text-sm font-semibold ${titleClassName ?? "text-ink-2"}`}>
         <span className="flex items-center">{icon}</span>
         {t(title)}
       </h2>

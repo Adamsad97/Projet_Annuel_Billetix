@@ -61,8 +61,7 @@ export function buildOrganizerDashboardStats(
     (event) => (event.status as ApiEventStatus) === "PENDING_VALIDATION",
   ).length;
   const activeCount = dashboard.events.filter(
-    (event) =>
-      (event.status as ApiEventStatus) === "PUBLISHED" && new Date(event.start_date) > new Date(),
+    (event) => (event.status as ApiEventStatus) === "PUBLISHED" && new Date(event.start_date) > new Date(),
   ).length;
 
   return [
@@ -82,7 +81,10 @@ export function buildOrganizerDashboardStats(
       id: "events",
       label: t("Événements actifs"),
       value: String(activeCount),
-      trend: pendingValidationCount > 0 ? t("{pendingValidationCount} en attente de validation", { pendingValidationCount }) : undefined,
+      trend:
+        pendingValidationCount > 0
+          ? t("{pendingValidationCount} en attente de validation", { pendingValidationCount })
+          : undefined,
       accent: "bg-emerald-500",
     },
     {

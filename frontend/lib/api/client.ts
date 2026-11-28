@@ -65,10 +65,7 @@ async function request<T>(
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError(
-      0,
-      t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."),
-    );
+    throw new ApiError(0, t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."));
   }
 
   if (response.status === 401 && !isRetry && token) {
@@ -92,9 +89,9 @@ async function request<T>(
         ? !token
           ? t("Vous devez être connecté pour accéder à cette page.")
           : getAccessToken()
-            // Session toujours là : le renouvellement n'a pas pu joindre le
-            // serveur (redémarrage, réseau) — ce n'est pas une expiration.
-            ? t("Le serveur est momentanément indisponible, veuillez réessayer.")
+            ? // Session toujours là : le renouvellement n'a pas pu joindre le
+              // serveur (redémarrage, réseau) — ce n'est pas une expiration.
+              t("Le serveur est momentanément indisponible, veuillez réessayer.")
             : t("Votre session a expiré — veuillez vous reconnecter pour continuer.")
         : extractErrorMessage(data, t("Une erreur est survenue, veuillez réessayer.")),
       extractErrorCode(data),
@@ -105,12 +102,9 @@ async function request<T>(
 }
 
 export const apiGet = <T>(path: string) => request<T>(path);
-export const apiPost = <T>(path: string, body?: unknown) =>
-  request<T>(path, { method: "POST", body });
-export const apiDelete = <T>(path: string, body?: unknown) =>
-  request<T>(path, { method: "DELETE", body });
-export const apiPatch = <T>(path: string, body?: unknown) =>
-  request<T>(path, { method: "PATCH", body });
+export const apiPost = <T>(path: string, body?: unknown) => request<T>(path, { method: "POST", body });
+export const apiDelete = <T>(path: string, body?: unknown) => request<T>(path, { method: "DELETE", body });
+export const apiPatch = <T>(path: string, body?: unknown) => request<T>(path, { method: "PATCH", body });
 
 /** Lit un fichier privé (billet, facture, justificatif) par une requête authentifiée. */
 export async function apiFetchBlob(path: string, isRetry = false): Promise<Blob> {

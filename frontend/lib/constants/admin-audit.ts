@@ -3,15 +3,7 @@ import { msg } from "@/lib/i18n/translate";
 // GET /admin/audit-logs (cf. components/admin/audit-explorer.tsx).
 
 export type AuditEntityType =
-  | "USER"
-  | "EVENT"
-  | "ORDER"
-  | "TICKET"
-  | "PAYMENT"
-  | "PAYOUT"
-  | "DISPUTE"
-  | "SETTING"
-  | "CATEGORY";
+  "USER" | "EVENT" | "ORDER" | "TICKET" | "PAYMENT" | "PAYOUT" | "DISPUTE" | "SETTING" | "CATEGORY";
 
 export interface AuditEntry {
   id: string;

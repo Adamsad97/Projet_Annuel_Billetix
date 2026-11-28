@@ -7,13 +7,7 @@ import { ValidationHistoryRow } from "@/components/admin/validation-history-row"
 import { ActionDialog, type ActionDialogState } from "@/components/ui/action-dialog";
 import { listCategories, type ApiCategory } from "@/lib/api/categories";
 import { getEvent } from "@/lib/api/events";
-import {
-  approveEvent,
-  getAuditLogs,
-  getPendingEvents,
-  rejectEvent,
-  type ApiPendingEvent,
-} from "@/lib/api/admin";
+import { approveEvent, getAuditLogs, getPendingEvents, rejectEvent, type ApiPendingEvent } from "@/lib/api/admin";
 import { auditLogToValidationHistoryEntry, type ValidationHistoryEntry } from "@/lib/mappers/admin-mappers";
 import { ApiError } from "@/lib/api/http-error";
 import { MutedMessage } from "@/components/ui/muted-message";
@@ -51,7 +45,9 @@ export function ValidationTabs() {
   function loadPending() {
     getPendingEvents()
       .then(setPending)
-      .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger la file de validation.")));
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : t("Impossible de charger la file de validation.")),
+      );
   }
 
   useEffect(() => {

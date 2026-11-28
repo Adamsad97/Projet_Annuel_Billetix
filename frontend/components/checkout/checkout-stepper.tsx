@@ -50,13 +50,7 @@ export function CheckoutStepper({
             </div>
 
             {!isLast ? (
-              <div
-                className={
-                  isDone
-                    ? "mx-2 h-0.5 flex-1 bg-emerald-500"
-                    : "mx-2 h-0.5 flex-1 bg-hairline-2"
-                }
-              />
+              <div className={isDone ? "mx-2 h-0.5 flex-1 bg-emerald-500" : "mx-2 h-0.5 flex-1 bg-hairline-2"} />
             ) : null}
           </li>
         );

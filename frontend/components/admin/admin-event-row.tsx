@@ -66,11 +66,15 @@ export function AdminEventRow({ event }: { event: ApiAdminEvent }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-ink-4">{ticketsLabel}</span>
-        <Badge tone={badge.className} size="md">{t(badge.label)}</Badge>
+        <Badge tone={badge.className} size="md">
+          {t(badge.label)}
+        </Badge>
         <Link
           href={`/admin/evenements/${event.id}`}
           className="rounded-lg bg-hairline-1 px-3 py-1.5 text-xs font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-        >{t("● Détails")}</Link>
+        >
+          {t("● Détails")}
+        </Link>
       </div>
     </div>
   );

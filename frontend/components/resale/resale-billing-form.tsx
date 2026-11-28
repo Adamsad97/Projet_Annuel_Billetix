@@ -55,9 +55,7 @@ export function ResaleBillingForm({
       }
       onOrderCreated(result.order_id, result.client_secret);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : t("Impossible de créer la commande, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Impossible de créer la commande, veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -66,7 +64,9 @@ export function ResaleBillingForm({
   return (
     <div className={cardClass("p-5")}>
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink-2">
-        <span>👤</span>{t("Coordonnées de facturation")}</h2>
+        <span>👤</span>
+        {t("Coordonnées de facturation")}
+      </h2>
 
       <div className="mb-4 rounded-xl border border-hairline-2 bg-hairline-1 px-4 py-3">
         <div className="flex items-center justify-between text-sm">
@@ -77,11 +77,7 @@ export function ResaleBillingForm({
         </div>
       </div>
 
-      {error ? (
-        <FormError>
-          {error}
-        </FormError>
-      ) : null}
+      {error ? <FormError>{error}</FormError> : null}
 
       <form key={user ? user.id : "anon"} onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
@@ -109,13 +105,7 @@ export function ResaleBillingForm({
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            defaultValue={user?.email ?? ""}
-            className={fieldClassName}
-          />
+          <input type="email" name="email" required defaultValue={user?.email ?? ""} className={fieldClassName} />
         </label>
 
         <BillingAddressFields fieldClassName={fieldClassName} />
@@ -123,7 +113,10 @@ export function ResaleBillingForm({
         <button
           type="submit"
           disabled={loading}
-          className={buttonClass("primary", "mt-1 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+          className={buttonClass(
+            "primary",
+            "mt-1 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           {loading ? t("Création de la commande…") : t("Continuer vers le paiement →")}
         </button>

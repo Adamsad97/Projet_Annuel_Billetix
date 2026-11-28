@@ -17,9 +17,13 @@ export function Pagination({
   if (pageCount <= 1) return null;
   return (
     <nav aria-label={t("Pagination")} className="flex items-center justify-center gap-3 text-sm">
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className={BUTTON}>{t("← Précédent")}</button>
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className={BUTTON}>
+        {t("← Précédent")}
+      </button>
       <span className="text-ink-5">{t("Page {page} / {pageCount}", { page, pageCount })}</span>
-      <button type="button" disabled={page >= pageCount} onClick={() => onChange(page + 1)} className={BUTTON}>{t("Suivant →")}</button>
+      <button type="button" disabled={page >= pageCount} onClick={() => onChange(page + 1)} className={BUTTON}>
+        {t("Suivant →")}
+      </button>
     </nav>
   );
 }

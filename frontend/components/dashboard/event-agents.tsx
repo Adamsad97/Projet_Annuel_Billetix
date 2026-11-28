@@ -37,7 +37,16 @@ function avatarColor(seed: string): string {
 
 function ShieldIcon({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
       <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
       <path d="m8.8 12.2 2.2 2.2 4.3-4.6" />
     </svg>
@@ -46,7 +55,16 @@ function ShieldIcon({ className = "" }: { className?: string }) {
 
 function UsersIcon({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
       <circle cx="9" cy="8" r="3.5" />
       <path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6" />
       <circle cx="17" cy="9" r="2.8" />
@@ -101,7 +119,11 @@ function AssignAgentsDialog({
     try {
       const { results } = await inviteEventAgentsBulk(
         eventId,
-        rows.map((row) => ({ first_name: row.first_name.trim(), last_name: row.last_name.trim(), email: row.email.trim() })),
+        rows.map((row) => ({
+          first_name: row.first_name.trim(),
+          last_name: row.last_name.trim(),
+          email: row.email.trim(),
+        })),
       );
       const succeeded = results.filter((result) => result.status !== "error");
       if (succeeded.length > 0) onInvited();
@@ -116,7 +138,9 @@ function AssignAgentsDialog({
         setPartial(succeeded.length > 0);
         setError(
           succeeded.length > 0
-            ? (succeeded.length > 1 ? t("{length} invitations envoyées. Corrigez les lignes restantes.", { length: succeeded.length }) : t("{length} invitation envoyée. Corrigez les lignes restantes.", { length: succeeded.length }))
+            ? succeeded.length > 1
+              ? t("{length} invitations envoyées. Corrigez les lignes restantes.", { length: succeeded.length })
+              : t("{length} invitation envoyée. Corrigez les lignes restantes.", { length: succeeded.length })
             : t("Aucune invitation n'a pu être envoyée : corrigez les lignes ci-dessous."),
         );
       }
@@ -136,16 +160,16 @@ function AssignAgentsDialog({
       sheetOnMobile
       className="bg-slate-950/60 p-0 backdrop-blur-sm sm:p-6"
     >
-      <div
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-3xl"
-      >
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-3xl">
         <div className="relative bg-gradient-to-br from-blue-700 to-indigo-700 px-6 pb-6 pt-6 text-white">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
               <UsersIcon className="h-6 w-6" />
             </span>
             <div className="min-w-0">
-              <h2 id={`${idPrefix}-title`} className="text-xl font-bold">{t("Assigner des agents")}</h2>
+              <h2 id={`${idPrefix}-title`} className="text-xl font-bold">
+                {t("Assigner des agents")}
+              </h2>
               <p className="mt-0.5 truncate text-sm text-white/80">{eventTitle}</p>
             </div>
           </div>
@@ -156,7 +180,16 @@ function AssignAgentsDialog({
             onClick={onClose}
             className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
@@ -168,7 +201,11 @@ function AssignAgentsDialog({
               <ShieldIcon className="h-8 w-8" />
             </span>
             <div>
-              <p className="text-lg font-bold text-ink-1">{(done.length > 1 ? t("{length} agents assignés", { length: done.length }) : t("{length} agent assigné", { length: done.length }))}</p>
+              <p className="text-lg font-bold text-ink-1">
+                {done.length > 1
+                  ? t("{length} agents assignés", { length: done.length })
+                  : t("{length} agent assigné", { length: done.length })}
+              </p>
               <p className="mt-1 text-sm text-ink-5">
                 {done.filter((r) => r.status === "invited").length > 0
                   ? t("Les nouveaux agents reçoivent un email pour choisir leur mot de passe.")
@@ -189,12 +226,18 @@ function AssignAgentsDialog({
               type="button"
               onClick={onClose}
               className="rounded-full bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            >{t("Terminer")}</button>
+            >
+              {t("Terminer")}
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-              <p className="mb-4 text-sm text-ink-4">{t("Chaque agent reçoit un email : les nouveaux choisissent leur mot de passe, puis contrôlent les billets depuis la page « Scan » de leur téléphone. Une adresse dédiée est nécessaire (pas celle d'un compte acheteur ou organisateur).")}</p>
+              <p className="mb-4 text-sm text-ink-4">
+                {t(
+                  "Chaque agent reçoit un email : les nouveaux choisissent leur mot de passe, puis contrôlent les billets depuis la page « Scan » de leur téléphone. Une adresse dédiée est nécessaire (pas celle d'un compte acheteur ou organisateur).",
+                )}
+              </p>
 
               <div className="hidden grid-cols-[1fr_1fr_1.4fr_36px] gap-2 px-1 pb-1.5 text-xs font-medium uppercase tracking-wide text-ink-5 sm:grid">
                 <span>{t("Prénom")}</span>
@@ -205,7 +248,10 @@ function AssignAgentsDialog({
 
               <ul className="flex flex-col gap-3">
                 {rows.map((row, index) => (
-                  <li key={row.key} className="rounded-2xl border border-hairline-1 bg-hairline-1/40 p-2.5 sm:border-0 sm:bg-transparent sm:p-0">
+                  <li
+                    key={row.key}
+                    className="rounded-2xl border border-hairline-1 bg-hairline-1/40 p-2.5 sm:border-0 sm:bg-transparent sm:p-0"
+                  >
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1.4fr_36px] sm:items-center">
                       <input
                         required
@@ -242,7 +288,16 @@ function AssignAgentsDialog({
                         onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
                         className="col-span-2 flex h-9 items-center justify-center rounded-xl text-ink-5 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:opacity-30 sm:col-span-1 sm:w-9"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
                           <path d="M18 6 6 18M6 6l12 12" />
                         </svg>
                       </button>
@@ -260,14 +315,22 @@ function AssignAgentsDialog({
                 onClick={addRow}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-hairline-3 py-3 text-sm font-medium text-link transition-colors hover:border-blue-500 hover:bg-blue-500/5 disabled:opacity-40"
               >
-                <span aria-hidden="true" className="text-lg leading-none">+</span>{t("Ajouter un agent")}<span className="text-xs text-ink-5">({rows.length}/{MAX_ROWS})</span>
+                <span aria-hidden="true" className="text-lg leading-none">
+                  +
+                </span>
+                {t("Ajouter un agent")}
+                <span className="text-xs text-ink-5">
+                  ({rows.length}/{MAX_ROWS})
+                </span>
               </button>
 
               {error ? (
                 <p
                   role="alert"
                   className={`mt-4 rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${
-                    partial ? "bg-amber-500/10 text-amber-700 ring-amber-500/30" : "bg-red-500/10 text-danger ring-red-500/25"
+                    partial
+                      ? "bg-amber-500/10 text-amber-700 ring-amber-500/30"
+                      : "bg-red-500/10 text-danger ring-red-500/25"
                   }`}
                 >
                   {error}
@@ -281,7 +344,9 @@ function AssignAgentsDialog({
                 disabled={sending}
                 onClick={onClose}
                 className="rounded-full px-5 py-2.5 text-sm font-medium text-ink-3 transition-colors hover:text-ink-1"
-              >{t("Annuler")}</button>
+              >
+                {t("Annuler")}
+              </button>
               <button
                 type="submit"
                 disabled={sending}
@@ -335,7 +400,10 @@ export function EventAgents({
     const name = [agent.first_name, agent.last_name].filter(Boolean).join(" ") || agent.email || "cet agent";
     setDialog({
       title: t("Retirer l'agent"),
-      message: t("{name} ne pourra plus contrôler les billets de cet événement, ni utiliser la liste des billets enregistrée sur son téléphone.", { name }),
+      message: t(
+        "{name} ne pourra plus contrôler les billets de cet événement, ni utiliser la liste des billets enregistrée sur son téléphone.",
+        { name },
+      ),
       confirmLabel: t("Retirer"),
       danger: true,
       onConfirm: async () => {
@@ -378,7 +446,9 @@ export function EventAgents({
             <p className="text-sm text-ink-5">
               {agents === null
                 ? t("Contrôle des billets à l'entrée")
-                : (count > 1 ? t("{count} agents · scannent les billets à l'entrée depuis la page « Scan »", { count }) : t("{count} agent · scannent les billets à l'entrée depuis la page « Scan »", { count }))}
+                : count > 1
+                  ? t("{count} agents · scannent les billets à l'entrée depuis la page « Scan »", { count })
+                  : t("{count} agent · scannent les billets à l'entrée depuis la page « Scan »", { count })}
             </p>
           </div>
         </div>
@@ -387,7 +457,11 @@ export function EventAgents({
           onClick={() => onInviteOpenChange(true)}
           className="inline-flex items-center gap-2 rounded-full bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-900/30 transition-all hover:-translate-y-0.5 hover:opacity-95"
         >
-          <span aria-hidden="true" className="text-base leading-none">+</span>{t("Assigner des agents")}</button>
+          <span aria-hidden="true" className="text-base leading-none">
+            +
+          </span>
+          {t("Assigner des agents")}
+        </button>
       </div>
 
       <div className="p-5">
@@ -412,13 +486,19 @@ export function EventAgents({
             </span>
             <div>
               <p className="font-semibold text-ink-1">{t("Aucun agent pour l'instant")}</p>
-              <p className="mt-1 max-w-md text-sm text-ink-5">{t("Invitez les personnes qui contrôleront les billets à l'entrée. Vous pouvez aussi scanner vous-même depuis la page « Scan ».")}</p>
+              <p className="mt-1 max-w-md text-sm text-ink-5">
+                {t(
+                  "Invitez les personnes qui contrôleront les billets à l'entrée. Vous pouvez aussi scanner vous-même depuis la page « Scan ».",
+                )}
+              </p>
             </div>
             <button
               type="button"
               onClick={() => onInviteOpenChange(true)}
               className="mt-1 rounded-full border border-blue-600/40 px-5 py-2 text-sm font-semibold text-link transition-colors hover:bg-blue-600/10"
-            >{t("Assigner des agents")}</button>
+            >
+              {t("Assigner des agents")}
+            </button>
           </div>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -440,11 +520,15 @@ export function EventAgents({
                   <p className="mt-1">
                     {agent.invitation_pending ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
-                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t("Invitation envoyée")}</span>
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                        {t("Invitation envoyée")}
+                      </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        {agent.last_activity_at ? `Dernier scan · ${dateTime.format(new Date(agent.last_activity_at))}` : t("Compte actif · aucun scan")}
+                        {agent.last_activity_at
+                          ? `Dernier scan · ${dateTime.format(new Date(agent.last_activity_at))}`
+                          : t("Compte actif · aucun scan")}
                       </span>
                     )}
                   </p>
@@ -464,7 +548,9 @@ export function EventAgents({
                   onClick={() => askRemove(agent)}
                   aria-label={`Retirer ${agent.first_name ?? agent.email ?? "l'agent"}`}
                   className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-ink-4 transition-colors hover:bg-red-500/10 hover:text-red-500"
-                >{t("Retirer")}</button>
+                >
+                  {t("Retirer")}
+                </button>
               </li>
             ))}
           </ul>

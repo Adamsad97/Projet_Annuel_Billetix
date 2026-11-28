@@ -9,18 +9,10 @@ export function StatCard({ stat }: { stat: DashboardStat }) {
     <div className={cardClass("overflow-hidden")}>
       <div className={`h-1 w-full ${stat.accent}`} />
       <div className="p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-5">
-          {t(stat.label)}
-        </p>
+        <p className="text-xs font-medium uppercase tracking-wide text-ink-5">{t(stat.label)}</p>
         <p className="mt-2 text-3xl font-bold text-ink-1">{stat.value}</p>
         {stat.trend ? (
-          <p
-            className={
-              stat.trendPositive
-                ? "mt-1 text-sm font-medium text-emerald-400"
-                : "mt-1 text-sm text-ink-5"
-            }
-          >
+          <p className={stat.trendPositive ? "mt-1 text-sm font-medium text-emerald-400" : "mt-1 text-sm text-ink-5"}>
             {stat.trend}
           </p>
         ) : null}

@@ -55,9 +55,7 @@ export function TicketSelector({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Pas de formulaire d'achat pour l'organisateur de l'événement ni pour un admin ; lu en useEffect (localStorage).
-  const [blockReason, setBlockReason] = useState<"own_event" | "admin" | null>(
-    null,
-  );
+  const [blockReason, setBlockReason] = useState<"own_event" | "admin" | null>(null);
 
   // Admin en aperçu acheteur : le formulaire s'affiche comme pour un
   // client, mais la réservation est désactivée (cf. lib/auth/preview.ts).
@@ -77,9 +75,7 @@ export function TicketSelector({
   }, [organizerId]);
 
   // Fenêtre de vente vérifiée à l'affichage ; « loading » pendant le useEffect pour éviter tout calcul serveur.
-  const [salesState, setSalesState] = useState<"loading" | "not_open" | "open" | "closed">(
-    "loading",
-  );
+  const [salesState, setSalesState] = useState<"loading" | "not_open" | "open" | "closed">("loading");
 
   useEffect(() => {
     const now = Date.now();
@@ -94,19 +90,12 @@ export function TicketSelector({
   }, [salesStartAt, salesEndAt]);
 
   const total = useMemo(
-    () =>
-      tickets.reduce(
-        (sum, ticket) => sum + ticket.price * (quantities[ticket.id] ?? 0),
-        0,
-      ),
+    () => tickets.reduce((sum, ticket) => sum + ticket.price * (quantities[ticket.id] ?? 0), 0),
     [tickets, quantities],
   );
 
   // Nombre de billets choisis, distinct de total (toujours 0 pour un événement gratuit).
-  const selectedCount = useMemo(
-    () => Object.values(quantities).reduce((sum, qty) => sum + qty, 0),
-    [quantities],
-  );
+  const selectedCount = useMemo(() => Object.values(quantities).reduce((sum, qty) => sum + qty, 0), [quantities]);
 
   function updateQuantity(ticket: TicketOption, delta: number) {
     setQuantities((prev) => ({
@@ -156,9 +145,7 @@ export function TicketSelector({
       });
       router.push("/commande");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : tr("Réservation impossible, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : tr("Réservation impossible, veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -179,14 +166,17 @@ export function TicketSelector({
         {salesState === "not_open" ? (
           <div className="mt-4 border-t border-hairline-2 pt-4">
             <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-5">
-              <LiveDot />{" "}{tr("Ouverture des ventes dans")}</p>
+              <LiveDot /> {tr("Ouverture des ventes dans")}
+            </p>
             <CountdownDigits targetIso={salesStartAt} onZero={() => {}} />
           </div>
         ) : null}
         <Link
           href="/admin"
           className={buttonClass("secondary", "mt-4 block rounded-full px-4 py-2.5 text-center text-sm")}
-        >{tr("Retour au back-office →")}</Link>
+        >
+          {tr("Retour au back-office →")}
+        </Link>
       </>,
     );
   }
@@ -194,18 +184,23 @@ export function TicketSelector({
   if (blockReason === "own_event") {
     return shell(
       <>
-        <p className="text-sm text-ink-4">{tr("C'est votre événement — un organisateur ne peut pas acheter de billet pour son propre événement.")}</p>
+        <p className="text-sm text-ink-4">
+          {tr("C'est votre événement — un organisateur ne peut pas acheter de billet pour son propre événement.")}
+        </p>
         {salesState === "not_open" ? (
           <div className="mt-4 border-t border-hairline-2 pt-4">
             <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-5">
-              <LiveDot />{" "}{tr("Ouverture des ventes dans")}</p>
+              <LiveDot /> {tr("Ouverture des ventes dans")}
+            </p>
             <CountdownDigits targetIso={salesStartAt} onZero={() => {}} />
           </div>
         ) : null}
         <Link
           href={`/dashboard/evenements/${eventId}`}
           className={buttonClass("secondary", "mt-4 block rounded-full px-4 py-2.5 text-center text-sm")}
-        >{tr("Gérer cet événement →")}</Link>
+        >
+          {tr("Gérer cet événement →")}
+        </Link>
       </>,
     );
   }
@@ -220,9 +215,12 @@ export function TicketSelector({
       <>
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-4">
-            <LiveDot />{" "}{tr("Ouverture des ventes dans")}</p>
+            <LiveDot /> {tr("Ouverture des ventes dans")}
+          </p>
           <CountdownDigits targetIso={salesStartAt} onZero={() => setSalesState("open")} />
-          <p className="text-sm text-ink-4">{tr("Le {value}", { value: saleDateFormatter.format(new Date(salesStartAt)) })}</p>
+          <p className="text-sm text-ink-4">
+            {tr("Le {value}", { value: saleDateFormatter.format(new Date(salesStartAt)) })}
+          </p>
           <p className="text-xs text-ink-5">{tr("La billetterie s'ouvre automatiquement, sans recharger la page.")}</p>
         </div>
       </>,
@@ -230,9 +228,7 @@ export function TicketSelector({
   }
 
   if (salesState === "closed") {
-    return shell(
-      <p className="text-sm text-ink-4">{tr("Les ventes pour cet événement sont closes.")}</p>,
-    );
+    return shell(<p className="text-sm text-ink-4">{tr("Les ventes pour cet événement sont closes.")}</p>);
   }
 
   // Toutes les catégories épuisées : plus de sélection possible.
@@ -247,7 +243,9 @@ export function TicketSelector({
           type="button"
           disabled
           className="mt-4 w-full cursor-not-allowed rounded-xl bg-hairline-3 py-3 text-sm font-semibold text-ink-4"
-        >{tr("Complet")}</button>
+        >
+          {tr("Complet")}
+        </button>
       </>,
     );
   }
@@ -263,74 +261,74 @@ export function TicketSelector({
             const quantity = quantities[ticket.id] ?? 0;
             const atMax = quantity >= maxQuantity(ticket);
             return (
-            <div
-              key={ticket.id}
-              aria-disabled={soldOut}
-              className={`flex items-center justify-between gap-3 rounded-xl p-3 ring-1 ring-inset ${
-                soldOut ? "bg-hairline-1/50 ring-hairline-1" : "bg-hairline-1 ring-hairline-2"
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className={`truncate text-xs font-semibold ${soldOut ? "text-ink-5" : "text-brand"}`}>
-                    {ticket.label}
-                  </span>
-                  {soldOut ? (
-                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-500 ring-1 ring-inset ring-red-500/30">{tr("Complet")}</span>
-                  ) : null}
-                  {ticket.tag ? (
-                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">
-                      {ticket.tag}
+              <div
+                key={ticket.id}
+                aria-disabled={soldOut}
+                className={`flex items-center justify-between gap-3 rounded-xl p-3 ring-1 ring-inset ${
+                  soldOut ? "bg-hairline-1/50 ring-hairline-1" : "bg-hairline-1 ring-hairline-2"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className={`truncate text-xs font-semibold ${soldOut ? "text-ink-5" : "text-brand"}`}>
+                      {ticket.label}
                     </span>
+                    {soldOut ? (
+                      <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-500 ring-1 ring-inset ring-red-500/30">
+                        {tr("Complet")}
+                      </span>
+                    ) : null}
+                    {ticket.tag ? (
+                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">
+                        {ticket.tag}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="mt-0.5 flex items-baseline gap-2">
+                    {ticket.originalPrice ? (
+                      <span className="text-xs text-ink-5 line-through">{ticket.originalPrice} €</span>
+                    ) : null}
+                    <span className={`text-sm font-bold ${soldOut ? "text-ink-5 line-through" : "text-ink-1"}`}>
+                      {ticket.price === 0 ? tr("Gratuit") : currency.format(ticket.price)}
+                    </span>
+                  </div>
+                  {!soldOut && atMax && quantity > 0 ? (
+                    <p className="mt-1 text-[11px] text-ink-5">
+                      {quantity >= (ticket.remaining ?? Number.POSITIVE_INFINITY)
+                        ? tr("Plus aucune place supplémentaire dans cette catégorie.")
+                        : quantity > 1
+                          ? tr("Maximum {quantity} billets par commande.", { quantity })
+                          : tr("Maximum {quantity} billet par commande.", { quantity })}
+                    </p>
                   ) : null}
                 </div>
-                <div className="mt-0.5 flex items-baseline gap-2">
-                  {ticket.originalPrice ? (
-                    <span className="text-xs text-ink-5 line-through">
-                      {ticket.originalPrice} €
-                    </span>
-                  ) : null}
-                  <span className={`text-sm font-bold ${soldOut ? "text-ink-5 line-through" : "text-ink-1"}`}>
-                    {ticket.price === 0 ? tr("Gratuit") : currency.format(ticket.price)}
-                  </span>
-                </div>
-                {!soldOut && atMax && quantity > 0 ? (
-                  <p className="mt-1 text-[11px] text-ink-5">
-                    {quantity >= (ticket.remaining ?? Number.POSITIVE_INFINITY)
-                      ? tr("Plus aucune place supplémentaire dans cette catégorie.")
-                      : (quantity > 1 ? tr("Maximum {quantity} billets par commande.", { quantity }) : tr("Maximum {quantity} billet par commande.", { quantity }))}
-                  </p>
-                ) : null}
-              </div>
 
-              {soldOut ? (
-                <span className="shrink-0 text-xs font-medium text-ink-5">{tr("Épuisé")}</span>
-              ) : (
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => updateQuantity(ticket, -1)}
-                  aria-label={tr("Retirer un billet {label}", { label: ticket.label })}
-                  disabled={quantity === 0}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-hairline-3 text-ink-1 transition-colors hover:bg-hairline-4 disabled:opacity-40"
-                >
-                  −
-                </button>
-                <span className="w-4 text-center text-sm font-medium text-ink-1">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => updateQuantity(ticket, 1)}
-                  aria-label={tr("Ajouter un billet {label}", { label: ticket.label })}
-                  disabled={atMax}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  +
-                </button>
+                {soldOut ? (
+                  <span className="shrink-0 text-xs font-medium text-ink-5">{tr("Épuisé")}</span>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(ticket, -1)}
+                      aria-label={tr("Retirer un billet {label}", { label: ticket.label })}
+                      disabled={quantity === 0}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-hairline-3 text-ink-1 transition-colors hover:bg-hairline-4 disabled:opacity-40"
+                    >
+                      −
+                    </button>
+                    <span className="w-4 text-center text-sm font-medium text-ink-1">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(ticket, 1)}
+                      aria-label={tr("Ajouter un billet {label}", { label: ticket.label })}
+                      disabled={atMax}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
               </div>
-              )}
-            </div>
             );
           })}
         </div>
@@ -338,7 +336,9 @@ export function TicketSelector({
 
       <div className="mt-4 flex items-center justify-between text-sm font-semibold text-ink-1">
         <span>
-          {selectedCount > 1 ? tr("{count} billets", { count: selectedCount }) : tr("{count} billet", { count: selectedCount })}
+          {selectedCount > 1
+            ? tr("{count} billets", { count: selectedCount })
+            : tr("{count} billet", { count: selectedCount })}
         </span>
         <span className="text-base font-bold">{currency.format(total)}</span>
       </div>
@@ -358,7 +358,9 @@ export function TicketSelector({
         {loading ? tr("Réservation…") : tr("Réserver")}
       </button>
 
-      <p className="mt-3 text-center text-xs text-ink-5">{tr("Prix TTC. Votre billet sera disponible dans votre espace BilleTix après le paiement.")}</p>
+      <p className="mt-3 text-center text-xs text-ink-5">
+        {tr("Prix TTC. Votre billet sera disponible dans votre espace BilleTix après le paiement.")}
+      </p>
     </>,
   );
 }
@@ -377,11 +379,24 @@ function BookingShell({
   return (
     <div className="sticky top-24 flex flex-col gap-3">
       <div className="rounded-2xl border border-hairline-2 bg-card p-5">
-        <h2 className="border-b border-hairline-2 pb-3 text-base font-bold text-ink-1">{tr("Date et billets disponibles")}</h2>
+        <h2 className="border-b border-hairline-2 pb-3 text-base font-bold text-ink-1">
+          {tr("Date et billets disponibles")}
+        </h2>
 
         {dateRangeLabel ? (
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-brand/5 p-3 ring-1 ring-inset ring-brand/25">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-brand">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 text-brand"
+            >
               <rect x="3" y="5" width="18" height="16" rx="2" />
               <path d="M16 3v4M8 3v4M3 10h18" />
             </svg>
@@ -436,9 +451,22 @@ function ShareButton() {
       <button
         type="button"
         onClick={handleShare}
-        className={buttonClass("secondary", "flex w-full items-center justify-center gap-2 rounded-xl bg-card py-2.5 text-sm")}
+        className={buttonClass(
+          "secondary",
+          "flex w-full items-center justify-center gap-2 rounded-xl bg-card py-2.5 text-sm",
+        )}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
           <circle cx="18" cy="19" r="3" />

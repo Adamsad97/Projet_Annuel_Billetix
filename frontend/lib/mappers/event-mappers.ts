@@ -11,9 +11,7 @@ import { activeLocale, translate, type TranslateVars } from "@/lib/i18n/translat
 const FULL_DATE: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
 
 function lowestPrice(categories: ApiTicketCategory[]): number | null {
-  const activePrices = categories
-    .filter((c) => c.is_active)
-    .map((c) => Number(c.price_ttc));
+  const activePrices = categories.filter((c) => c.is_active).map((c) => Number(c.price_ttc));
   if (activePrices.length === 0) return null;
   return Math.min(...activePrices);
 }
@@ -54,7 +52,9 @@ const TIME: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
 /** Jour calendaire (« 2026-10-01 ») dans le fuseau de l'événement. */
 function dayKey(date: Date, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(date);
+    return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(
+      date,
+    );
   } catch {
     return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
   }
@@ -73,7 +73,10 @@ function formatFeaturedDate(isoDate: string, timeZone: string, locale: Locale, n
   const todayWeekday = new Date(`${dayKey(now, timeZone)}T00:00:00Z`).getUTCDay();
   const daysToSunday = (7 - todayWeekday) % 7;
   if (days > 1 && days <= daysToSunday && (weekday === 6 || weekday === 0)) {
-    return tr("Ce week-end · {day} {hour}", { day: formatInZone(isoDate, timeZone, { weekday: "short" }, locale), hour });
+    return tr("Ce week-end · {day} {hour}", {
+      day: formatInZone(isoDate, timeZone, { weekday: "short" }, locale),
+      hour,
+    });
   }
   return formatInZone(isoDate, timeZone, { ...SHORT_DATE, ...TIME }, locale);
 }
@@ -130,13 +133,14 @@ export function apiEventToFeatured(
     coverUrl: event.cover_url ?? null,
     dateLabel: formatFeaturedDate(event.start_date, event.timezone, locale),
     isFree: min === null ? null : min === 0,
-    priceLabel: min === null ? null : min === 0 ? tr("Gratuit") : tr("Dès {value}", { value: currency.format(min, locale) }),
+    priceLabel:
+      min === null ? null : min === 0 ? tr("Gratuit") : tr("Dès {value}", { value: currency.format(min, locale) }),
     badge: availabilityBadge(event, categories, locale),
     categoryCode: event.category,
     categoryLabel: tr(display.label),
     categoryEmoji: display.emoji,
     band: meta.band,
-    suspendedNotice: event.status === "SUSPENDED" ? event.suspension_reason ?? "" : null,
+    suspendedNotice: event.status === "SUSPENDED" ? (event.suspension_reason ?? "") : null,
     latitude: event.venue_latitude !== null ? Number(event.venue_latitude) : null,
     longitude: event.venue_longitude !== null ? Number(event.venue_longitude) : null,
   };
@@ -150,7 +154,8 @@ export function apiEventToDetail(
   locale: Locale = activeLocale(),
 ): EventDetail {
   const tr = (text: string, vars?: TranslateVars) => translate(locale, text, vars);
-  const inZone = (iso: string, options: Intl.DateTimeFormatOptions) => formatInZone(iso, event.timezone, options, locale);
+  const inZone = (iso: string, options: Intl.DateTimeFormatOptions) =>
+    formatInZone(iso, event.timezone, options, locale);
   const meta = apiCategoryMeta[event.category] ?? apiCategoryMeta.AUTRE;
   const display = categoryDisplay(event.category, referential);
   const start = new Date(event.start_date);
@@ -196,7 +201,10 @@ export function apiEventToDetail(
       const to = inZone(event.end_date, SHORT_DATE);
       return from === to ? from : `${from} → ${to}`;
     })(),
-    timeRangeLabel: tr("de {start} à {end}", { start: inZone(event.start_date, TIME), end: inZone(event.end_date, TIME) }),
+    timeRangeLabel: tr("de {start} à {end}", {
+      start: inZone(event.start_date, TIME),
+      end: inZone(event.end_date, TIME),
+    }),
     calendar: {
       weekday: inZone(event.start_date, { weekday: "short" }),
       day: inZone(event.start_date, { day: "numeric" }),

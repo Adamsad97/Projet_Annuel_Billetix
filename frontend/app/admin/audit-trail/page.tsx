@@ -8,7 +8,11 @@ export default async function AdminAuditTrailPage() {
     <AdminShell active="/admin/audit-trail">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Audit trail")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Historique des actions administratives et sensibles : décisions admin, accès aux billets, billets offerts entre comptes (qui, quand, adresse IP, appareil).")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t(
+            "Historique des actions administratives et sensibles : décisions admin, accès aux billets, billets offerts entre comptes (qui, quand, adresse IP, appareil).",
+          )}
+        </p>
       </div>
 
       <AuditExplorer />

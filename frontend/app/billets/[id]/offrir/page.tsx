@@ -40,7 +40,9 @@ export default function GiftTicketPage({ params }: { params: Promise<{ id: strin
       {ticket === undefined && !error ? (
         <MutedMessage />
       ) : error ? (
-        <div className="rounded-2xl border border-danger/30 bg-danger/10 px-5 py-6 text-center text-sm text-danger">{error}</div>
+        <div className="rounded-2xl border border-danger/30 bg-danger/10 px-5 py-6 text-center text-sm text-danger">
+          {error}
+        </div>
       ) : ticket === null || ticket === undefined ? (
         <div className={cardClass("p-8 text-center")}>
           <h1 className="text-lg font-bold text-ink-1">{t("Page introuvable")}</h1>

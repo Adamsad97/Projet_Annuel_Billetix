@@ -70,16 +70,33 @@ export function DisputeDecisionDialog({
         choice === value ? "border-blue-500 bg-blue-600/10" : "border-hairline-2 hover:border-hairline-4"
       }`}
     >
-      <input type="radio" name={`${id}-choice`} checked={choice === value} onChange={() => setChoice(value)} className="sr-only" />
+      <input
+        type="radio"
+        name={`${id}-choice`}
+        checked={choice === value}
+        onChange={() => setChoice(value)}
+        className="sr-only"
+      />
       <span className="block font-semibold text-ink-1">{label}</span>
       <span className="mt-0.5 block text-xs text-ink-5">{hint}</span>
     </label>
   );
 
   return (
-    <Modal open={open} onClose={onClose} dismissible={!sending} labelledBy={`${id}-title`} className="bg-black/70 p-4 sm:p-6">
-      <form onSubmit={submit} className="flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl">
-        <h2 id={`${id}-title`} className="text-lg font-bold text-ink-1">{t("Trancher le litige")}</h2>
+    <Modal
+      open={open}
+      onClose={onClose}
+      dismissible={!sending}
+      labelledBy={`${id}-title`}
+      className="bg-black/70 p-4 sm:p-6"
+    >
+      <form
+        onSubmit={submit}
+        className="flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl"
+      >
+        <h2 id={`${id}-title`} className="text-lg font-bold text-ink-1">
+          {t("Trancher le litige")}
+        </h2>
         <p className="mt-1 text-sm text-ink-4">{t("Le reversement de la commande est débloqué dès la décision.")}</p>
 
         {error ? <FormError className="mt-4">{error}</FormError> : null}
@@ -107,13 +124,21 @@ export function DisputeDecisionDialog({
                     refund === value ? "border-blue-500 bg-blue-600/10 text-ink-1" : "border-hairline-2 text-ink-3"
                   } ${value !== "none" && refundable <= 0 ? "pointer-events-none opacity-40" : ""}`}
                 >
-                  <input type="radio" name={`${id}-refund`} checked={refund === value} onChange={() => setRefund(value)} className="sr-only" />
+                  <input
+                    type="radio"
+                    name={`${id}-refund`}
+                    checked={refund === value}
+                    onChange={() => setRefund(value)}
+                    className="sr-only"
+                  />
                   {label}
                 </label>
               ))}
             </div>
             {refund === "partial" ? (
-              <label className="mt-3 flex items-center gap-2 text-sm text-ink-2">{t("Montant (€)")}<input
+              <label className="mt-3 flex items-center gap-2 text-sm text-ink-2">
+                {t("Montant (€)")}
+                <input
                   inputMode="decimal"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
@@ -123,12 +148,18 @@ export function DisputeDecisionDialog({
               </label>
             ) : null}
             {refund !== "none" ? (
-              <p className="mt-2 text-xs text-ink-5">{t("Remboursé sur le moyen de paiement d'origine, avec un avoir. Remboursement total : billets annulés.")}</p>
+              <p className="mt-2 text-xs text-ink-5">
+                {t(
+                  "Remboursé sur le moyen de paiement d'origine, avec un avoir. Remboursement total : billets annulés.",
+                )}
+              </p>
             ) : null}
           </fieldset>
         ) : null}
 
-        <label htmlFor={`${id}-notes`} className="mt-4 text-sm font-medium text-ink-2">{t("Réponse à l'acheteur *")}</label>
+        <label htmlFor={`${id}-notes`} className="mt-4 text-sm font-medium text-ink-2">
+          {t("Réponse à l'acheteur *")}
+        </label>
         <textarea
           id={`${id}-notes`}
           rows={3}
@@ -140,8 +171,19 @@ export function DisputeDecisionDialog({
         />
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={sending} className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>{t("Annuler")}</button>
-          <button type="submit" disabled={sending} className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={sending}
+            className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
+          >
+            {t("Annuler")}
+          </button>
+          <button
+            type="submit"
+            disabled={sending}
+            className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}
+          >
             {sending ? t("Enregistrement…") : t("Enregistrer la décision")}
           </button>
         </div>

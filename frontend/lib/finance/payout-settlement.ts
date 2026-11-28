@@ -38,18 +38,28 @@ export function payoutSettlement(payout: SettlementSource): PayoutSettlement {
       badge: DUE,
       detail:
         Number(payout.gross_amount) === 0 && freeFees > 0
-          ? t("Frais des billets gratuits : {value} restant à déduire du prochain reversement.", { value: euros.format(-net) })
-          : t("Remboursement survenu après un versement : {value} à déduire du prochain reversement.", { value: euros.format(-net) }),
+          ? t("Frais des billets gratuits : {value} restant à déduire du prochain reversement.", {
+              value: euros.format(-net),
+            })
+          : t("Remboursement survenu après un versement : {value} à déduire du prochain reversement.", {
+              value: euros.format(-net),
+            }),
     };
   }
   if (offset > 0) {
     return {
       badge: null,
-      detail: t("{value} de montants dus déduits · virement de {value2}", { value: euros.format(offset), value2: euros.format(Math.max(0, net - offset)) }),
+      detail: t("{value} de montants dus déduits · virement de {value2}", {
+        value: euros.format(offset),
+        value2: euros.format(Math.max(0, net - offset)),
+      }),
     };
   }
   if (freeFees > 0) {
-    return { badge: null, detail: t("Dont {value} de frais de billets gratuits déduits.", { value: euros.format(freeFees) }) };
+    return {
+      badge: null,
+      detail: t("Dont {value} de frais de billets gratuits déduits.", { value: euros.format(freeFees) }),
+    };
   }
   return { badge: null, detail: null };
 }

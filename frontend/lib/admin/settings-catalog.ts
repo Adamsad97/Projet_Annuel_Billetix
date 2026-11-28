@@ -86,32 +86,107 @@ export const SECTIONS: Record<string, SectionMeta> = {
 
 export const FIELDS: Record<string, FieldMeta> = {
   // Sécurité
-  password_min_length: { label: msg("Longueur minimale du mot de passe"), unit: msg("caractères"), help: msg("En plus d'une majuscule, d'une minuscule, d'un chiffre et d'un caractère spécial") },
-  password_max_age_days: { label: msg("Renouvellement obligatoire du mot de passe"), unit: msg("jours"), help: msg("Changement exigé à la connexion au-delà de ce délai (CNIL : 60). 0 = jamais") },
-  magic_link_ttl_minutes: { label: msg("Validité du lien de connexion par email"), unit: msg("minutes"), help: msg("Connexion sans mot de passe, lien à usage unique (60 au maximum). 0 = désactivée") },
-  minimum_signup_age: { label: msg("Âge minimum pour s'inscrire"), unit: msg("ans"), help: msg("Vérifié sur la date de naissance à l'inscription") },
+  password_min_length: {
+    label: msg("Longueur minimale du mot de passe"),
+    unit: msg("caractères"),
+    help: msg("En plus d'une majuscule, d'une minuscule, d'un chiffre et d'un caractère spécial"),
+  },
+  password_max_age_days: {
+    label: msg("Renouvellement obligatoire du mot de passe"),
+    unit: msg("jours"),
+    help: msg("Changement exigé à la connexion au-delà de ce délai (CNIL : 60). 0 = jamais"),
+  },
+  magic_link_ttl_minutes: {
+    label: msg("Validité du lien de connexion par email"),
+    unit: msg("minutes"),
+    help: msg("Connexion sans mot de passe, lien à usage unique (60 au maximum). 0 = désactivée"),
+  },
+  minimum_signup_age: {
+    label: msg("Âge minimum pour s'inscrire"),
+    unit: msg("ans"),
+    help: msg("Vérifié sur la date de naissance à l'inscription"),
+  },
   account_lockout_threshold: { label: msg("Tentatives avant verrouillage du compte"), unit: msg("échecs") },
   account_lockout_duration_minutes: { label: msg("Durée du verrouillage"), unit: msg("minutes") },
-  session_idle_timeout_minutes: { label: msg("Déconnexion après inactivité"), unit: msg("minutes"), help: msg("Vérifiée aussi par le serveur") },
-  session_max_duration_hours: { label: msg("Durée maximale d'une session"), unit: msg("heures"), help: msg("Reconnexion obligatoire ensuite, même en restant actif") },
-  session_refresh_grace_seconds: { label: msg("Délai de grâce entre onglets"), unit: msg("secondes"), help: msg("Évite une déconnexion quand plusieurs onglets renouvellent la session en même temps") },
-  sensitive_action_reauth_minutes: { label: msg("Connexion récente exigée pour une action sensible"), unit: msg("minutes"), help: msg("Ex. offrir un billet") },
+  session_idle_timeout_minutes: {
+    label: msg("Déconnexion après inactivité"),
+    unit: msg("minutes"),
+    help: msg("Vérifiée aussi par le serveur"),
+  },
+  session_max_duration_hours: {
+    label: msg("Durée maximale d'une session"),
+    unit: msg("heures"),
+    help: msg("Reconnexion obligatoire ensuite, même en restant actif"),
+  },
+  session_refresh_grace_seconds: {
+    label: msg("Délai de grâce entre onglets"),
+    unit: msg("secondes"),
+    help: msg("Évite une déconnexion quand plusieurs onglets renouvellent la session en même temps"),
+  },
+  sensitive_action_reauth_minutes: {
+    label: msg("Connexion récente exigée pour une action sensible"),
+    unit: msg("minutes"),
+    help: msg("Ex. offrir un billet"),
+  },
   // Billets
-  ticket_qr_rotation_seconds: { label: msg("Renouvellement du QR code"), unit: msg("secondes"), help: msg("Une capture d'écran n'est plus acceptée après ce délai") },
-  ticket_qr_rotation_tolerance_steps: { label: msg("Tolérance du QR code au scan"), unit: msg("période(s)"), help: msg("Décalage d'horloge toléré") },
-  scan_opens_before_minutes: { label: msg("Ouverture du contrôle"), unit: msg("min avant le début"), help: msg("Avant, un billet scanné est refusé (trop tôt)") },
-  scan_closes_after_minutes: { label: msg("Fermeture du contrôle"), unit: msg("min après la fin"), help: msg("Après, un billet scanné est refusé (trop tard)") },
-  ticket_qr_display_seconds: { label: msg("Affichage du QR code"), unit: msg("secondes"), help: msg("Masqué automatiquement ensuite") },
-  ticket_transfer_max_per_ticket: { label: msg("Transferts maximum par billet"), unit: msg("transfert(s)"), help: msg("0 désactive le don de billets") },
+  ticket_qr_rotation_seconds: {
+    label: msg("Renouvellement du QR code"),
+    unit: msg("secondes"),
+    help: msg("Une capture d'écran n'est plus acceptée après ce délai"),
+  },
+  ticket_qr_rotation_tolerance_steps: {
+    label: msg("Tolérance du QR code au scan"),
+    unit: msg("période(s)"),
+    help: msg("Décalage d'horloge toléré"),
+  },
+  scan_opens_before_minutes: {
+    label: msg("Ouverture du contrôle"),
+    unit: msg("min avant le début"),
+    help: msg("Avant, un billet scanné est refusé (trop tôt)"),
+  },
+  scan_closes_after_minutes: {
+    label: msg("Fermeture du contrôle"),
+    unit: msg("min après la fin"),
+    help: msg("Après, un billet scanné est refusé (trop tard)"),
+  },
+  ticket_qr_display_seconds: {
+    label: msg("Affichage du QR code"),
+    unit: msg("secondes"),
+    help: msg("Masqué automatiquement ensuite"),
+  },
+  ticket_transfer_max_per_ticket: {
+    label: msg("Transferts maximum par billet"),
+    unit: msg("transfert(s)"),
+    help: msg("0 désactive le don de billets"),
+  },
   ticket_transfer_cutoff_hours: { label: msg("Fermeture des transferts"), unit: msg("heures avant l'événement") },
-  resale_reservation_minutes: { label: msg("Réservation d'un billet en revente"), unit: msg("minutes"), help: msg("Le temps pour l'acheteur de payer") },
-  agent_invitation_hours: { label: msg("Validité de l'invitation d'un agent"), unit: msg("heures"), help: msg("Délai pour choisir son mot de passe") },
+  resale_reservation_minutes: {
+    label: msg("Réservation d'un billet en revente"),
+    unit: msg("minutes"),
+    help: msg("Le temps pour l'acheteur de payer"),
+  },
+  agent_invitation_hours: {
+    label: msg("Validité de l'invitation d'un agent"),
+    unit: msg("heures"),
+    help: msg("Délai pour choisir son mot de passe"),
+  },
   // Événements
   event_validation_deadline_hours: { label: msg("Délai de traitement d'une soumission"), unit: msg("heures") },
   event_archive_delay_days: { label: msg("Archivage après la fin de l'événement"), unit: msg("jours") },
-  cancel_deadline_hours: { label: msg("Annulation par l'acheteur possible jusqu'à"), unit: msg("heures avant l'événement") },
-  postponement_refund_days: { label: msg("Remboursement possible après un report pendant"), unit: msg("jours après l'annonce de la nouvelle date") },
-  fill_thresholds: { label: msg("Paliers d'alerte de remplissage"), unit: "%", help: msg("Séparés par des virgules, ex. 25, 50, 75, 100"), format: "thresholds" },
+  cancel_deadline_hours: {
+    label: msg("Annulation par l'acheteur possible jusqu'à"),
+    unit: msg("heures avant l'événement"),
+  },
+  postponement_refund_days: {
+    label: msg("Remboursement possible après un report pendant"),
+    unit: msg("jours après l'annonce de la nouvelle date"),
+  },
+  fill_thresholds: {
+    label: msg("Paliers d'alerte de remplissage"),
+    unit: "%",
+    help: msg("Séparés par des virgules, ex. 25, 50, 75, 100"),
+    format: "thresholds",
+  },
   // Commandes
   stock_reservation_ttl_seconds: { label: msg("Réservation des places pendant l'achat"), unit: msg("secondes") },
   order_abandon_timeout_minutes: { label: msg("Abandon automatique d'une commande non payée"), unit: msg("minutes") },
@@ -119,13 +194,20 @@ export const FIELDS: Record<string, FieldMeta> = {
   commission_standard_percent: { label: msg("Commission standard"), unit: msg("% du HT") },
   commission_large_event_percent: { label: msg("Commission grand événement"), unit: msg("% du HT") },
   large_event_threshold: { label: msg("Seuil « grand événement »"), unit: msg("places") },
-  free_ticket_fee_eur: { label: msg("Frais par billet gratuit"), unit: "€", help: msg("À la charge de l'organisateur") },
+  free_ticket_fee_eur: {
+    label: msg("Frais par billet gratuit"),
+    unit: "€",
+    help: msg("À la charge de l'organisateur"),
+  },
   // Frais de paiement
   stripe_fee_percent: { label: msg("Stripe — frais variables"), unit: "%" },
   stripe_fee_fixed_eur: { label: msg("Stripe — frais fixes"), unit: msg("€ par paiement") },
   // Reversements et litiges
   payout_delay_days: { label: msg("Délai de reversement après l'événement"), unit: msg("jours") },
-  iban_change_payout_hold_hours: { label: msg("Reversements suspendus après un changement d'IBAN"), unit: msg("heures") },
+  iban_change_payout_hold_hours: {
+    label: msg("Reversements suspendus après un changement d'IBAN"),
+    unit: msg("heures"),
+  },
   payout_early_request_min_days_after_event: { label: msg("Reversement anticipé possible après"), unit: msg("jours") },
   dispute_alert_threshold: { label: msg("Seuil d'alerte des litiges"), unit: msg("litiges") },
   dispute_payout_block_max_days: { label: msg("Blocage maximal des fonds en litige"), unit: msg("jours") },
@@ -173,7 +255,10 @@ export function fromInput(key: string, input: string): string | null {
     return trimmed === "" || !Number.isFinite(percent) ? null : String(Math.round(percent * 100) / 10000);
   }
   if (format === "thresholds") {
-    const values = trimmed.split(/[,;\s]+/).filter(Boolean).map(Number);
+    const values = trimmed
+      .split(/[,;\s]+/)
+      .filter(Boolean)
+      .map(Number);
     return values.length === 0 || values.some((value) => !Number.isFinite(value)) ? null : JSON.stringify(values);
   }
   if (format === "text") return trimmed;

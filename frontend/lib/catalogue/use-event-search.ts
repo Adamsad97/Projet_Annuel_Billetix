@@ -122,7 +122,9 @@ export function useEventSearch({
         known.length > 0 ? known : listCategories().catch(() => []),
       ]);
       const cards = await Promise.all(
-        data.map(async (event) => apiEventToFeatured(event, await getEventCategories(event.id).catch(() => []), referential)),
+        data.map(async (event) =>
+          apiEventToFeatured(event, await getEventCategories(event.id).catch(() => []), referential),
+        ),
       );
       return { cards, count };
     },

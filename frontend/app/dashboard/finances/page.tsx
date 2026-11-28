@@ -61,24 +61,26 @@ export default function DashboardFinancesPage() {
           <h1 className="text-2xl font-bold text-ink-1">{t("Finances")}</h1>
           <p className="mt-1 text-sm text-ink-5">{t("Détail des reversements par événement.")}</p>
         </div>
-        <Link
-          href="/dashboard"
-          className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-        >{t("← Tableau de bord")}</Link>
+        <Link href="/dashboard" className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>
+          {t("← Tableau de bord")}
+        </Link>
       </div>
 
-      {error ? (
-        <Alert className="mb-6">
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       {balance === undefined || payouts === undefined ? (
         <MutedMessage />
       ) : (
         <>
           <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-4">
-            <StatCard stat={{ id: "gross", label: t("Total encaissé (brut)"), value: currency.format(totalGross), accent: "bg-blue-500" }} />
+            <StatCard
+              stat={{
+                id: "gross",
+                label: t("Total encaissé (brut)"),
+                value: currency.format(totalGross),
+                accent: "bg-blue-500",
+              }}
+            />
             <StatCard
               stat={{
                 id: "commission",

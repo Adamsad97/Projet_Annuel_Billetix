@@ -68,22 +68,21 @@ export default function DashboardPage() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink-1">{t("Tableau de bord")}</h1>
-          <p className="mt-1 text-sm text-accent">{t("Bonjour {value} 👋 — performances tous événements confondus", { value: firstName || "" })}</p>
+          <p className="mt-1 text-sm text-accent">
+            {t("Bonjour {value} 👋 — performances tous événements confondus", { value: firstName || "" })}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Link
-            href="/dashboard/profil"
-            className={buttonClass("secondary", "rounded-full px-4 py-2.5 text-sm")}
-          >{t("🏷️ Mon profil")}</Link>
-          <Link
-            href="/dashboard/paiements"
-            className={buttonClass("secondary", "rounded-full px-4 py-2.5 text-sm")}
-          >{t("💳 Paiements")}</Link>
-          <Link
-            href="/creer-evenement"
-            className={buttonClass("primary", "rounded-full px-5 py-2.5 text-sm")}
-          >{t("+ Créer un événement")}</Link>
+          <Link href="/dashboard/profil" className={buttonClass("secondary", "rounded-full px-4 py-2.5 text-sm")}>
+            {t("🏷️ Mon profil")}
+          </Link>
+          <Link href="/dashboard/paiements" className={buttonClass("secondary", "rounded-full px-4 py-2.5 text-sm")}>
+            {t("💳 Paiements")}
+          </Link>
+          <Link href="/creer-evenement" className={buttonClass("primary", "rounded-full px-5 py-2.5 text-sm")}>
+            {t("+ Créer un événement")}
+          </Link>
         </div>
       </div>
 
@@ -91,19 +90,23 @@ export default function DashboardPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4">
           <div>
             <p className="text-sm font-semibold text-ink-1">{t("Complétez votre profil organisateur")}</p>
-            <p className="mt-0.5 text-sm text-ink-3">{t("Nom public et présentation de votre structure : nécessaires pour la vérification d'identité et les reversements.")}</p>
+            <p className="mt-0.5 text-sm text-ink-3">
+              {t(
+                "Nom public et présentation de votre structure : nécessaires pour la vérification d'identité et les reversements.",
+              )}
+            </p>
           </div>
           <Link
             href="/dashboard/profil"
             className="shrink-0 rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >{t("Compléter mon profil →")}</Link>
+          >
+            {t("Compléter mon profil →")}
+          </Link>
         </div>
       ) : null}
 
       {error ? (
-        <Alert centered>
-          {error}
-        </Alert>
+        <Alert centered>{error}</Alert>
       ) : dashboard === undefined ? (
         <MutedMessage />
       ) : (
@@ -116,10 +119,9 @@ export default function DashboardPage() {
 
           <div className="mb-4 mt-10 flex items-center justify-between">
             <h2 className="text-xl font-bold text-ink-1">{t("Mes événements")}</h2>
-            <Link
-              href="/dashboard/finances"
-              className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-            >{t("Finances →")}</Link>
+            <Link href="/dashboard/finances" className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>
+              {t("Finances →")}
+            </Link>
           </div>
 
           <OrganizerEventsExplorer events={dashboard.events} categoriesByCode={categoriesByCode} />

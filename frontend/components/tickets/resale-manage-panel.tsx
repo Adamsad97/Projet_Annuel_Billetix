@@ -10,13 +10,7 @@ import { euros as currency } from "@/lib/format/money";
 import { buttonClass } from "@/components/ui/button";
 import { t } from "@/lib/i18n/translate";
 
-export function ResaleManagePanel({
-  ticketId,
-  onWithdrawn,
-}: {
-  ticketId: string;
-  onWithdrawn: () => void;
-}) {
+export function ResaleManagePanel({ ticketId, onWithdrawn }: { ticketId: string; onWithdrawn: () => void }) {
   const [listing, setListing] = useState<ApiResaleListing | null | undefined>(undefined);
   const [withdrawing, setWithdrawing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +52,9 @@ export function ResaleManagePanel({
 
   if (listing === undefined) {
     return (
-      <div className="w-full rounded-full border border-hairline-2 py-3 text-center text-sm text-ink-5">{t("Chargement de l'annonce…")}</div>
+      <div className="w-full rounded-full border border-hairline-2 py-3 text-center text-sm text-ink-5">
+        {t("Chargement de l'annonce…")}
+      </div>
     );
   }
 
@@ -82,7 +78,10 @@ export function ResaleManagePanel({
         type="button"
         onClick={handleWithdraw}
         disabled={withdrawing}
-        className={buttonClass("secondary", "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50")}
+        className={buttonClass(
+          "secondary",
+          "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+        )}
       >
         {withdrawing ? t("Retrait…") : t("↩️ Retirer de la vente")}
       </button>

@@ -40,9 +40,7 @@ export function OrdersExplorer() {
         const sorted = [...apiOrders].sort(
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
-        const ticketCounts = await Promise.all(
-          sorted.map((order) => getTicketsByOrder(order.id).catch(() => [])),
-        );
+        const ticketCounts = await Promise.all(sorted.map((order) => getTicketsByOrder(order.id).catch(() => [])));
         if (cancelled) return;
         setOrders(sorted.map((order, index) => apiOrderToProfileOrder(order, ticketCounts[index].length)));
       } catch {
@@ -62,10 +60,7 @@ export function OrdersExplorer() {
     [orders, search],
   );
 
-  const filtered = useMemo(
-    () => searched.filter((order) => matchesFilter(order.status, status)),
-    [status, searched],
-  );
+  const filtered = useMemo(() => searched.filter((order) => matchesFilter(order.status, status)), [status, searched]);
 
   const filterOptions = filters.map((filter) => ({
     ...filter,
@@ -76,7 +71,12 @@ export function OrdersExplorer() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterPills options={filterOptions} active={status} onChange={setStatus} />
-        <SearchField value={search} onChange={setSearch} placeholder={t("Référence ou événement…")} className="w-full sm:max-w-xs" />
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t("Référence ou événement…")}
+          className="w-full sm:max-w-xs"
+        />
       </div>
 
       <div className={cardClass("overflow-hidden")}>
@@ -84,7 +84,9 @@ export function OrdersExplorer() {
           <p className="px-5 py-4 text-sm text-ink-5">{error ?? t("Chargement…")}</p>
         ) : filtered.length === 0 ? (
           <p className="px-5 py-4 text-sm text-ink-5">
-            {search.trim() ? t("Aucune commande ne correspond à votre recherche.") : t("Aucune commande dans cette catégorie.")}
+            {search.trim()
+              ? t("Aucune commande ne correspond à votre recherche.")
+              : t("Aucune commande dans cette catégorie.")}
           </p>
         ) : (
           filtered.map((order) => <OrderRow key={order.reference} order={order} />)

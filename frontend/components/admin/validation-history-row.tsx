@@ -14,14 +14,18 @@ export function ValidationHistoryRow({
   const content = (
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 last:border-b-0">
       <div className="flex items-center gap-3">
-        <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${entry.iconBg}`}
-        >
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${entry.iconBg}`}>
           {entry.emoji}
         </span>
         <div>
           <p className="text-sm font-bold text-ink-1">{entry.title}</p>
-          <p className="text-xs text-ink-5">{t("Par {performedBy} · {decidedLabel}{value}", { performedBy: entry.performedBy, decidedLabel: entry.decidedLabel, value: entry.reason ? ` · ${entry.reason}` : "" })}</p>
+          <p className="text-xs text-ink-5">
+            {t("Par {performedBy} · {decidedLabel}{value}", {
+              performedBy: entry.performedBy,
+              decidedLabel: entry.decidedLabel,
+              value: entry.reason ? ` · ${entry.reason}` : "",
+            })}
+          </p>
         </div>
       </div>
 

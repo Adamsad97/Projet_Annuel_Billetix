@@ -36,8 +36,14 @@ export interface ApiCancellationRequest {
 }
 
 export const cancellationStatusLabels: Record<CancellationStatus, { label: string; className: string }> = {
-  PENDING: { label: msg("En attente"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
-  APPROVED: { label: msg("Acceptée"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
+  PENDING: {
+    label: msg("En attente"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
+  APPROVED: {
+    label: msg("Acceptée"),
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+  },
   REJECTED: { label: msg("Refusée"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
   WITHDRAWN: { label: msg("Retirée"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
 };

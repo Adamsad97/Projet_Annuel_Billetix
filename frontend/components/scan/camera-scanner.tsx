@@ -83,13 +83,18 @@ export function CameraScanner({ onCode, paused }: { onCode: (text: string) => vo
     <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
       <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
       {/* Cadre de visée */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
+      />
       {error ? (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-6 text-center text-sm text-white">
           {error}
         </div>
       ) : !ready ? (
-        <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">{t("Ouverture de la caméra…")}</div>
+        <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">
+          {t("Ouverture de la caméra…")}
+        </div>
       ) : null}
     </div>
   );

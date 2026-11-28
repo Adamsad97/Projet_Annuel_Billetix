@@ -124,7 +124,9 @@ export function UsersExplorer() {
   function handleSuspend(user: ApiAdminUser) {
     setDialog({
       title: `Suspendre ${user.first_name} ${user.last_name} ?`,
-      message: t("Le compte ne pourra plus se connecter tant que la suspension n'est pas levée. Le titulaire est notifié par email."),
+      message: t(
+        "Le compte ne pourra plus se connecter tant que la suspension n'est pas levée. Le titulaire est notifié par email.",
+      ),
       confirmLabel: t("Suspendre"),
       danger: true,
       showReason: true,
@@ -166,7 +168,12 @@ export function UsersExplorer() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SearchField value={search} onChange={setSearch} placeholder={t("Nom, prénom ou email…")} className="w-full sm:max-w-sm" />
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t("Nom, prénom ou email…")}
+          className="w-full sm:max-w-sm"
+        />
         <div className="flex flex-wrap items-center gap-2">
           <FilterMenu
             label={t("Statut")}
@@ -211,13 +218,13 @@ export function UsersExplorer() {
       <div className="flex flex-wrap items-center gap-3">
         <FilterPills options={roleFilters} active={role} onChange={setRole} />
         {hasFilters ? (
-          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">{t("Réinitialiser")}</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">
+            {t("Réinitialiser")}
+          </button>
         ) : null}
       </div>
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {users ? (
         <p className="text-sm text-ink-5" role="status">

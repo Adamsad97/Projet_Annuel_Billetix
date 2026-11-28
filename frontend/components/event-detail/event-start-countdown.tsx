@@ -32,7 +32,8 @@ export function EventStartCountdown({ salesStartIso, startIso }: { salesStartIso
   return (
     <div className="mt-8">
       <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-white/70">
-        <LiveDot />{" "}{t("L'événement commence dans")}</p>
+        <LiveDot /> {t("L'événement commence dans")}
+      </p>
       <CountdownDigits targetIso={startIso} onZero={() => setVisible(false)} variant="hero" />
     </div>
   );

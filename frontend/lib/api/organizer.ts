@@ -3,14 +3,7 @@
 import { apiGet, apiPost } from "./client";
 
 export type ApiEventStatus =
-  | "DRAFT"
-  | "PENDING_VALIDATION"
-  | "PUBLISHED"
-  | "CANCELLED"
-  | "TERMINATED"
-  | "ARCHIVED"
-  | "SUSPENDED"
-  | "POSTPONED";
+  "DRAFT" | "PENDING_VALIDATION" | "PUBLISHED" | "CANCELLED" | "TERMINATED" | "ARCHIVED" | "SUSPENDED" | "POSTPONED";
 
 export interface ApiOrganizerEventSummary {
   id: string;

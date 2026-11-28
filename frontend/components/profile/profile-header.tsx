@@ -40,9 +40,7 @@ export function ProfileHeader() {
   }
 
   if (!user) {
-    return (
-      <p className="mb-8 text-sm text-ink-5">{t("Connectez-vous pour voir votre profil.")}</p>
-    );
+    return <p className="mb-8 text-sm text-ink-5">{t("Connectez-vous pour voir votre profil.")}</p>;
   }
 
   return (
@@ -55,9 +53,7 @@ export function ProfileHeader() {
             {user.first_name} {user.last_name}
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${roleStyles[user.role]}`}
-            >
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${roleStyles[user.role]}`}>
               {t(roleLabels[user.role])}
             </span>
           </div>
@@ -70,7 +66,9 @@ export function ProfileHeader() {
         <Link
           href="/profil/modifier"
           className={buttonClass("secondary", "flex items-center gap-2 rounded-full px-4 py-2 text-sm")}
-        >{t("✏️ Modifier")}</Link>
+        >
+          {t("✏️ Modifier")}
+        </Link>
       )}
     </div>
   );

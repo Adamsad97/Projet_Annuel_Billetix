@@ -34,10 +34,15 @@ export function apiTicketToProfileTicket(ticket: ApiTicket): ProfileTicket {
     iconBg: "bg-blue-500/15",
     status: ticketStatusFor(ticket.status),
     receivedFromLabel: ticket.received_from
-      ? t("Reçu de {first_name} {value}.", { first_name: ticket.received_from.first_name, value: ticket.received_from.last_name.charAt(0) })
+      ? t("Reçu de {first_name} {value}.", {
+          first_name: ticket.received_from.first_name,
+          value: ticket.received_from.last_name.charAt(0),
+        })
       : undefined,
     resalePurchaseLabel: ticket.resale_purchase
-      ? ticket.resale_purchase.at ? t("Acheté en revente le {date}", { date: dateFormatter.format(new Date(ticket.resale_purchase.at)) }) : t("Acheté en revente")
+      ? ticket.resale_purchase.at
+        ? t("Acheté en revente le {date}", { date: dateFormatter.format(new Date(ticket.resale_purchase.at)) })
+        : t("Acheté en revente")
       : undefined,
   };
 }
@@ -100,7 +105,8 @@ export function apiOrderToProfileOrder(order: ApiOrder, ticketCount: number): Pr
     eventName: order.event_name ?? undefined,
     amountLabel: currency.format(Number(order.total_amount_ttc)),
     dateLabel: t("Passée le {value}", { value: dateFormatter.format(new Date(order.created_at)) }),
-    ticketCountLabel: ticketCount > 1 ? t("{count} billets", { count: ticketCount }) : t("{count} billet", { count: ticketCount }),
+    ticketCountLabel:
+      ticketCount > 1 ? t("{count} billets", { count: ticketCount }) : t("{count} billet", { count: ticketCount }),
     status: orderStatusFor(order.status),
   };
 }

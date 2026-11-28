@@ -13,9 +13,7 @@ export function TicketRow({ ticket }: { ticket: ProfileTicket }) {
       className="flex items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 transition-colors last:border-b-0 hover:bg-hairline-1"
     >
       <div className="flex items-center gap-3">
-        <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${ticket.iconBg}`}
-        >
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${ticket.iconBg}`}>
           {ticket.emoji}
         </span>
         <div>
@@ -32,9 +30,7 @@ export function TicketRow({ ticket }: { ticket: ProfileTicket }) {
         </div>
       </div>
 
-      <span
-        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}
-      >
+      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}>
         {t(badge.label)}
       </span>
     </Link>

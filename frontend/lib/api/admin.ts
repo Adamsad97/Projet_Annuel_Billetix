@@ -165,7 +165,9 @@ export interface ApiOrganizerProfile {
   kyc_document_url: string | null;
 }
 
-export function getAdminUser(id: string): Promise<{ user: ApiAdminUser; organizer_profile: ApiOrganizerProfile | null }> {
+export function getAdminUser(
+  id: string,
+): Promise<{ user: ApiAdminUser; organizer_profile: ApiOrganizerProfile | null }> {
   return apiGet(`/admin/users/${id}`);
 }
 
@@ -287,9 +289,7 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<ApiAu
     if (value !== undefined) search.set(key, String(value));
   }
   const qs = search.toString();
-  const result = await apiGet<{ logs: ApiAuditLogEntry[]; total: number }>(
-    `/admin/audit-logs${qs ? `?${qs}` : ""}`,
-  );
+  const result = await apiGet<{ logs: ApiAuditLogEntry[]; total: number }>(`/admin/audit-logs${qs ? `?${qs}` : ""}`);
   return result.logs;
 }
 
@@ -365,7 +365,11 @@ export interface ApiBankTransfer {
   prepared_at: string;
 }
 
-export function listBankTransfers(): Promise<{ data: ApiBankTransfer[]; total: number; platform_account_ready: boolean }> {
+export function listBankTransfers(): Promise<{
+  data: ApiBankTransfer[];
+  total: number;
+  platform_account_ready: boolean;
+}> {
   return apiGet("/admin/bank-transfers");
 }
 
@@ -587,7 +591,10 @@ export function listPlatformSettings(): Promise<ApiPlatformSetting[]> {
   return apiGet("/admin/config");
 }
 
-export function updatePlatformSetting(key: string, value: string): Promise<{ key: string; value: string; previous_value: string }> {
+export function updatePlatformSetting(
+  key: string,
+  value: string,
+): Promise<{ key: string; value: string; previous_value: string }> {
   return apiPatch(`/admin/config/${encodeURIComponent(key)}`, { value });
 }
 
@@ -595,12 +602,7 @@ export function updatePlatformSetting(key: string, value: string): Promise<{ key
 
 export type ApiDisputeStatus = "OPEN" | "UNDER_REVIEW" | "WON" | "LOST" | "CLOSED";
 export type ApiDisputeReason =
-  | "FRAUDULENT"
-  | "DUPLICATE"
-  | "PRODUCT_NOT_RECEIVED"
-  | "PRODUCT_UNACCEPTABLE"
-  | "SUBSCRIPTION_CANCELED"
-  | "GENERAL";
+  "FRAUDULENT" | "DUPLICATE" | "PRODUCT_NOT_RECEIVED" | "PRODUCT_UNACCEPTABLE" | "SUBSCRIPTION_CANCELED" | "GENERAL";
 
 export interface ApiDispute {
   id: string;

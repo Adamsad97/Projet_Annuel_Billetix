@@ -39,7 +39,10 @@ export function KycSection() {
       .catch((err) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 404) setKyc(null);
-        else setLoadError(err instanceof ApiError ? err.message : t("Impossible de charger votre vérification d'identité."));
+        else
+          setLoadError(
+            err instanceof ApiError ? err.message : t("Impossible de charger votre vérification d'identité."),
+          );
       });
     return () => {
       cancelled = true;
@@ -80,27 +83,48 @@ export function KycSection() {
         <p className="text-sm text-ink-5">{t("Chargement…")}</p>
       ) : kyc === null ? (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-sm text-ink-5">{t("Créez d'abord votre profil organisateur ; vous pourrez ensuite fournir votre pièce d'identité.")}</p>
+          <p className="text-sm text-ink-5">
+            {t("Créez d'abord votre profil organisateur ; vous pourrez ensuite fournir votre pièce d'identité.")}
+          </p>
           <Link
             href="/dashboard/profil"
             className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >{t("Créer mon profil organisateur →")}</Link>
+          >
+            {t("Créer mon profil organisateur →")}
+          </Link>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {kyc.kyc_status === "SUBMITTED" ? (
-            <p className="text-sm text-ink-4">{t("Votre pièce a été transmise le {day}. Un administrateur l'examine ; vous serez informé de sa décision.", { day: formatDay(kyc.kyc_submitted_at) })}</p>
+            <p className="text-sm text-ink-4">
+              {t(
+                "Votre pièce a été transmise le {day}. Un administrateur l'examine ; vous serez informé de sa décision.",
+                { day: formatDay(kyc.kyc_submitted_at) },
+              )}
+            </p>
           ) : null}
           {kyc.kyc_status === "VERIFIED" ? (
-            <p className="text-sm text-ink-4">{t("Votre identité a été vérifiée le {day}.", { day: formatDay(kyc.kyc_verified_at) })}</p>
+            <p className="text-sm text-ink-4">
+              {t("Votre identité a été vérifiée le {day}.", { day: formatDay(kyc.kyc_verified_at) })}
+            </p>
           ) : null}
           {kyc.kyc_status === "REJECTED" ? (
-            <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">{kyc.kyc_rejected_reason ? t("Votre pièce a été refusée : {reason} Veuillez en fournir une nouvelle.", { reason: kyc.kyc_rejected_reason }) : t("Votre pièce a été refusée. Veuillez en fournir une nouvelle.")}</div>
+            <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">
+              {kyc.kyc_rejected_reason
+                ? t("Votre pièce a été refusée : {reason} Veuillez en fournir une nouvelle.", {
+                    reason: kyc.kyc_rejected_reason,
+                  })
+                : t("Votre pièce a été refusée. Veuillez en fournir une nouvelle.")}
+            </div>
           ) : null}
 
           {canSubmit ? (
             <>
-              <p className="text-sm text-ink-5">{t("Fournissez une pièce d'identité en cours de validité (carte d'identité, passeport) ou, pour une structure, un extrait Kbis ou les statuts de l'association. Le document reste privé : seuls vous et les administrateurs de la plateforme peuvent le consulter.")}</p>
+              <p className="text-sm text-ink-5">
+                {t(
+                  "Fournissez une pièce d'identité en cours de validité (carte d'identité, passeport) ou, pour une structure, un extrait Kbis ou les statuts de l'association. Le document reste privé : seuls vous et les administrateurs de la plateforme peuvent le consulter.",
+                )}
+              </p>
               <DocumentDropzone
                 onFileSelected={setFile}
                 disabled={sending}
@@ -115,7 +139,10 @@ export function KycSection() {
                 type="button"
                 disabled={!file || sending}
                 onClick={handleSubmit}
-                className={buttonClass("primary", "self-end rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-40")}
+                className={buttonClass(
+                  "primary",
+                  "self-end rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-40",
+                )}
               >
                 {sending ? t("Envoi…") : t("Envoyer pour vérification")}
               </button>

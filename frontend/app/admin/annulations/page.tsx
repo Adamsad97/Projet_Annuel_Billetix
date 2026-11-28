@@ -8,7 +8,11 @@ export default async function AdminCancellationsPage() {
     <AdminShell active="/admin/annulations">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-ink-1">{t("Demandes d'annulation et de report")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Un organisateur ne peut ni annuler ni reporter seul son événement : chaque demande est acceptée ou refusée ici, après échange si besoin.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t(
+            "Un organisateur ne peut ni annuler ni reporter seul son événement : chaque demande est acceptée ou refusée ici, après échange si besoin.",
+          )}
+        </p>
       </div>
 
       <CancellationRequestsExplorer />

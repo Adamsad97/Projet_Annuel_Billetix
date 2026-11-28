@@ -36,7 +36,8 @@ export function EventVatRateControl({
 
   const current = vatRateOptionLabel({ rate: vatRate ?? "0.2", label: vatRateLabel ?? t("Taux normal") });
   const currentId =
-    vatRates.find((rate) => Number(rate.rate) === Number(vatRate ?? 0.2) && rate.label === (vatRateLabel ?? rate.label))?.id ?? "";
+    vatRates.find((rate) => Number(rate.rate) === Number(vatRate ?? 0.2) && rate.label === (vatRateLabel ?? rate.label))
+      ?.id ?? "";
   const selected = choice || currentId;
 
   async function apply() {

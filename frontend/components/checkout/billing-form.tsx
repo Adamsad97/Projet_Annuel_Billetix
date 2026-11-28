@@ -75,9 +75,7 @@ export function BillingForm({
         onReservationExpired();
         return;
       }
-      setError(
-        err instanceof ApiError ? err.message : t("Impossible de créer la commande, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Impossible de créer la commande, veuillez réessayer."));
     } finally {
       setLoading(false);
     }
@@ -98,21 +96,15 @@ export function BillingForm({
           </span>
         </div>
         {cartTotal(cart) > 0 && cartVat(cart) !== null ? (
-          <p className="mt-1 text-right text-xs text-ink-5">{t("TTC, dont TVA {value}", { value: currency.format(cartVat(cart) ?? 0) })}</p>
+          <p className="mt-1 text-right text-xs text-ink-5">
+            {t("TTC, dont TVA {value}", { value: currency.format(cartVat(cart) ?? 0) })}
+          </p>
         ) : null}
       </div>
 
-      {error ? (
-        <FormError>
-          {error}
-        </FormError>
-      ) : null}
+      {error ? <FormError>{error}</FormError> : null}
 
-      <form
-        key={user ? user.id : "anon"}
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-4"
-      >
+      <form key={user ? user.id : "anon"} onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Prénom")}</span>
@@ -138,17 +130,15 @@ export function BillingForm({
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            defaultValue={user?.email ?? ""}
-            className={fieldClassName}
-          />
+          <input type="email" name="email" required defaultValue={user?.email ?? ""} className={fieldClassName} />
         </label>
 
         {isFree ? (
-          <p className="text-xs text-ink-5">{t("Entrée gratuite : aucun paiement ni adresse de facturation. Vos billets vous sont envoyés par email et restent disponibles dans votre espace.")}</p>
+          <p className="text-xs text-ink-5">
+            {t(
+              "Entrée gratuite : aucun paiement ni adresse de facturation. Vos billets vous sont envoyés par email et restent disponibles dans votre espace.",
+            )}
+          </p>
         ) : (
           <BillingAddressFields fieldClassName={fieldClassName} />
         )}
@@ -156,7 +146,10 @@ export function BillingForm({
         <button
           type="submit"
           disabled={loading}
-          className={buttonClass("primary", "mt-1 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+          className={buttonClass(
+            "primary",
+            "mt-1 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          )}
         >
           {loading
             ? isFree

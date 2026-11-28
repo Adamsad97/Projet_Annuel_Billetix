@@ -65,19 +65,15 @@ function isCompleteRow(row: TicketTierRow): boolean {
 
 const LOCKED_STATUS_MESSAGE: Partial<Record<ApiEvent["status"], string>> = {
   SUSPENDED: msg("Cet événement est suspendu par l'administration — plus aucune modification n'est possible."),
-  POSTPONED: msg("Cet événement est reporté — fixez d'abord sa nouvelle date depuis sa page dans votre tableau de bord."),
+  POSTPONED: msg(
+    "Cet événement est reporté — fixez d'abord sa nouvelle date depuis sa page dans votre tableau de bord.",
+  ),
   CANCELLED: msg("Cet événement est annulé — plus aucune modification n'est possible."),
   TERMINATED: msg("Cet événement est terminé — plus aucune modification n'est possible."),
   ARCHIVED: msg("Cet événement est archivé — plus aucune modification n'est possible."),
 };
 
-export function EditEventForm({
-  event: initialEvent,
-  categories,
-}: {
-  event: ApiEvent;
-  categories: ApiCategory[];
-}) {
+export function EditEventForm({ event: initialEvent, categories }: { event: ApiEvent; categories: ApiCategory[] }) {
   const router = useRouter();
   const [event, setEvent] = useState(initialEvent);
   const isDraft = event.status === "DRAFT";
@@ -161,7 +157,8 @@ export function EditEventForm({
 
   const savedVatId =
     vatRates.find(
-      (rate) => Number(rate.rate) === Number(event.vat_rate ?? 0.2) && rate.label === (event.vat_rate_label ?? rate.label),
+      (rate) =>
+        Number(rate.rate) === Number(event.vat_rate ?? 0.2) && rate.label === (event.vat_rate_label ?? rate.label),
     )?.id ?? "current";
   const vatRateId = vatChoice ?? savedVatId;
   const selectedVatRate = vatRates.find((rate) => rate.id === vatRateId)?.rate ?? event.vat_rate ?? "0.2";
@@ -204,7 +201,12 @@ export function EditEventForm({
       }
       const totalQuota = tierRows.filter(isCompleteRow).reduce((sum, row) => sum + Number(row.quota), 0);
       if (totalQuota > Number(totalCapacity)) {
-        setError(t("La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}).", { totalQuota, totalCapacity }));
+        setError(
+          t("La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}).", {
+            totalQuota,
+            totalCapacity,
+          }),
+        );
         return;
       }
       if (isNonProfit && !nonProfitFile && !event.non_profit_document_url) {
@@ -221,7 +223,11 @@ export function EditEventForm({
         posterUrl = result.url;
       }
       const coverUrl = coverFile ? (await uploadPoster(coverFile)).url : undefined;
-      const coverChange = coverUrl ? { cover_url: coverUrl } : removeCover && event.cover_url ? { cover_url: null } : {};
+      const coverChange = coverUrl
+        ? { cover_url: coverUrl }
+        : removeCover && event.cover_url
+          ? { cover_url: null }
+          : {};
       const nonProfitDocumentUrl =
         isDraft && isNonProfit && nonProfitFile ? (await uploadDocument(nonProfitFile)).url : undefined;
 
@@ -323,17 +329,17 @@ export function EditEventForm({
       {!isDraft ? (
         <Alert tone="warning">
           {event.status === "PUBLISHED"
-            ? t("Cet événement est publié — seuls la description, l'affiche et les conditions d'accès restent modifiables (ainsi qu'un justificatif refusé), pour ne pas changer les informations sur lesquelles les acheteurs se sont déjà engagés.")
-            : t("Cet événement est en attente de validation — seuls la description, l'affiche et les conditions d'accès restent modifiables (ainsi qu'un justificatif refusé), pour ne pas changer les informations sur lesquelles les acheteurs se sont déjà engagés.")}
+            ? t(
+                "Cet événement est publié — seuls la description, l'affiche et les conditions d'accès restent modifiables (ainsi qu'un justificatif refusé), pour ne pas changer les informations sur lesquelles les acheteurs se sont déjà engagés.",
+              )
+            : t(
+                "Cet événement est en attente de validation — seuls la description, l'affiche et les conditions d'accès restent modifiables (ainsi qu'un justificatif refusé), pour ne pas changer les informations sur lesquelles les acheteurs se sont déjà engagés.",
+              )}
         </Alert>
       ) : null}
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
-      {saved ? (
-        <Alert tone="success">{t("✓ Modifications enregistrées.")}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
+      {saved ? <Alert tone="success">{t("✓ Modifications enregistrées.")}</Alert> : null}
 
       <InfoCard icon="📝" title={t("Informations générales")}>
         <div className="flex flex-col gap-4">
@@ -360,7 +366,11 @@ export function EditEventForm({
             {isDraft ? (
               <CategoryPicker categories={categories} value={category} onChange={setCategory} />
             ) : (
-              <input value={categories.find((c) => c.code === category)?.label ?? category} disabled className={fieldClassName} />
+              <input
+                value={categories.find((c) => c.code === category)?.label ?? category}
+                disabled
+                className={fieldClassName}
+              />
             )}
           </label>
           <VatRateSelect
@@ -368,7 +378,9 @@ export function EditEventForm({
             value={vatRateId}
             onChange={setVatRateId}
             disabled={!isDraft}
-            current={vatRateId === "current" ? { rate: event.vat_rate ?? "0.2", label: event.vat_rate_label ?? null } : null}
+            current={
+              vatRateId === "current" ? { rate: event.vat_rate ?? "0.2", label: event.vat_rate_label ?? null } : null
+            }
           />
         </div>
       </InfoCard>
@@ -395,26 +407,60 @@ export function EditEventForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Début")}</span>
-            <input type="datetime-local" min={minDatetimeLocal} value={startAt} onChange={(e) => setStartAt(e.target.value)} disabled={!isDraft} className={fieldClassName} />
+            <input
+              type="datetime-local"
+              min={minDatetimeLocal}
+              value={startAt}
+              onChange={(e) => setStartAt(e.target.value)}
+              disabled={!isDraft}
+              className={fieldClassName}
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Fin")}</span>
-            <input type="datetime-local" min={startAt || minDatetimeLocal} value={endAt} onChange={(e) => setEndAt(e.target.value)} disabled={!isDraft} className={fieldClassName} />
+            <input
+              type="datetime-local"
+              min={startAt || minDatetimeLocal}
+              value={endAt}
+              onChange={(e) => setEndAt(e.target.value)}
+              disabled={!isDraft}
+              className={fieldClassName}
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Début des ventes")}</span>
-            <input type="datetime-local" min={minDatetimeLocal} value={salesStartAt} onChange={(e) => setSalesStartAt(e.target.value)} disabled={!isDraft} className={fieldClassName} />
+            <input
+              type="datetime-local"
+              min={minDatetimeLocal}
+              value={salesStartAt}
+              onChange={(e) => setSalesStartAt(e.target.value)}
+              disabled={!isDraft}
+              className={fieldClassName}
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Fin des ventes")}</span>
-            <input type="datetime-local" min={salesStartAt || minDatetimeLocal} value={salesEndAt} onChange={(e) => setSalesEndAt(e.target.value)} disabled={!isDraft} className={fieldClassName} />
+            <input
+              type="datetime-local"
+              min={salesStartAt || minDatetimeLocal}
+              value={salesEndAt}
+              onChange={(e) => setSalesEndAt(e.target.value)}
+              disabled={!isDraft}
+              className={fieldClassName}
+            />
           </label>
         </div>
       </InfoCard>
 
       <InfoCard icon={<LocationPinIcon />} title={t("Lieu")}>
         <div className="flex flex-col gap-4">
-          <input value={venueName} onChange={(e) => setVenueName(e.target.value)} disabled={!isDraft} placeholder={t("Nom du lieu")} className={fieldClassName} />
+          <input
+            value={venueName}
+            onChange={(e) => setVenueName(e.target.value)}
+            disabled={!isDraft}
+            placeholder={t("Nom du lieu")}
+            className={fieldClassName}
+          />
           <AddressAutocomplete
             value={addressLine1}
             onChangeText={setAddressLine1}
@@ -431,9 +477,27 @@ export function EditEventForm({
             placeholder={t("Adresse")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <input value={city} onChange={(e) => setCity(e.target.value)} disabled={!isDraft} placeholder={t("Ville")} className={fieldClassName} />
-            <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} disabled={!isDraft} placeholder={t("Code postal")} className={fieldClassName} />
-            <input value={country} onChange={(e) => setCountry(e.target.value)} disabled={!isDraft} placeholder={t("Pays")} className={fieldClassName} />
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              disabled={!isDraft}
+              placeholder={t("Ville")}
+              className={fieldClassName}
+            />
+            <input
+              value={postalCode}
+              onChange={(e) => setPostalCode(e.target.value)}
+              disabled={!isDraft}
+              placeholder={t("Code postal")}
+              className={fieldClassName}
+            />
+            <input
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              disabled={!isDraft}
+              placeholder={t("Pays")}
+              className={fieldClassName}
+            />
           </div>
 
           <LocationPicker
@@ -462,18 +526,22 @@ export function EditEventForm({
             />
           </label>
           {isFree ? null : (
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement")}</span>
-            <select
-              value={refundPolicy}
-              onChange={(e) => setRefundPolicy(e.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
-              disabled={!isDraft}
-              className={fieldClassName}
-            >
-              <option value="NON_REFUNDABLE" className="bg-card">{t("Non remboursable")}</option>
-              <option value="REFUNDABLE" className="bg-card">{t("Remboursable")}</option>
-            </select>
-          </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement")}</span>
+              <select
+                value={refundPolicy}
+                onChange={(e) => setRefundPolicy(e.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
+                disabled={!isDraft}
+                className={fieldClassName}
+              >
+                <option value="NON_REFUNDABLE" className="bg-card">
+                  {t("Non remboursable")}
+                </option>
+                <option value="REFUNDABLE" className="bg-card">
+                  {t("Remboursable")}
+                </option>
+              </select>
+            </label>
           )}
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-accent/80">{t("Conditions d'accès")}</span>
@@ -505,19 +573,28 @@ export function EditEventForm({
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-semibold text-ink-1">{isFree ? t("Entrée gratuite, sur réservation") : t("Billetterie payante")}</p>
+            <p className="text-sm font-semibold text-ink-1">
+              {isFree ? t("Entrée gratuite, sur réservation") : t("Billetterie payante")}
+            </p>
             <ul className="divide-y divide-hairline-1 rounded-xl border border-hairline-1">
               {ticketCategories.map((category) => (
                 <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
                   <span className="text-ink-1">{category.name}</span>
                   <span className="text-ink-4">
-                    {Number(category.price_ht) === 0 ? t("Gratuit") : t("{price} TTC", { price: euros.format(category.price_ttc) })} · {t("{count} places", { count: category.quota })} ·{" "}
+                    {Number(category.price_ht) === 0
+                      ? t("Gratuit")
+                      : t("{price} TTC", { price: euros.format(category.price_ttc) })}{" "}
+                    · {t("{count} places", { count: category.quota })} ·{" "}
                     {t("{count} vendues", { count: category.quota - category.remaining_quota })}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-ink-5">{t("Les billets ne changent plus une fois l'événement soumis : les acheteurs gardent le prix qu'ils ont payé.")}</p>
+            <p className="text-xs text-ink-5">
+              {t(
+                "Les billets ne changent plus une fois l'événement soumis : les acheteurs gardent le prix qu'ils ont payé.",
+              )}
+            </p>
           </div>
         )}
       </InfoCard>
@@ -537,12 +614,18 @@ export function EditEventForm({
                 }}
                 className="mt-0.5 h-4 w-4 accent-blue-600"
               />
-              <span className="text-sm text-ink-3">{t("Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.")}</span>
+              <span className="text-sm text-ink-3">
+                {t(
+                  "Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.",
+                )}
+              </span>
             </label>
             {isNonProfit ? (
               <>
                 {event.non_profit_document_url && !nonProfitFile ? (
-                  <p className="text-xs text-ink-5">{t("Justificatif déjà fourni. Déposez-en un autre pour le remplacer.")}</p>
+                  <p className="text-xs text-ink-5">
+                    {t("Justificatif déjà fourni. Déposez-en un autre pour le remplacer.")}
+                  </p>
                 ) : null}
                 <DocumentDropzone
                   onFileSelected={setNonProfitFile}
@@ -555,7 +638,9 @@ export function EditEventForm({
         ) : !event.is_non_profit ? (
           <p className="text-sm text-ink-4">{t("Événement non déclaré à but non lucratif.")}</p>
         ) : event.non_profit_verified ? (
-          <p className="text-sm text-emerald-600">{t("Justificatif vérifié : la commission de la plateforme ne s'applique pas.")}</p>
+          <p className="text-sm text-emerald-600">
+            {t("Justificatif vérifié : la commission de la plateforme ne s'applique pas.")}
+          </p>
         ) : event.non_profit_rejected_at ? (
           <NonProfitResubmit event={event} onSubmitted={() => router.refresh()} />
         ) : (
@@ -568,7 +653,9 @@ export function EditEventForm({
           type="button"
           onClick={() => router.push(`/dashboard/evenements/${event.id}`)}
           className={buttonClass("secondary", "rounded-full px-5 py-2.5 text-sm")}
-        >{t("← Retour")}</button>
+        >
+          {t("← Retour")}
+        </button>
         <button
           type="button"
           onClick={handleSubmit}

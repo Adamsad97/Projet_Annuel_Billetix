@@ -13,7 +13,9 @@ const SESSION_MESSAGES: Record<string, string> = {
 // (reauth=1), ou action sensible comme la modification de l'IBAN.
 const REAUTH_MESSAGES: Record<string, string> = {
   "1": msg("Pour protéger vos billets, une connexion est demandée à chaque accès depuis un email."),
-  sensible: msg("Par sécurité, confirmez votre identité en vous reconnectant. Vous reviendrez ensuite sur la page que vous quittiez."),
+  sensible: msg(
+    "Par sécurité, confirmez votre identité en vous reconnectant. Vous reviendrez ensuite sur la page que vous quittiez.",
+  ),
 };
 
 export default async function ConnexionPage({

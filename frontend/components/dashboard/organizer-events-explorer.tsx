@@ -82,7 +82,9 @@ export function OrganizerEventsExplorer({
 
   if (events.length === 0) {
     return (
-      <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Vous n'avez encore créé aucun événement.")}</div>
+      <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>
+        {t("Vous n'avez encore créé aucun événement.")}
+      </div>
     );
   }
 
@@ -95,7 +97,9 @@ export function OrganizerEventsExplorer({
           placeholder={t("Titre, lieu ou ville…")}
           className="w-full sm:max-w-sm"
         />
-        <label className="flex items-center gap-2 text-sm text-ink-5">{t("Trier par")}<select
+        <label className="flex items-center gap-2 text-sm text-ink-5">
+          {t("Trier par")}
+          <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortOrder)}
             className={filterSelectClass}
@@ -126,7 +130,9 @@ export function OrganizerEventsExplorer({
                 setGroup("all");
               }}
               className="text-sm font-medium text-link hover:text-link-hover"
-            >{t("Réinitialiser")}</button>
+            >
+              {t("Réinitialiser")}
+            </button>
           </div>
         )}
       </div>

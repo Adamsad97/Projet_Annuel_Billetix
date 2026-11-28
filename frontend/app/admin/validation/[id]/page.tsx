@@ -41,11 +41,7 @@ const dateTimeFormatter = localizedDate({
   minute: "2-digit",
 });
 
-export default function AdminValidationDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function AdminValidationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
 
   const [event, setEvent] = useState<ApiEvent | ApiPendingEvent | null | undefined>(undefined);
@@ -80,8 +76,12 @@ export default function AdminValidationDetailPage({
   }
 
   useEffect(() => {
-    listCategories().then(setCategories).catch(() => setCategories([]));
-    getEventCategories(id).then(setTicketCategories).catch(() => setTicketCategories([]));
+    listCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+    getEventCategories(id)
+      .then(setTicketCategories)
+      .catch(() => setTicketCategories([]));
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -180,7 +180,12 @@ export default function AdminValidationDetailPage({
     return (
       <AdminShell active="/admin/validation">
         <MutedMessage>{t("Cet événement n'existe pas.")}</MutedMessage>
-        <Link href="/admin/validation" className="mt-4 block text-center text-sm font-medium text-link hover:text-link-hover">{t("← Validation")}</Link>
+        <Link
+          href="/admin/validation"
+          className="mt-4 block text-center text-sm font-medium text-link hover:text-link-hover"
+        >
+          {t("← Validation")}
+        </Link>
       </AdminShell>
     );
   }
@@ -210,11 +215,7 @@ export default function AdminValidationDetailPage({
         <MutedMessage />
       ) : (
         <>
-          {error ? (
-            <Alert className="mb-6">
-              {error}
-            </Alert>
-          ) : null}
+          {error ? <Alert className="mb-6">{error}</Alert> : null}
           {info ? (
             <Alert tone="success" className="mb-6">
               {info}
@@ -230,15 +231,20 @@ export default function AdminValidationDetailPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-bold text-ink-1">{event.title}</h1>
                   {event.is_non_profit ? (
-                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">{t("Non lucratif")}</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
+                      {t("Non lucratif")}
+                    </span>
                   ) : null}
                   {isOverdue ? (
-                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">{t("⚠️ Délai dépassé")}</span>
+                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">
+                      {t("⚠️ Délai dépassé")}
+                    </span>
                   ) : null}
                 </div>
                 <p className="text-sm text-ink-5">
                   {organizerName ?? t("Organisateur inconnu")}
-                  {organizerEmail ? ` (${organizerEmail})` : ""} · {dateTimeFormatter.format(new Date(event.start_date))}
+                  {organizerEmail ? ` (${organizerEmail})` : ""} ·{" "}
+                  {dateTimeFormatter.format(new Date(event.start_date))}
                   {" · "}
                   {event.venue_name}, {event.venue_city}
                 </p>
@@ -258,16 +264,24 @@ export default function AdminValidationDetailPage({
                   onClick={handleApprove}
                   disabled={busy}
                   className="rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-                >{t("✓ Valider")}</button>
+                >
+                  {t("✓ Valider")}
+                </button>
                 <button
                   type="button"
                   onClick={handleReject}
                   disabled={busy}
                   className="rounded-full bg-red-500/15 px-4 py-2 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                >{t("✕ Rejeter")}</button>
+                >
+                  {t("✕ Rejeter")}
+                </button>
               </div>
             ) : (
-              <span className={`rounded-full px-4 py-2 text-sm font-medium ${statusBadgeStyles[event.status].className}`}>{t("Statut : {label}", { label: t(statusBadgeStyles[event.status].label) })}</span>
+              <span
+                className={`rounded-full px-4 py-2 text-sm font-medium ${statusBadgeStyles[event.status].className}`}
+              >
+                {t("Statut : {label}", { label: t(statusBadgeStyles[event.status].label) })}
+              </span>
             )}
           </div>
 
@@ -278,14 +292,24 @@ export default function AdminValidationDetailPage({
                 <p className="mb-3 text-sm text-ink-4">{t("✓ Justificatif vérifié — commission à 0 % appliquée.")}</p>
               ) : event.non_profit_rejected_at ? (
                 <div className="mb-3 rounded-xl bg-red-500/5 px-4 py-3 text-sm ring-1 ring-inset ring-red-500/25">
-                  <p className="font-medium text-ink-1">{t("✕ Justificatif refusé le {value}", { value: dateFormat().format(new Date(event.non_profit_rejected_at)) })}</p>
+                  <p className="font-medium text-ink-1">
+                    {t("✕ Justificatif refusé le {value}", {
+                      value: dateFormat().format(new Date(event.non_profit_rejected_at)),
+                    })}
+                  </p>
                   {event.non_profit_rejection_reason ? (
-                    <p className="mt-1 text-ink-3">{t("Motif : {non_profit_rejection_reason}", { non_profit_rejection_reason: event.non_profit_rejection_reason })}</p>
+                    <p className="mt-1 text-ink-3">
+                      {t("Motif : {non_profit_rejection_reason}", {
+                        non_profit_rejection_reason: event.non_profit_rejection_reason,
+                      })}
+                    </p>
                   ) : null}
                   <p className="mt-1 text-ink-5">{t("En attente d'un nouveau justificatif de l'organisateur.")}</p>
                 </div>
               ) : (
-                <p className="mb-3 text-sm text-ink-4">{t("Justificatif à examiner — l'exonération de commission ne s'applique qu'une fois validé.")}</p>
+                <p className="mb-3 text-sm text-ink-4">
+                  {t("Justificatif à examiner — l'exonération de commission ne s'applique qu'une fois validé.")}
+                </p>
               )}
               {!event.non_profit_verified && !event.non_profit_rejected_at && event.non_profit_document_url ? (
                 <div className="flex gap-2">
@@ -294,13 +318,17 @@ export default function AdminValidationDetailPage({
                     onClick={() => decideNonProfit(true)}
                     disabled={busy}
                     className="rounded-lg bg-emerald-500/15 px-3.5 py-2 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-                  >{t("✓ Approuver le justificatif")}</button>
+                  >
+                    {t("✓ Approuver le justificatif")}
+                  </button>
                   <button
                     type="button"
                     onClick={handleRejectNonProfit}
                     disabled={busy}
                     className="rounded-lg bg-red-500/15 px-3.5 py-2 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                  >{t("✕ Rejeter le justificatif")}</button>
+                  >
+                    {t("✕ Rejeter le justificatif")}
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -321,7 +349,9 @@ export default function AdminValidationDetailPage({
                 editable={event.status === "PENDING_VALIDATION" || event.status === "DRAFT"}
                 onChanged={() => {
                   load();
-                  getEventCategories(id).then(setTicketCategories).catch(() => undefined);
+                  getEventCategories(id)
+                    .then(setTicketCategories)
+                    .catch(() => undefined);
                 }}
               />
               <div>
@@ -339,7 +369,8 @@ export default function AdminValidationDetailPage({
               <div>
                 <dt className="text-ink-5">{t("Ventes ouvertes")}</dt>
                 <dd className="text-ink-2">
-                  {dateTimeFormatter.format(new Date(event.sales_start_date))} → {dateTimeFormatter.format(new Date(event.sales_end_date))}
+                  {dateTimeFormatter.format(new Date(event.sales_start_date))} →{" "}
+                  {dateTimeFormatter.format(new Date(event.sales_end_date))}
                 </dd>
               </div>
               <div>
@@ -378,7 +409,11 @@ export default function AdminValidationDetailPage({
           </div>
 
           <div className={cardClass("mb-6 p-5")}>
-            <h2 className="mb-3 text-sm font-semibold text-ink-2">{t("Catégories de billets {value}", { value: ticketCategories.length > 0 ? `(${ticketCategories.length})` : "" })}</h2>
+            <h2 className="mb-3 text-sm font-semibold text-ink-2">
+              {t("Catégories de billets {value}", {
+                value: ticketCategories.length > 0 ? `(${ticketCategories.length})` : "",
+              })}
+            </h2>
             {ticketCategories.length === 0 ? (
               <p className="text-sm text-ink-5">{t("Aucune catégorie de billet créée.")}</p>
             ) : (
@@ -393,7 +428,14 @@ export default function AdminValidationDetailPage({
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-ink-4">{t("{value} HT · {value2} TTC · {quota} places · max {max_per_order}/commande", { value: currency.format(Number(tc.price_ht)), value2: currency.format(Number(tc.price_ttc)), quota: tc.quota, max_per_order: tc.max_per_order })}</span>
+                    <span className="text-ink-4">
+                      {t("{value} HT · {value2} TTC · {quota} places · max {max_per_order}/commande", {
+                        value: currency.format(Number(tc.price_ht)),
+                        value2: currency.format(Number(tc.price_ttc)),
+                        quota: tc.quota,
+                        max_per_order: tc.max_per_order,
+                      })}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -407,7 +449,9 @@ export default function AdminValidationDetailPage({
 
           {documents.length > 0 ? (
             <>
-              <h2 className="mb-3 text-sm font-semibold text-ink-2">{t("Documents soumis ({length})", { length: documents.length })}</h2>
+              <h2 className="mb-3 text-sm font-semibold text-ink-2">
+                {t("Documents soumis ({length})", { length: documents.length })}
+              </h2>
               <DocumentGrid documents={documents} />
             </>
           ) : null}
@@ -415,7 +459,9 @@ export default function AdminValidationDetailPage({
           {isPending ? (
             <div className={cardClass("mt-6 p-5")}>
               <h2 className="mb-2 text-sm font-semibold text-ink-2">{t("Demander un complément d'information")}</h2>
-              <p className="mb-3 text-xs text-ink-5">{t("Suspend le délai de traitement jusqu'à la réponse de l'organisateur.")}</p>
+              <p className="mb-3 text-xs text-ink-5">
+                {t("Suspend le délai de traitement jusqu'à la réponse de l'organisateur.")}
+              </p>
               <textarea
                 rows={3}
                 value={infoMessage}
@@ -428,7 +474,9 @@ export default function AdminValidationDetailPage({
                 onClick={handleRequestInfo}
                 disabled={busy || !infoMessage.trim()}
                 className="mt-3 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-              >{t("Envoyer la demande")}</button>
+              >
+                {t("Envoyer la demande")}
+              </button>
             </div>
           ) : null}
         </>

@@ -22,13 +22,7 @@ export interface ActionDialogState {
   onConfirm: (reason?: string) => void;
 }
 
-export function ActionDialog({
-  state,
-  onClose,
-}: {
-  state: ActionDialogState | null;
-  onClose: () => void;
-}) {
+export function ActionDialog({ state, onClose }: { state: ActionDialogState | null; onClose: () => void }) {
   const [reason, setReason] = useState("");
   const titleId = useId();
 
@@ -49,10 +43,10 @@ export function ActionDialog({
 
   return (
     <Modal open onClose={onClose} labelledBy={titleId} className="cursor-pointer bg-black/70 p-6">
-      <div
-        className="w-full max-w-md cursor-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl"
-      >
-        <h2 id={titleId} className="text-lg font-bold text-ink-1">{t(state.title)}</h2>
+      <div className="w-full max-w-md cursor-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl">
+        <h2 id={titleId} className="text-lg font-bold text-ink-1">
+          {t(state.title)}
+        </h2>
         <p className="mt-2 text-sm text-ink-4">{state.message}</p>
         {state.details ? <div className="mt-4">{state.details}</div> : null}
 

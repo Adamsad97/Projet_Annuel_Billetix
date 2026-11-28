@@ -55,7 +55,17 @@ export function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
           title={t("Événement vérifié par BilleTix")}
           className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md ring-2 ring-white/80"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M20 6 9 17l-5-5" />
           </svg>
           <span className="sr-only">{t("Événement vérifié")}</span>
@@ -81,7 +91,9 @@ export function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
         {event.suspendedNotice !== null ? (
           <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-ink-2">
             <span className="font-semibold">{t("Ventes momentanément suspendues.")}</span>
-            {event.suspendedNotice ? <span className="mt-0.5 block line-clamp-2 text-ink-3">{event.suspendedNotice}</span> : null}
+            {event.suspendedNotice ? (
+              <span className="mt-0.5 block line-clamp-2 text-ink-3">{event.suspendedNotice}</span>
+            ) : null}
           </p>
         ) : null}
 

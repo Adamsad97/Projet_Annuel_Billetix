@@ -3,13 +3,7 @@
 // Gestion réelle de la 2FA via le backend.
 
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  confirm2fa,
-  disable2fa,
-  get2faStatus,
-  setup2fa,
-  type TwoFactorSetup,
-} from "@/lib/api/two-factor";
+import { confirm2fa, disable2fa, get2faStatus, setup2fa, type TwoFactorSetup } from "@/lib/api/two-factor";
 import { ApiError } from "@/lib/api/http-error";
 import { Alert } from "@/components/ui/alert";
 import { MutedMessage } from "@/components/ui/muted-message";
@@ -17,14 +11,7 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
-type Step =
-  | "loading"
-  | "off"
-  | "setup"
-  | "backup-codes"
-  | "on"
-  | "disabling"
-  | "load-error";
+type Step = "loading" | "off" | "setup" | "backup-codes" | "on" | "disabling" | "load-error";
 
 export function TwoFactorManager() {
   const [step, setStep] = useState<Step>("loading");
@@ -98,9 +85,7 @@ export function TwoFactorManager() {
   }
 
   if (step === "load-error") {
-    return (
-      <Alert>{t("Impossible de charger l'état de la 2FA.")}</Alert>
-    );
+    return <Alert>{t("Impossible de charger l'état de la 2FA.")}</Alert>;
   }
 
   if (step === "on") {
@@ -111,7 +96,9 @@ export function TwoFactorManager() {
             <h1 className="text-lg font-bold text-ink-1">{t("Authentification 2FA")}</h1>
             <p className="mt-1 text-sm text-ink-5">{t("Via application TOTP (Google Authenticator)")}</p>
           </div>
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">{t("Activé")}</span>
+          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
+            {t("Activé")}
+          </span>
         </div>
 
         <button
@@ -121,7 +108,9 @@ export function TwoFactorManager() {
             setStep("disabling");
           }}
           className="mt-6 w-full rounded-full bg-red-500/15 py-3 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25"
-        >{t("Désactiver la 2FA")}</button>
+        >
+          {t("Désactiver la 2FA")}
+        </button>
       </div>
     );
   }
@@ -130,7 +119,9 @@ export function TwoFactorManager() {
     return (
       <div className={cardClass("p-6")}>
         <h1 className="text-lg font-bold text-ink-1">{t("Désactiver la 2FA")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Saisissez un code de votre application TOTP (ou un code de secours) pour confirmer.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Saisissez un code de votre application TOTP (ou un code de secours) pour confirmer.")}
+        </p>
 
         <form onSubmit={handleDisable} className="mt-4 flex flex-col gap-3">
           <input
@@ -151,7 +142,9 @@ export function TwoFactorManager() {
                 setStep("on");
               }}
               className="flex-1 rounded-full bg-hairline-1 py-3 text-sm font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-            >{t("Annuler")}</button>
+            >
+              {t("Annuler")}
+            </button>
             <button
               type="submit"
               disabled={submitting}
@@ -172,7 +165,9 @@ export function TwoFactorManager() {
           ✓
         </div>
         <h1 className="text-center text-lg font-bold text-ink-1">{t("2FA activée")}</h1>
-        <p className="mt-1 text-center text-sm text-amber-300">{t("⚠️ Notez ces codes de secours maintenant — ils ne seront plus jamais réaffichés.")}</p>
+        <p className="mt-1 text-center text-sm text-amber-300">
+          {t("⚠️ Notez ces codes de secours maintenant — ils ne seront plus jamais réaffichés.")}
+        </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-hairline-2 bg-hairline-1 p-4 font-mono text-sm text-ink-1">
           {backupCodes.map((backupCode) => (
@@ -184,7 +179,9 @@ export function TwoFactorManager() {
           type="button"
           onClick={() => setStep("on")}
           className={buttonClass("primary", "mt-5 w-full rounded-full py-3 text-sm")}
-        >{t("J'ai noté mes codes")}</button>
+        >
+          {t("J'ai noté mes codes")}
+        </button>
       </div>
     );
   }
@@ -193,14 +190,18 @@ export function TwoFactorManager() {
     return (
       <div className={cardClass("p-6")}>
         <h1 className="text-lg font-bold text-ink-1">{t("Activer la 2FA")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Scannez ce code avec Google Authenticator ou une app TOTP équivalente.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t("Scannez ce code avec Google Authenticator ou une app TOTP équivalente.")}
+        </p>
 
         <div className="mx-auto my-5 w-36">
           {/* eslint-disable-next-line @next/next/no-img-element -- data URI généré côté serveur */}
           <img src={setupData.qrCodeDataUrl} alt={t("QR code 2FA")} className="w-full rounded-lg" />
         </div>
 
-        <p className="mb-4 text-center font-mono text-xs text-ink-5">{t("Clé manuelle : {secret}", { secret: setupData.secret })}</p>
+        <p className="mb-4 text-center font-mono text-xs text-ink-5">
+          {t("Clé manuelle : {secret}", { secret: setupData.secret })}
+        </p>
 
         <form onSubmit={handleConfirmSetup} className="flex flex-col gap-3">
           <input
@@ -216,7 +217,10 @@ export function TwoFactorManager() {
           <button
             type="submit"
             disabled={submitting}
-            className={buttonClass("primary", "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+            className={buttonClass(
+              "primary",
+              "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
             {submitting ? t("Vérification…") : t("Confirmer et activer")}
           </button>
@@ -232,13 +236,18 @@ export function TwoFactorManager() {
         ⚠️
       </div>
       <h1 className="text-lg font-bold text-ink-1">{t("2FA désactivée")}</h1>
-      <p className="mt-1 text-sm text-ink-5">{t("Votre compte est moins protégé sans authentification à deux facteurs.")}</p>
+      <p className="mt-1 text-sm text-ink-5">
+        {t("Votre compte est moins protégé sans authentification à deux facteurs.")}
+      </p>
       {error ? <p className="mt-3 text-xs text-red-300">{error}</p> : null}
       <button
         type="button"
         onClick={handleStartSetup}
         disabled={submitting}
-        className={buttonClass("primary", "mt-4 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+        className={buttonClass(
+          "primary",
+          "mt-4 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+        )}
       >
         {submitting ? t("Chargement…") : t("Activer la 2FA")}
       </button>

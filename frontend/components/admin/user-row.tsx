@@ -50,23 +50,32 @@ export function UserRow({
           <p className="flex items-center gap-2 text-sm font-bold text-ink-1">
             {user.first_name} {user.last_name}
             {isSelf ? (
-              <span className="rounded-full bg-hairline-1 px-2 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Vous")}</span>
+              <span className="rounded-full bg-hairline-1 px-2 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">
+                {t("Vous")}
+              </span>
             ) : null}
           </p>
-          <p className="text-xs text-ink-5">{t("{email} · Membre depuis {value}", { email: user.email, value: dateFormatter.format(new Date(user.created_at)) })}</p>
+          <p className="text-xs text-ink-5">
+            {t("{email} · Membre depuis {value}", {
+              email: user.email,
+              value: dateFormatter.format(new Date(user.created_at)),
+            })}
+          </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={roleStyles[user.role]}>
-          {t(roleLabels[user.role])}
-        </Badge>
+        <Badge tone={roleStyles[user.role]}>{t(roleLabels[user.role])}</Badge>
 
         {user.is_suspended ? (
-          <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">{t("Suspendu")}</span>
+          <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">
+            {t("Suspendu")}
+          </span>
         ) : null}
         {!user.is_email_verified ? (
-          <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Email non vérifié")}</span>
+          <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">
+            {t("Email non vérifié")}
+          </span>
         ) : null}
 
         <Link

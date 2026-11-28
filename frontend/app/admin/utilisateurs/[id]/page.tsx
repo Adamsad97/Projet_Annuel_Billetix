@@ -69,10 +69,22 @@ const roleLabels: Record<ApiUserRole, string> = {
 };
 
 const kycStatusBadge: Record<string, { label: string; className: string }> = {
-  VERIFIED: { label: msg("✓ Identité vérifiée"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
-  SUBMITTED: { label: msg("⏳ Document soumis, à vérifier"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
-  PENDING: { label: msg("Aucun document soumis"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
-  REJECTED: { label: msg("✕ Document rejeté"), className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30" },
+  VERIFIED: {
+    label: msg("✓ Identité vérifiée"),
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+  },
+  SUBMITTED: {
+    label: msg("⏳ Document soumis, à vérifier"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
+  PENDING: {
+    label: msg("Aucun document soumis"),
+    className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2",
+  },
+  REJECTED: {
+    label: msg("✕ Document rejeté"),
+    className: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30",
+  },
 };
 
 export default function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -123,7 +135,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   function handleResendTickets(order: ApiOrder) {
     setDialog({
       title: t("Renvoyer les billets de {reference} ?", { reference: order.reference }),
-      message: t("Un nouvel email avec le(s) billet(s) sera envoyé à {buyer_email}.", { buyer_email: order.buyer_email }),
+      message: t("Un nouvel email avec le(s) billet(s) sera envoyé à {buyer_email}.", {
+        buyer_email: order.buyer_email,
+      }),
       confirmLabel: t("Renvoyer"),
       onConfirm: async () => {
         setBusy(true);
@@ -153,7 +167,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     if (!user) return;
     setDialog({
       title: `Suspendre ${user.first_name} ${user.last_name} ?`,
-      message: t("Le compte ne pourra plus se connecter tant que la suspension n'est pas levée. Le titulaire est notifié par email."),
+      message: t(
+        "Le compte ne pourra plus se connecter tant que la suspension n'est pas levée. Le titulaire est notifié par email.",
+      ),
       confirmLabel: t("Suspendre"),
       danger: true,
       showReason: true,
@@ -217,7 +233,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     if (!user) return;
     setDialog({
       title: t("Réinitialiser la 2FA ?"),
-      message: t("À utiliser uniquement si le titulaire a perdu son appareil ET ses codes de secours. Un motif est obligatoire."),
+      message: t(
+        "À utiliser uniquement si le titulaire a perdu son appareil ET ses codes de secours. Un motif est obligatoire.",
+      ),
       confirmLabel: t("Réinitialiser"),
       danger: true,
       showReason: true,
@@ -241,7 +259,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     if (!user) return;
     setDialog({
       title: t("Activer ce compte ?"),
-      message: t("L'email n'a jamais été vérifié. Le compte devient utilisable sans que le titulaire clique sur le lien de vérification."),
+      message: t(
+        "L'email n'a jamais été vérifié. Le compte devient utilisable sans que le titulaire clique sur le lien de vérification.",
+      ),
       confirmLabel: t("Activer"),
       onConfirm: async () => {
         setBusy(true);
@@ -260,7 +280,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   function handleChangeRole(newRole: ApiUserRole) {
     if (!user || newRole === user.role) return;
     setDialog({
-      title: t("Changer le rôle en \"{value}\" ?", { value: roleLabels[newRole] }),
+      title: t('Changer le rôle en "{value}" ?', { value: roleLabels[newRole] }),
       message: t("Cette action est journalisée dans l'audit trail."),
       confirmLabel: t("Changer"),
       danger: newRole === "ADMIN" || newRole === "SUPER_ADMIN",
@@ -333,9 +353,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     <AdminShell active="/admin/utilisateurs">
       <BackLink href="/admin/utilisateurs">{t("Utilisateurs")}</BackLink>
 
-      {error ? (
-        <Alert className="mb-6">{error}</Alert>
-      ) : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       {user === undefined ? (
         <MutedMessage />
@@ -353,22 +371,37 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                 <h1 className="text-xl font-bold text-ink-1">
                   {user.first_name} {user.last_name}
                 </h1>
-                <p className="text-sm text-ink-5">{t("{email} · Membre depuis {value}", { email: user.email, value: dateFormatter.format(new Date(user.created_at)) })}</p>
+                <p className="text-sm text-ink-5">
+                  {t("{email} · Membre depuis {value}", {
+                    email: user.email,
+                    value: dateFormatter.format(new Date(user.created_at)),
+                  })}
+                </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Badge tone={roleStyles[user.role]}>
-                    {t(roleLabels[user.role])}
-                  </Badge>
+                  <Badge tone={roleStyles[user.role]}>{t(roleLabels[user.role])}</Badge>
                   {user.is_suspended ? (
-                    <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">{user.suspension_reason ? t("Suspendu — {reason}", { reason: user.suspension_reason }) : t("Suspendu")}</span>
+                    <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-300 ring-1 ring-inset ring-red-500/30">
+                      {user.suspension_reason
+                        ? t("Suspendu — {reason}", { reason: user.suspension_reason })
+                        : t("Suspendu")}
+                    </span>
                   ) : null}
                   {!user.is_email_verified ? (
-                    <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Email non vérifié")}</span>
+                    <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">
+                      {t("Email non vérifié")}
+                    </span>
                   ) : null}
                   {user.locked_until && new Date(user.locked_until) > new Date() ? (
-                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">{t("🔒 Verrouillé jusqu'au {value}", { value: dateFormatter.format(new Date(user.locked_until)) })}</span>
+                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/30">
+                      {t("🔒 Verrouillé jusqu'au {value}", {
+                        value: dateFormatter.format(new Date(user.locked_until)),
+                      })}
+                    </span>
                   ) : null}
                   {user.two_factor_enabled ? (
-                    <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">{t("2FA activée")}</span>
+                    <span className="rounded-full bg-hairline-1 px-2.5 py-0.5 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">
+                      {t("2FA activée")}
+                    </span>
                   ) : null}
                 </div>
               </div>
@@ -414,7 +447,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={busy}
                   onClick={handleActivate}
                   className="rounded-full bg-hairline-1 px-4 py-2 text-sm font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2 disabled:opacity-50"
-                >{t("Activer le compte")}</button>
+                >
+                  {t("Activer le compte")}
+                </button>
               ) : null}
 
               {user.locked_until && new Date(user.locked_until) > new Date() && canManageTarget ? (
@@ -423,7 +458,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={busy}
                   onClick={handleUnlock}
                   className="rounded-full bg-hairline-1 px-4 py-2 text-sm font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2 disabled:opacity-50"
-                >{t("Débloquer")}</button>
+                >
+                  {t("Débloquer")}
+                </button>
               ) : null}
 
               {user.two_factor_enabled && canManageTarget ? (
@@ -432,7 +469,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={busy}
                   onClick={handleResetTwoFactor}
                   className="rounded-full bg-hairline-1 px-4 py-2 text-sm font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2 disabled:opacity-50"
-                >{t("Réinitialiser la 2FA")}</button>
+                >
+                  {t("Réinitialiser la 2FA")}
+                </button>
               ) : null}
 
               {canManageTarget ? (
@@ -442,14 +481,18 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     disabled={busy}
                     onClick={handleUnsuspend}
                     className="rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-                  >{t("Réactiver")}</button>
+                  >
+                    {t("Réactiver")}
+                  </button>
                 ) : (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleSuspend}
                     className="rounded-full bg-red-500/15 px-4 py-2 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                  >{t("Suspendre")}</button>
+                  >
+                    {t("Suspendre")}
+                  </button>
                 )
               ) : null}
             </div>
@@ -458,7 +501,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           {user.role === "ORGANIZER" ? (
             <div id="kyc" className={cardClass("mb-6 scroll-mt-24 p-5")}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-ink-2">{t("Vérification d'identité (KYC){value}", { value: organizerProfile ? ` — ${organizerProfile.display_name}` : "" })}</h2>
+                <h2 className="text-sm font-semibold text-ink-2">
+                  {t("Vérification d'identité (KYC){value}", {
+                    value: organizerProfile ? ` — ${organizerProfile.display_name}` : "",
+                  })}
+                </h2>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                     kycStatusBadge[organizerProfile?.kyc_status ?? "PENDING"].className
@@ -469,14 +516,26 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
               </div>
 
               {!organizerProfile ? (
-                <p className="text-sm text-ink-5">{t("Ce compte n'a pas encore créé de profil organisateur (rôle changé manuellement, formulaire jamais rempli).")}</p>
+                <p className="text-sm text-ink-5">
+                  {t(
+                    "Ce compte n'a pas encore créé de profil organisateur (rôle changé manuellement, formulaire jamais rempli).",
+                  )}
+                </p>
               ) : (
                 <>
                   {organizerProfile.kyc_rejected_reason ? (
-                    <p className="mb-3 text-sm text-red-300">{t("Motif du rejet : {kyc_rejected_reason}", { kyc_rejected_reason: organizerProfile.kyc_rejected_reason })}</p>
+                    <p className="mb-3 text-sm text-red-300">
+                      {t("Motif du rejet : {kyc_rejected_reason}", {
+                        kyc_rejected_reason: organizerProfile.kyc_rejected_reason,
+                      })}
+                    </p>
                   ) : null}
                   {organizerProfile.kyc_document_url ? (
-                    <DocumentGrid documents={[{ id: "kyc-doc", label: t("Document d'identité"), url: organizerProfile.kyc_document_url }]} />
+                    <DocumentGrid
+                      documents={[
+                        { id: "kyc-doc", label: t("Document d'identité"), url: organizerProfile.kyc_document_url },
+                      ]}
+                    />
                   ) : (
                     <p className="text-sm text-ink-5">{t("Aucun document soumis pour le moment.")}</p>
                   )}
@@ -488,13 +547,17 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                         disabled={busy}
                         onClick={handleApproveKyc}
                         className="rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-                      >{t("✓ Approuver")}</button>
+                      >
+                        {t("✓ Approuver")}
+                      </button>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={handleRejectKyc}
                         className="rounded-full bg-red-500/15 px-4 py-2 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                      >{t("✕ Rejeter")}</button>
+                      >
+                        {t("✕ Rejeter")}
+                      </button>
                     </div>
                   ) : null}
                 </>
@@ -517,17 +580,24 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                       <p className="text-sm font-medium text-ink-1">
                         {given ? "🎁 Offert" : t("📥 Reçu")} · {transfer.ticket_reference} · {transfer.event_name}
                         {transfer.status === "REVERTED" ? (
-                          <span className="ml-2 text-xs font-medium text-success">{t("Annulé — billet rendu à l'expéditeur")}</span>
+                          <span className="ml-2 text-xs font-medium text-success">
+                            {t("Annulé — billet rendu à l'expéditeur")}
+                          </span>
                         ) : null}
                       </p>
                       <p className="text-xs text-ink-5">
-                        {given ? t("À {email}", { email: transfer.to_email }) : t("De {from_first_name} {from_last_name} ({from_email})", { from_first_name: transfer.from_first_name, from_last_name: transfer.from_last_name, from_email: transfer.from_email })}
-                        {" · "}{t("titulaire :")} {transfer.from_holder_first_name} {transfer.from_holder_last_name} →{" "}
+                        {given
+                          ? t("À {email}", { email: transfer.to_email })
+                          : t("De {from_first_name} {from_last_name} ({from_email})", {
+                              from_first_name: transfer.from_first_name,
+                              from_last_name: transfer.from_last_name,
+                              from_email: transfer.from_email,
+                            })}
+                        {" · "}
+                        {t("titulaire :")} {transfer.from_holder_first_name} {transfer.from_holder_last_name} →{" "}
                         {transfer.to_holder_first_name} {transfer.to_holder_last_name}
                       </p>
-                      <p className="text-xs text-ink-6">
-                        {dateTime.format(new Date(transfer.created_at))}
-                      </p>
+                      <p className="text-xs text-ink-6">{dateTime.format(new Date(transfer.created_at))}</p>
                     </div>
                   );
                 })}
@@ -548,14 +618,19 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   const badge = resaleStatusBadge[resale.status];
                   const other = selling ? resale.buyer : resale.seller;
                   return (
-                    <div key={resale.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hairline-1 px-4 py-3">
+                    <div
+                      key={resale.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hairline-1 px-4 py-3"
+                    >
                       <div>
                         <p className="text-sm font-medium text-ink-1">
-                          {selling ? "🔄 Vendeur" : "🛒 Acheteur"} · {resale.ticket_reference ?? "—"} · {resale.event_name ?? "—"}
+                          {selling ? "🔄 Vendeur" : "🛒 Acheteur"} · {resale.ticket_reference ?? "—"} ·{" "}
+                          {resale.event_name ?? "—"}
                         </p>
                         <p className="text-xs text-ink-5">
                           {euros.format(Number(resale.resale_price))}
-                          {" · "}{t("mis en vente le")}{" "}
+                          {" · "}
+                          {t("mis en vente le")}{" "}
                           {dateFormat({ dateStyle: "medium" }).format(new Date(resale.listed_at))}
                           {other ? ` · ${selling ? t("acheté par") : t("vendu par")} ${other.email}` : ""}
                         </p>

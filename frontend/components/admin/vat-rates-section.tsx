@@ -94,8 +94,9 @@ export function VatRatesSection() {
   function askDelete(vatRate: ApiVatRate) {
     setDialog({
       title: t("Supprimer le taux {vatPercent} ?", { vatPercent: formatVatPercent(vatRate.rate) }),
-      message:
-        t("Il ne sera plus proposé aux organisateurs. Les événements qui l'utilisent déjà gardent leur taux et leurs prix."),
+      message: t(
+        "Il ne sera plus proposé aux organisateurs. Les événements qui l'utilisent déjà gardent leur taux et leurs prix.",
+      ),
       confirmLabel: t("Supprimer"),
       danger: true,
       onConfirm: () => void run(() => deleteVatRate(vatRate.id)),
@@ -105,7 +106,11 @@ export function VatRatesSection() {
   return (
     <section className="mb-10">
       <h2 className="mb-3 text-lg font-semibold text-ink-1">{t("Taux de TVA")}</h2>
-      <p className="mb-3 text-sm text-ink-5">{t("Taux proposés à l'organisateur dans une liste déroulante quand il crée un événement (ex. 5,5 % pour un spectacle vivant, 20 % pour un salon). Vous pouvez corriger le taux d'un événement à sa validation. Un événement garde le taux choisi : modifier ou supprimer un taux ici ne change aucun prix existant.")}</p>
+      <p className="mb-3 text-sm text-ink-5">
+        {t(
+          "Taux proposés à l'organisateur dans une liste déroulante quand il crée un événement (ex. 5,5 % pour un spectacle vivant, 20 % pour un salon). Vous pouvez corriger le taux d'un événement à sa validation. Un événement garde le taux choisi : modifier ou supprimer un taux ici ne change aucun prix existant.",
+        )}
+      </p>
 
       <form onSubmit={handleCreate} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
         <label className="flex flex-col gap-1.5">
@@ -180,24 +185,46 @@ export function VatRatesSection() {
                   >
                     {formatVatPercent(vatRate.rate)}
                   </span>
-                  <span className={`truncate text-sm ${vatRate.is_active ? "text-ink-2" : "text-ink-5"}`}>{t(vatRate.label)}</span>
+                  <span className={`truncate text-sm ${vatRate.is_active ? "text-ink-2" : "text-ink-5"}`}>
+                    {t(vatRate.label)}
+                  </span>
                   {vatRate.is_default ? (
-                    <Badge tone="bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30">{t("Par défaut")}</Badge>
+                    <Badge tone="bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30">
+                      {t("Par défaut")}
+                    </Badge>
                   ) : null}
-                  {!vatRate.is_active ? <Badge tone="bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Désactivé")}</Badge> : null}
+                  {!vatRate.is_active ? (
+                    <Badge tone="bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Désactivé")}</Badge>
+                  ) : null}
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-2">
                 {editingId === vatRate.id ? (
                   <>
-                    <button type="button" disabled={busy} onClick={() => handleSave(vatRate)} className={buttonClass("primary", "rounded-lg px-3 py-1.5 text-xs")}>{t("Enregistrer")}</button>
-                    <button type="button" onClick={() => setEditingId(null)} className={smallButton}>{t("Annuler")}</button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleSave(vatRate)}
+                      className={buttonClass("primary", "rounded-lg px-3 py-1.5 text-xs")}
+                    >
+                      {t("Enregistrer")}
+                    </button>
+                    <button type="button" onClick={() => setEditingId(null)} className={smallButton}>
+                      {t("Annuler")}
+                    </button>
                   </>
                 ) : (
                   <>
                     {!vatRate.is_default && vatRate.is_active ? (
-                      <button type="button" disabled={busy} onClick={() => void run(() => updateVatRate(vatRate.id, { is_default: true }))} className={smallButton}>{t("Par défaut")}</button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void run(() => updateVatRate(vatRate.id, { is_default: true }))}
+                        className={smallButton}
+                      >
+                        {t("Par défaut")}
+                      </button>
                     ) : null}
                     {!vatRate.is_default ? (
                       <button
@@ -217,14 +244,18 @@ export function VatRatesSection() {
                         setEditPercent(String(Math.round(Number(vatRate.rate) * 10000) / 100).replace(".", ","));
                       }}
                       className={smallButton}
-                    >{t("Modifier")}</button>
+                    >
+                      {t("Modifier")}
+                    </button>
                     {!vatRate.is_default ? (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => askDelete(vatRate)}
                         className="rounded-lg border border-hairline-2 px-2.5 py-1 text-xs font-medium text-danger transition-colors hover:border-red-500/30 hover:bg-red-500/5 disabled:opacity-50"
-                      >{t("Supprimer")}</button>
+                      >
+                        {t("Supprimer")}
+                      </button>
                     ) : null}
                   </>
                 )}

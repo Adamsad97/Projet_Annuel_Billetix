@@ -59,10 +59,12 @@ export function AuditExplorer() {
   }, [search, entityType, action, page]);
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const resetPage = <T,>(setter: (value: T) => void) => (value: T) => {
-    setter(value);
-    setPage(0);
-  };
+  const resetPage =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      setPage(0);
+    };
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,7 +78,9 @@ export function AuditExplorer() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <FilterPills options={auditActionFilters} active={action} onChange={resetPage(setAction)} />
-        <p className="text-sm text-ink-5">{(total > 1 ? t("{total} entrées", { total }) : t("{total} entrée", { total }))}</p>
+        <p className="text-sm text-ink-5">
+          {total > 1 ? t("{total} entrées", { total }) : t("{total} entrée", { total })}
+        </p>
       </div>
 
       <div className={cardClass("overflow-hidden")}>
@@ -116,8 +120,16 @@ export function AuditExplorer() {
               </p>
             </DetailSection>
             <DetailSection title={t("Contexte")}>
-              <p>{t("Appareil : {describeDevice}", { describeDevice: describeDevice(typeof selected.metadata?.user_agent === "string" ? selected.metadata.user_agent : null) })}</p>
-              {selected.ip_address !== undefined ? <p>{t("Adresse IP : {ip}", { ip: formatIp(selected.ip_address) })}</p> : null}
+              <p>
+                {t("Appareil : {describeDevice}", {
+                  describeDevice: describeDevice(
+                    typeof selected.metadata?.user_agent === "string" ? selected.metadata.user_agent : null,
+                  ),
+                })}
+              </p>
+              {selected.ip_address !== undefined ? (
+                <p>{t("Adresse IP : {ip}", { ip: formatIp(selected.ip_address) })}</p>
+              ) : null}
             </DetailSection>
           </>
         ) : null}

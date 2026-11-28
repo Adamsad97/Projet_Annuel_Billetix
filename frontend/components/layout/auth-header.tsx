@@ -83,10 +83,7 @@ export function AuthHeader() {
               </button>
             </>
           ) : (
-            <Link
-              href="/connexion"
-              className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-            >
+            <Link href="/connexion" className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>
               {t("Connexion")}
             </Link>
           )}

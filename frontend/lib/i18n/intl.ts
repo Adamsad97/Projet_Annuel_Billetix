@@ -6,7 +6,10 @@ import { activeLocale } from "@/lib/i18n/translate";
 const numberCache = new Map<string, Intl.NumberFormat>();
 const dateCache = new Map<string, Intl.DateTimeFormat>();
 
-export function numberFormat(options: Intl.NumberFormatOptions = {}, locale: Locale = activeLocale()): Intl.NumberFormat {
+export function numberFormat(
+  options: Intl.NumberFormatOptions = {},
+  locale: Locale = activeLocale(),
+): Intl.NumberFormat {
   const key = `${locale}|${JSON.stringify(options)}`;
   let formatter = numberCache.get(key);
   if (!formatter) {
@@ -16,7 +19,10 @@ export function numberFormat(options: Intl.NumberFormatOptions = {}, locale: Loc
   return formatter;
 }
 
-export function dateFormat(options: Intl.DateTimeFormatOptions = {}, locale: Locale = activeLocale()): Intl.DateTimeFormat {
+export function dateFormat(
+  options: Intl.DateTimeFormatOptions = {},
+  locale: Locale = activeLocale(),
+): Intl.DateTimeFormat {
   const key = `${locale}|${JSON.stringify(options)}`;
   let formatter = dateCache.get(key);
   if (!formatter) {

@@ -31,10 +31,14 @@ const badgeBase = "whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-mediu
 
 function StatusBadge({ transfer }: { transfer: ApiTicketTransfer }) {
   if (transfer.status === "REVERTED") {
-    return <span className={`${badgeBase} bg-success/10 text-success ring-success/30`}>{t("Annulé — billet rendu")}</span>;
+    return (
+      <span className={`${badgeBase} bg-success/10 text-success ring-success/30`}>{t("Annulé — billet rendu")}</span>
+    );
   }
   if (transfer.pending_revert_request) {
-    return <span className={`${badgeBase} bg-warning/10 text-warning ring-warning/30`}>{t("Annulation demandée")}</span>;
+    return (
+      <span className={`${badgeBase} bg-warning/10 text-warning ring-warning/30`}>{t("Annulation demandée")}</span>
+    );
   }
   return <span className={`${badgeBase} bg-hairline-1 text-ink-4 ring-hairline-2`}>{t("Actif")}</span>;
 }
@@ -98,9 +102,19 @@ export function TransfersExplorer() {
     setDialog({
       title: request ? t("Accepter la demande d'annulation ?") : t("Annuler ce transfert ?"),
       message:
-        t("Le billet {ticket_reference} sera rendu à {from_first_name} {from_last_name} ", { ticket_reference: transfer.ticket_reference, from_first_name: transfer.from_first_name, from_last_name: transfer.from_last_name }) +
-        t("({from_email}), au nom de {from_holder_first_name} {from_holder_last_name}. ", { from_email: transfer.from_email, from_holder_first_name: transfer.from_holder_first_name, from_holder_last_name: transfer.from_holder_last_name }) +
-        t("{to_email} le perdra et son QR code ne sera plus valable. Les deux seront prévenus par email.", { to_email: transfer.to_email }),
+        t("Le billet {ticket_reference} sera rendu à {from_first_name} {from_last_name} ", {
+          ticket_reference: transfer.ticket_reference,
+          from_first_name: transfer.from_first_name,
+          from_last_name: transfer.from_last_name,
+        }) +
+        t("({from_email}), au nom de {from_holder_first_name} {from_holder_last_name}. ", {
+          from_email: transfer.from_email,
+          from_holder_first_name: transfer.from_holder_first_name,
+          from_holder_last_name: transfer.from_holder_last_name,
+        }) +
+        t("{to_email} le perdra et son QR code ne sera plus valable. Les deux seront prévenus par email.", {
+          to_email: transfer.to_email,
+        }),
       confirmLabel: request ? t("Accepter et rendre le billet") : t("Annuler le transfert"),
       danger: true,
       // Accepter une demande (en ligne ou par téléphone) ne demande aucune
@@ -112,7 +126,10 @@ export function TransfersExplorer() {
               source: request ? "PLATFORM" : "PHONE",
               request_id: request?.id,
             }),
-          t("Transfert {ticket_reference} annulé : billet rendu à {from_email}.", { ticket_reference: transfer.ticket_reference, from_email: transfer.from_email }),
+          t("Transfert {ticket_reference} annulé : billet rendu à {from_email}.", {
+            ticket_reference: transfer.ticket_reference,
+            from_email: transfer.from_email,
+          }),
         ),
     });
   }
@@ -123,13 +140,20 @@ export function TransfersExplorer() {
     setSelected(null);
     setDialog({
       title: t("Refuser la demande d'annulation ?"),
-      message: t("Le billet {ticket_reference} restera chez {to_email}. Le motif sera transmis à {from_email}.", { ticket_reference: transfer.ticket_reference, to_email: transfer.to_email, from_email: transfer.from_email }),
+      message: t("Le billet {ticket_reference} restera chez {to_email}. Le motif sera transmis à {from_email}.", {
+        ticket_reference: transfer.ticket_reference,
+        to_email: transfer.to_email,
+        from_email: transfer.from_email,
+      }),
       confirmLabel: t("Refuser la demande"),
       showReason: true,
       reasonRequired: true,
       reasonPlaceholder: t("Motif du refus (transmis à l'expéditeur)…"),
       onConfirm: (reason) =>
-        run(() => rejectTransferRevert(request.id, reason ?? ""), t("Demande sur {ticket_reference} refusée.", { ticket_reference: transfer.ticket_reference })),
+        run(
+          () => rejectTransferRevert(request.id, reason ?? ""),
+          t("Demande sur {ticket_reference} refusée.", { ticket_reference: transfer.ticket_reference }),
+        ),
     });
   }
 
@@ -158,21 +182,32 @@ export function TransfersExplorer() {
         ) : null}
       </div>
       <p className="text-sm text-ink-5">
-        {total} {view === "pending" ? (total > 1 ? t("demandes en attente") : t("demande en attente")) : `transfert${total > 1 ? "s" : ""}`}
+        {total}{" "}
+        {view === "pending"
+          ? total > 1
+            ? t("demandes en attente")
+            : t("demande en attente")
+          : `transfert${total > 1 ? "s" : ""}`}
       </p>
 
       {notice ? (
-        <p className="rounded-xl bg-success/10 px-4 py-2.5 text-sm text-success ring-1 ring-inset ring-success/30">{notice}</p>
+        <p className="rounded-xl bg-success/10 px-4 py-2.5 text-sm text-success ring-1 ring-inset ring-success/30">
+          {notice}
+        </p>
       ) : null}
       {error && transfers !== null ? (
-        <p className="rounded-xl bg-danger/10 px-4 py-2.5 text-sm text-danger ring-1 ring-inset ring-danger/30">{error}</p>
+        <p className="rounded-xl bg-danger/10 px-4 py-2.5 text-sm text-danger ring-1 ring-inset ring-danger/30">
+          {error}
+        </p>
       ) : null}
 
       <div className={cardClass("overflow-x-auto")}>
         {transfers === null ? (
           <p className="px-5 py-4 text-sm text-ink-5">{error ?? t("Chargement…")}</p>
         ) : transfers.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-ink-5">{view === "pending" ? t("Aucune demande en attente.") : t("Aucun transfert.")}</p>
+          <p className="px-5 py-4 text-sm text-ink-5">
+            {view === "pending" ? t("Aucune demande en attente.") : t("Aucun transfert.")}
+          </p>
         ) : (
           <table className="w-full text-left text-sm">
             <thead className="border-b border-hairline-1 text-xs uppercase tracking-wide text-ink-5">
@@ -187,7 +222,9 @@ export function TransfersExplorer() {
             <tbody>
               {transfers.map((transfer) => (
                 <tr key={transfer.id} className="border-b border-hairline-1 last:border-b-0">
-                  <td className="whitespace-nowrap px-5 py-3 text-ink-3">{dateTimeFormatter.format(new Date(transfer.created_at))}</td>
+                  <td className="whitespace-nowrap px-5 py-3 text-ink-3">
+                    {dateTimeFormatter.format(new Date(transfer.created_at))}
+                  </td>
                   <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-1">{transfer.ticket_reference}</td>
                   <td className="px-5 py-3 text-ink-3">{transfer.event_name}</td>
                   <td className="px-5 py-3">
@@ -198,7 +235,9 @@ export function TransfersExplorer() {
                       type="button"
                       onClick={() => setSelected(transfer)}
                       className="whitespace-nowrap rounded-lg bg-hairline-1 px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-                    >{t("Consulter")}</button>
+                    >
+                      {t("Consulter")}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -211,7 +250,9 @@ export function TransfersExplorer() {
 
       <DetailDialog
         open={selected !== null}
-        title={selected ? t("Transfert du billet {ticket_reference}", { ticket_reference: selected.ticket_reference }) : ""}
+        title={
+          selected ? t("Transfert du billet {ticket_reference}", { ticket_reference: selected.ticket_reference }) : ""
+        }
         subtitle={selected ? `${selected.event_name} · ${selected.ticket_category_name}` : undefined}
         onClose={() => setSelected(null)}
         footer={
@@ -223,7 +264,9 @@ export function TransfersExplorer() {
                   disabled={busy}
                   onClick={() => askReject(selected)}
                   className="rounded-full border border-hairline-3 px-4 py-2 text-sm font-medium text-ink-3 transition-colors hover:border-hairline-5 hover:text-ink-1 disabled:opacity-50"
-                >{t("Refuser la demande")}</button>
+                >
+                  {t("Refuser la demande")}
+                </button>
               ) : null}
               <button
                 type="button"
@@ -241,7 +284,9 @@ export function TransfersExplorer() {
           <>
             <DetailSection title={t("Statut")}>
               <StatusBadge transfer={selected} />
-              <p className="mt-2 text-ink-4">{t("Offert le {value}", { value: dateTimeFormatter.format(new Date(selected.created_at)) })}</p>
+              <p className="mt-2 text-ink-4">
+                {t("Offert le {value}", { value: dateTimeFormatter.format(new Date(selected.created_at)) })}
+              </p>
             </DetailSection>
             <DetailSection title={t("Expéditeur")}>
               <p className="text-ink-1">
@@ -261,7 +306,9 @@ export function TransfersExplorer() {
               </p>
             </DetailSection>
             <DetailSection title={t("Contexte du transfert")}>
-              <p className="text-ink-4">{t("Appareil : {describeDevice}", { describeDevice: describeDevice(selected.user_agent) })}</p>
+              <p className="text-ink-4">
+                {t("Appareil : {describeDevice}", { describeDevice: describeDevice(selected.user_agent) })}
+              </p>
               {/* IP renvoyée au super admin uniquement (donnée personnelle). */}
               {selected.ip_address !== undefined ? (
                 <p className="text-ink-4">{t("Adresse IP : {ip}", { ip: formatIp(selected.ip_address) })}</p>
@@ -269,14 +316,18 @@ export function TransfersExplorer() {
             </DetailSection>
             {request ? (
               <DetailSection title={t("Demande d'annulation de l'expéditeur")}>
-                <p className="text-ink-4">{t("Le {value}", { value: dateTimeFormatter.format(new Date(request.created_at)) })}</p>
+                <p className="text-ink-4">
+                  {t("Le {value}", { value: dateTimeFormatter.format(new Date(request.created_at)) })}
+                </p>
                 <p className="mt-1 text-ink-1">« {request.reason} »</p>
               </DetailSection>
             ) : null}
             {selected.status === "REVERTED" ? (
               <DetailSection title={t("Annulation")}>
                 <p className="text-ink-4">
-                  {selected.reverted_at ? t("Le {value}", { value: dateTimeFormatter.format(new Date(selected.reverted_at)) }) : null}
+                  {selected.reverted_at
+                    ? t("Le {value}", { value: dateTimeFormatter.format(new Date(selected.reverted_at)) })
+                    : null}
                   {selected.revert_source ? ` · ${sourceLabel[selected.revert_source]}` : null}
                 </p>
                 <p className="text-ink-4">{t("Par {value}", { value: selected.reverted_by_email ?? "—" })}</p>

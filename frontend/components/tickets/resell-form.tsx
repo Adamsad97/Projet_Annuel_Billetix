@@ -22,11 +22,15 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
           ✓
         </div>
         <h2 className="text-lg font-bold text-ink-1">{t("Billet mis en revente")}</h2>
-        <p className="mt-1 text-sm text-ink-4">{t("Il apparaît maintenant sur la marketplace, réservé 10 minutes à chaque acheteur intéressé.")}</p>
+        <p className="mt-1 text-sm text-ink-4">
+          {t("Il apparaît maintenant sur la marketplace, réservé 10 minutes à chaque acheteur intéressé.")}
+        </p>
         <Link
           href="/revente"
           className="mt-4 inline-flex rounded-full bg-hairline-1 px-4 py-2 text-sm font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-        >{t("Voir la marketplace →")}</Link>
+        >
+          {t("Voir la marketplace →")}
+        </Link>
       </div>
     );
   }
@@ -36,7 +40,9 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
     const resalePrice = Number(price);
     if (!Number.isFinite(resalePrice) || resalePrice <= 0 || resalePrice > ticket.unitPriceTtc) {
       setError(
-        t("Le prix doit être compris entre 0,01 € et {value} € (valeur faciale).", { value: ticket.unitPriceTtc.toFixed(2) }),
+        t("Le prix doit être compris entre 0,01 € et {value} € (valeur faciale).", {
+          value: ticket.unitPriceTtc.toFixed(2),
+        }),
       );
       return;
     }
@@ -54,10 +60,7 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={cardClass("p-6")}
-    >
+    <form onSubmit={handleSubmit} className={cardClass("p-6")}>
       <h2 className="text-base font-bold text-ink-1">{t("Mettre ce billet en revente")}</h2>
       <p className="mt-1 text-sm text-ink-5">
         {ticket.eventName} — {ticket.categoryName}
@@ -79,18 +82,23 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
           <span className="text-sm text-ink-5">€</span>
         </div>
       </label>
-      <p className="mt-2 text-xs text-ink-5">{t("🛡️ Prix plafonné à la valeur faciale ({value} €) — la revente à profit n'est pas autorisée sur BilleTix.", { value: ticket.unitPriceTtc.toFixed(2) })}</p>
+      <p className="mt-2 text-xs text-ink-5">
+        {t("🛡️ Prix plafonné à la valeur faciale ({value} €) — la revente à profit n'est pas autorisée sur BilleTix.", {
+          value: ticket.unitPriceTtc.toFixed(2),
+        })}
+      </p>
 
       {error ? (
-        <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-red-300">
-          {error}
-        </p>
+        <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-red-300">{error}</p>
       ) : null}
 
       <button
         type="submit"
         disabled={submitting}
-        className={buttonClass("primary", "mt-5 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-40")}
+        className={buttonClass(
+          "primary",
+          "mt-5 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-40",
+        )}
       >
         {submitting ? t("Mise en revente…") : t("Confirmer la mise en revente")}
       </button>

@@ -95,7 +95,9 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
       title: t("Déclencher le virement maintenant ?"),
       message:
         payout.payout_method === "BANK_TRANSFER"
-          ? t("Le reversement passe « À virer » immédiatement, sans attendre le passage automatique quotidien. Il reste à émettre le virement depuis la liste des reversements.")
+          ? t(
+              "Le reversement passe « À virer » immédiatement, sans attendre le passage automatique quotidien. Il reste à émettre le virement depuis la liste des reversements.",
+            )
           : t("Le versement Stripe est initié immédiatement, sans attendre le passage automatique quotidien."),
       confirmLabel: t("Déclencher"),
       onConfirm: async () => {
@@ -116,7 +118,9 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
     if (!payout) return;
     setDialog({
       title: t("Approuver la demande de reversement anticipé ?"),
-      message: t("{organizer_name} sera versé sans attendre l'échéance normale.", { organizer_name: payout.organizer_name }),
+      message: t("{organizer_name} sera versé sans attendre l'échéance normale.", {
+        organizer_name: payout.organizer_name,
+      }),
       confirmLabel: t("Approuver"),
       onConfirm: async () => {
         setBusy(true);
@@ -136,9 +140,7 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
     <AdminShell active="/admin/reversements">
       <BackLink href="/admin/reversements">{t("Reversements")}</BackLink>
 
-      {error ? (
-        <Alert className="mb-6">{error}</Alert>
-      ) : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       {payout === undefined ? (
         <MutedMessage />
@@ -154,12 +156,19 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
               <h1 className="text-xl font-bold text-ink-1">
                 {payout.event_name} — {payout.organizer_name}
               </h1>
-              <p className="text-sm text-ink-5">{t("{organizer_email} · Prévu le {value}", { organizer_email: payout.organizer_email, value: dateFormatter.format(new Date(payout.scheduled_at)) })}</p>
+              <p className="text-sm text-ink-5">
+                {t("{organizer_email} · Prévu le {value}", {
+                  organizer_email: payout.organizer_email,
+                  value: dateFormatter.format(new Date(payout.scheduled_at)),
+                })}
+              </p>
               <Badge tone={payoutStatusBadge[payout.status].className} className="mt-2 inline-block">
                 {t(payoutStatusBadge[payout.status].label)}
               </Badge>
               {payout.requested_early_at && !payout.early_request_approved_by ? (
-                <span className="ml-2 inline-block rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">{t("Demande de reversement anticipé en attente")}</span>
+                <span className="ml-2 inline-block rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">
+                  {t("Demande de reversement anticipé en attente")}
+                </span>
               ) : null}
             </div>
             <span className="text-2xl font-bold text-ink-1">{currency.format(payout.net_amount)}</span>
@@ -214,7 +223,9 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
             ) : null}
 
             {payout.blocked_reason ? (
-              <p className="mt-4 border-t border-hairline-2 pt-4 text-sm text-red-300">{t("Motif du blocage : {blocked_reason}", { blocked_reason: payout.blocked_reason })}</p>
+              <p className="mt-4 border-t border-hairline-2 pt-4 text-sm text-red-300">
+                {t("Motif du blocage : {blocked_reason}", { blocked_reason: payout.blocked_reason })}
+              </p>
             ) : null}
           </div>
 
@@ -225,7 +236,9 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
                 disabled={busy}
                 onClick={handleApproveEarly}
                 className="rounded-full bg-emerald-500/15 px-5 py-2.5 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-              >{t("✓ Approuver l'anticipation")}</button>
+              >
+                {t("✓ Approuver l'anticipation")}
+              </button>
             ) : null}
             {payout.status === "PENDING" ? (
               <>
@@ -235,14 +248,18 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
                   onClick={handleProcess}
                   className="rounded-full bg-hairline-1 px-5 py-2.5 text-sm font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2 disabled:opacity-50"
                 >
-                  {payout.payout_method === "BANK_TRANSFER" ? t("Préparer le virement maintenant") : t("Déclencher le virement maintenant")}
+                  {payout.payout_method === "BANK_TRANSFER"
+                    ? t("Préparer le virement maintenant")
+                    : t("Déclencher le virement maintenant")}
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={handleBlock}
                   className="rounded-full bg-red-500/15 px-5 py-2.5 text-sm font-medium text-red-300 ring-1 ring-inset ring-red-500/30 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                >{t("Bloquer")}</button>
+                >
+                  {t("Bloquer")}
+                </button>
               </>
             ) : payout.status === "BLOCKED" ? (
               <button
@@ -250,7 +267,9 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
                 disabled={busy}
                 onClick={handleUnblock}
                 className="rounded-full bg-emerald-500/15 px-5 py-2.5 text-sm font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-              >{t("Débloquer")}</button>
+              >
+                {t("Débloquer")}
+              </button>
             ) : null}
           </div>
         </>

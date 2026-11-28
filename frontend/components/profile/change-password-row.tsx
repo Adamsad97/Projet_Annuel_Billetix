@@ -94,7 +94,9 @@ export function ChangePasswordRow() {
             setOpen(true);
           }}
           className={buttonClass("secondary", "shrink-0 rounded-full px-3.5 py-1.5 text-xs")}
-        >{t("Modifier")}</button>
+        >
+          {t("Modifier")}
+        </button>
       </div>
     );
   }
@@ -127,11 +129,7 @@ export function ChangePasswordRow() {
           placeholder={t("Confirmer le nouveau mot de passe")}
           className={fieldClass("px-4 py-2.5")}
         />
-        <PasswordRequirements
-          rules={passwordRules}
-          password={newPassword}
-          confirmPassword={confirmPassword}
-        />
+        <PasswordRequirements rules={passwordRules} password={newPassword} confirmPassword={confirmPassword} />
         {error ? <p className="text-xs text-red-300">{error}</p> : null}
         <div className="mt-1 flex gap-2.5">
           <button
@@ -141,11 +139,16 @@ export function ChangePasswordRow() {
               setOpen(false);
             }}
             className="flex-1 rounded-full bg-hairline-1 py-2.5 text-xs font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-          >{t("Annuler")}</button>
+          >
+            {t("Annuler")}
+          </button>
           <button
             type="submit"
             disabled={submitting || !passwordValid || newPassword !== confirmPassword}
-            className={buttonClass("primary", "flex-1 rounded-full py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-60")}
+            className={buttonClass(
+              "primary",
+              "flex-1 rounded-full py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
             {submitting ? t("Modification…") : t("Confirmer")}
           </button>

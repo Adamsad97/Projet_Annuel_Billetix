@@ -32,21 +32,11 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Nom")}</span>
-          <input
-            type="text"
-            required
-            placeholder={t("Jean Dupont")}
-            className={fieldClass("px-4 py-3")}
-          />
+          <input type="text" required placeholder={t("Jean Dupont")} className={fieldClass("px-4 py-3")} />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input
-            type="email"
-            required
-            placeholder="jean.dupont@email.com"
-            className={fieldClass("px-4 py-3")}
-          />
+          <input type="email" required placeholder="jean.dupont@email.com" className={fieldClass("px-4 py-3")} />
         </label>
       </div>
 
@@ -70,10 +60,9 @@ export function ContactForm() {
         />
       </label>
 
-      <button
-        type="submit"
-        className={buttonClass("primary", "mt-1 w-full rounded-full py-3 text-sm")}
-      >{t("Envoyer le message →")}</button>
+      <button type="submit" className={buttonClass("primary", "mt-1 w-full rounded-full py-3 text-sm")}>
+        {t("Envoyer le message →")}
+      </button>
     </form>
   );
 }

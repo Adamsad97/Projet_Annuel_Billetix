@@ -31,14 +31,10 @@ export interface ProfileOrder {
   status: OrderStatus;
 }
 
-export const ticketStatusBadge: Record<
-  TicketStatus,
-  { label: string; className: string }
-> = {
+export const ticketStatusBadge: Record<TicketStatus, { label: string; className: string }> = {
   valid: {
     label: "✓ Valide",
-    className:
-      "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
   },
   used: {
     label: msg("Utilisé"),
@@ -54,14 +50,10 @@ export const ticketStatusBadge: Record<
   },
 };
 
-export const orderStatusBadge: Record<
-  OrderStatus,
-  { label: string; className: string }
-> = {
+export const orderStatusBadge: Record<OrderStatus, { label: string; className: string }> = {
   sent: {
     label: msg("Billets envoyés"),
-    className:
-      "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
   },
   used: {
     label: msg("Utilisé"),
@@ -80,4 +72,3 @@ export const orderStatusBadge: Record<
     className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2",
   },
 };
-

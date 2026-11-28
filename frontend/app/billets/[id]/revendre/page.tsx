@@ -15,11 +15,7 @@ import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
-export default function ResellTicketPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function ResellTicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [ticket, setTicket] = useState<TicketDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +31,7 @@ export default function ResellTicketPage({
         if (err instanceof ApiError && err.status === 404) {
           setTicket(null);
         } else {
-          setError(
-            err instanceof ApiError ? err.message : t("Impossible de charger ce billet."),
-          );
+          setError(err instanceof ApiError ? err.message : t("Impossible de charger ce billet."));
         }
       });
     return () => {
@@ -52,14 +46,14 @@ export default function ResellTicketPage({
       {ticket === undefined ? (
         <MutedMessage />
       ) : error ? (
-        <Alert centered>
-          {error}
-        </Alert>
+        <Alert centered>{error}</Alert>
       ) : ticket === null ? (
         <div className={cardClass("p-8 text-center")}>
           <div className="mb-3 text-4xl">🎫</div>
           <h1 className="text-lg font-bold text-ink-1">{t("Page introuvable")}</h1>
-          <p className="mt-2 text-sm text-ink-5">{t("Ce billet n'existe pas, ou la page que vous cherchez a changé d'adresse.")}</p>
+          <p className="mt-2 text-sm text-ink-5">
+            {t("Ce billet n'existe pas, ou la page que vous cherchez a changé d'adresse.")}
+          </p>
         </div>
       ) : ticket.status === "valid" ? (
         <ResellForm ticket={ticket} />

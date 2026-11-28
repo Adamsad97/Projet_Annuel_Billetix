@@ -25,9 +25,7 @@ export function DetailDialog({
 
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} className="cursor-pointer bg-black/70 p-4 sm:p-6">
-      <div
-        className="flex max-h-full w-full max-w-lg cursor-auto flex-col rounded-2xl border border-hairline-2 bg-card shadow-2xl"
-      >
+      <div className="flex max-h-full w-full max-w-lg cursor-auto flex-col rounded-2xl border border-hairline-2 bg-card shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-hairline-1 px-6 py-4">
           <div>
             <h2 id={titleId} className="text-lg font-bold text-ink-1">
@@ -45,7 +43,9 @@ export function DetailDialog({
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-4">{children}</div>
-        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-hairline-1 px-6 py-4">{footer}</div> : null}
+        {footer ? (
+          <div className="flex flex-wrap justify-end gap-2 border-t border-hairline-1 px-6 py-4">{footer}</div>
+        ) : null}
       </div>
     </Modal>
   );

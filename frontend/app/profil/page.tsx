@@ -70,11 +70,7 @@ export default function ProfilPage() {
 
         if (cancelled) return;
 
-        setOrders(
-          recent.map((order, index) =>
-            apiOrderToProfileOrder(order, ticketsByOrder[index].length),
-          ),
-        );
+        setOrders(recent.map((order, index) => apiOrderToProfileOrder(order, ticketsByOrder[index].length)));
         setTickets(mine.tickets.map(apiTicketToProfileTicket).slice(0, 5));
       } catch {
         if (!cancelled) {
@@ -106,20 +102,33 @@ export default function ProfilPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-blue-700/40 to-transparent px-5 py-5">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
                   <path d="m8.8 12.2 2.2 2.2 4.3-4.6" />
                 </svg>
               </span>
               <div>
                 <p className="text-base font-bold">{t("Espace agent de contrôle")}</p>
-                <p className="text-sm text-white/70">{t("Vous contrôlez les billets des événements auxquels un organisateur vous a affecté.")}</p>
+                <p className="text-sm text-white/70">
+                  {t("Vous contrôlez les billets des événements auxquels un organisateur vous a affecté.")}
+                </p>
               </div>
             </div>
             <Link
               href="/scan"
               className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-90"
-            >{t("Ouvrir le contrôle →")}</Link>
+            >
+              {t("Ouvrir le contrôle →")}
+            </Link>
           </div>
         </div>
       ) : null}
@@ -128,21 +137,21 @@ export default function ProfilPage() {
         <div className={cardClass("mb-8 flex flex-wrap items-center justify-between gap-4 px-5 py-4")}>
           <div>
             <p className="text-sm font-semibold text-ink-1">{t("Vous organisez des événements ?")}</p>
-            <p className="mt-0.5 text-sm text-ink-5">{t("Vendez vos billets sur BilleTix, en gardant votre compte actuel.")}</p>
+            <p className="mt-0.5 text-sm text-ink-5">
+              {t("Vendez vos billets sur BilleTix, en gardant votre compte actuel.")}
+            </p>
           </div>
           <Link
             href="/devenir-organisateur"
             className={buttonClass("secondary", "shrink-0 rounded-full px-4 py-2 text-sm")}
-          >{t("Devenir organisateur →")}</Link>
+          >
+            {t("Devenir organisateur →")}
+          </Link>
         </div>
       ) : null}
 
       <div className="flex flex-col gap-6">
-        {error ? (
-          <Alert>
-            {error}
-          </Alert>
-        ) : null}
+        {error ? <Alert>{error}</Alert> : null}
 
         {isAdmin || isAgent ? null : (
           <>
@@ -153,7 +162,9 @@ export default function ProfilPage() {
                 <Link
                   href="/profil/billets"
                   className="text-sm font-medium text-link transition-colors hover:text-link-hover"
-                >{t("Tout voir →")}</Link>
+                >
+                  {t("Tout voir →")}
+                </Link>
               }
             >
               {tickets === null ? (
@@ -172,7 +183,9 @@ export default function ProfilPage() {
                 <Link
                   href="/profil/commandes"
                   className="text-sm font-medium text-link transition-colors hover:text-link-hover"
-                >{t("Tout voir →")}</Link>
+                >
+                  {t("Tout voir →")}
+                </Link>
               }
             >
               {orders === null ? (
@@ -196,7 +209,9 @@ export default function ProfilPage() {
             href="/profil/notifications"
             className={cardClass("flex items-center justify-between px-5 py-4 transition-colors hover:bg-hairline-1")}
           >
-            <span className="flex items-center gap-2 text-sm font-semibold text-ink-2">{t("🔔 Préférences de notification")}</span>
+            <span className="flex items-center gap-2 text-sm font-semibold text-ink-2">
+              {t("🔔 Préférences de notification")}
+            </span>
             <span className="text-sm text-link">{t("Gérer →")}</span>
           </Link>
         )}

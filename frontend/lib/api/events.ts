@@ -11,14 +11,7 @@ const API_URL = getApiBaseUrl();
 
 // Statuts du backend ; un rejet repasse en DRAFT avec rejection_reason.
 export type ApiEventStatus =
-  | "DRAFT"
-  | "PENDING_VALIDATION"
-  | "PUBLISHED"
-  | "SUSPENDED"
-  | "POSTPONED"
-  | "CANCELLED"
-  | "TERMINATED"
-  | "ARCHIVED";
+  "DRAFT" | "PENDING_VALIDATION" | "PUBLISHED" | "SUSPENDED" | "POSTPONED" | "CANCELLED" | "TERMINATED" | "ARCHIVED";
 
 export interface ApiEvent {
   id: string;
@@ -139,10 +132,7 @@ async function getJson<T>(path: string): Promise<T> {
   try {
     response = await fetch(`${API_URL}${path}`);
   } catch {
-    throw new ApiError(
-      0,
-      t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."),
-    );
+    throw new ApiError(0, t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."));
   }
 
   let data: unknown = null;
@@ -153,10 +143,7 @@ async function getJson<T>(path: string): Promise<T> {
   }
 
   if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      extractErrorMessage(data, t("Une erreur est survenue, veuillez réessayer.")),
-    );
+    throw new ApiError(response.status, extractErrorMessage(data, t("Une erreur est survenue, veuillez réessayer.")));
   }
 
   return data as T;
@@ -183,9 +170,7 @@ export function eventsQueryString(params: ListEventsParams = {}): string {
   return qs ? `?${qs}` : "";
 }
 
-export function listPublishedEvents(
-  params: ListEventsParams = {},
-): Promise<ListEventsResult> {
+export function listPublishedEvents(params: ListEventsParams = {}): Promise<ListEventsResult> {
   return getJson<ListEventsResult>(`/events${eventsQueryString(params)}`);
 }
 
@@ -288,15 +273,15 @@ export interface CreateTicketCategoryDto {
   max_per_order?: number;
 }
 
-export function createTicketCategory(
-  eventId: string,
-  dto: CreateTicketCategoryDto,
-): Promise<ApiTicketCategory> {
+export function createTicketCategory(eventId: string, dto: CreateTicketCategoryDto): Promise<ApiTicketCategory> {
   return apiPost<ApiTicketCategory>(`/events/${eventId}/categories`, dto);
 }
 
 /** Brouillon uniquement : les billets ne changent plus une fois l'événement soumis. */
-export function updateTicketCategory(categoryId: string, dto: Partial<CreateTicketCategoryDto>): Promise<ApiTicketCategory> {
+export function updateTicketCategory(
+  categoryId: string,
+  dto: Partial<CreateTicketCategoryDto>,
+): Promise<ApiTicketCategory> {
   return apiPatch<ApiTicketCategory>(`/events/ticket-categories/${categoryId}`, dto);
 }
 

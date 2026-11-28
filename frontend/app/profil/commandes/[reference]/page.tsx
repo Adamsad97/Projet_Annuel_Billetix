@@ -27,11 +27,7 @@ import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n/translate";
 
-export default function OrderDetailPage({
-  params,
-}: {
-  params: Promise<{ reference: string }>;
-}) {
+export default function OrderDetailPage({ params }: { params: Promise<{ reference: string }> }) {
   const { reference: orderId } = use(params);
   const [invoiceDownloading, setInvoiceDownloading] = useState(false);
   const [invoiceError, setInvoiceError] = useState<string | null>(null);
@@ -102,14 +98,18 @@ export default function OrderDetailPage({
       if (intent.client_secret) {
         setClientSecret(intent.client_secret);
       } else {
-        setResumeError(t("Ce moyen de paiement n'est pas encore disponible — seule la carte bancaire est câblée pour l'instant."));
+        setResumeError(
+          t("Ce moyen de paiement n'est pas encore disponible — seule la carte bancaire est câblée pour l'instant."),
+        );
       }
     } catch (err) {
       // 409 « déjà payée » : on recharge l'état réel plutôt qu'afficher une erreur.
       if (err instanceof ApiError && err.status === 409) {
         getOrder(orderId).then((result) => setOrder(result.order));
       } else {
-        setResumeError(err instanceof ApiError ? err.message : t("Impossible de reprendre le paiement, veuillez réessayer."));
+        setResumeError(
+          err instanceof ApiError ? err.message : t("Impossible de reprendre le paiement, veuillez réessayer."),
+        );
       }
     } finally {
       setResumeLoading(false);
@@ -138,9 +138,7 @@ export default function OrderDetailPage({
       {order === undefined ? (
         <MutedMessage />
       ) : error ? (
-        <Alert centered>
-          {error}
-        </Alert>
+        <Alert centered>{error}</Alert>
       ) : order === null ? (
         <div className={cardClass("p-8 text-center")}>
           <div className="mb-3 text-4xl">📦</div>
@@ -152,7 +150,9 @@ export default function OrderDetailPage({
           <div className="mb-6 flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-ink-1">{order.reference}</h1>
-              <p className="text-sm text-ink-5">{t("Passée le {value}", { value: dateFormatter.format(new Date(order.created_at)) })}</p>
+              <p className="text-sm text-ink-5">
+                {t("Passée le {value}", { value: dateFormatter.format(new Date(order.created_at)) })}
+              </p>
             </div>
             {badge ? (
               <Badge tone={badge.className} size="md">
@@ -162,7 +162,11 @@ export default function OrderDetailPage({
           </div>
 
           {postponementRefunded ? (
-            <Alert tone="success" className="mb-6">{t("Votre commande est remboursée : vos billets sont annulés. Le montant sera crédité sur votre moyen de paiement d'origine sous 5 à 10 jours ouvrés.")}</Alert>
+            <Alert tone="success" className="mb-6">
+              {t(
+                "Votre commande est remboursée : vos billets sont annulés. Le montant sera crédité sur votre moyen de paiement d'origine sous 5 à 10 jours ouvrés.",
+              )}
+            </Alert>
           ) : order.status === "CONFIRMED" || order.status === "TICKETS_SENT" ? (
             <PostponementRefund
               orderId={order.id}
@@ -185,28 +189,25 @@ export default function OrderDetailPage({
             ))}
             <div className="mt-3 flex items-center justify-between border-t border-hairline-2 pt-3">
               <span className="font-bold text-ink-1">{t("Total")}</span>
-              <span className="font-bold text-ink-1">
-                {currency.format(Number(order.total_amount_ttc))}
-              </span>
+              <span className="font-bold text-ink-1">{currency.format(Number(order.total_amount_ttc))}</span>
             </div>
-            <p className="mt-3 text-xs text-ink-5">
-              💳 {paymentMethodLabel(order.payment_method)}
-            </p>
+            <p className="mt-3 text-xs text-ink-5">💳 {paymentMethodLabel(order.payment_method)}</p>
           </div>
 
           {canResume ? (
             <div className="mt-6 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
               {clientSecret ? (
                 <Elements stripe={getStripe()} options={{ clientSecret, locale: "fr" }}>
-                  <StripePaymentForm
-                    orderId={order.id}
-                    amountLabel={currency.format(Number(order.total_amount_ttc))}
-                  />
+                  <StripePaymentForm orderId={order.id} amountLabel={currency.format(Number(order.total_amount_ttc))} />
                 </Elements>
               ) : (
                 <>
                   <h2 className="mb-1 text-sm font-semibold text-amber-200">{t("Paiement non terminé")}</h2>
-                  <p className="mb-4 text-sm text-amber-200/70">{t("Cette commande n'a pas encore été réglée — vos places restent réservées le temps de finaliser le paiement.")}</p>
+                  <p className="mb-4 text-sm text-amber-200/70">
+                    {t(
+                      "Cette commande n'a pas encore été réglée — vos places restent réservées le temps de finaliser le paiement.",
+                    )}
+                  </p>
                   {resumeError ? (
                     <p className="mb-3 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300 ring-1 ring-inset ring-red-500/30">
                       {resumeError}
@@ -216,7 +217,10 @@ export default function OrderDetailPage({
                     type="button"
                     onClick={handleResume}
                     disabled={resumeLoading}
-                    className={buttonClass("primary", "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+                    className={buttonClass(
+                      "primary",
+                      "w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+                    )}
                   >
                     {resumeLoading ? t("Préparation du paiement…") : t("Reprendre le paiement →")}
                   </button>
@@ -236,7 +240,9 @@ export default function OrderDetailPage({
                   try {
                     await downloadInvoice(order.id, order.reference);
                   } catch (err) {
-                    setInvoiceError(err instanceof ApiError ? err.message : t("Téléchargement impossible, veuillez réessayer."));
+                    setInvoiceError(
+                      err instanceof ApiError ? err.message : t("Téléchargement impossible, veuillez réessayer."),
+                    );
                   } finally {
                     setInvoiceDownloading(false);
                   }
@@ -245,16 +251,16 @@ export default function OrderDetailPage({
               >
                 {invoiceDownloading ? t("Téléchargement…") : t("📄 Télécharger la facture (PDF)")}
               </button>
-              {invoiceError ? (
-                <p className="mt-2 text-center text-sm text-danger">{invoiceError}</p>
-              ) : null}
+              {invoiceError ? <p className="mt-2 text-center text-sm text-danger">{invoiceError}</p> : null}
             </div>
           ) : null}
 
           <CreditNotes orderId={order.id} refreshKey={postponementRefunded ? 1 : 0} />
           <OrderDispute
             orderId={order.id}
-            canReport={(order.status === "CONFIRMED" || order.status === "TICKETS_SENT") && Number(order.total_amount_ttc) > 0}
+            canReport={
+              (order.status === "CONFIRMED" || order.status === "TICKETS_SENT") && Number(order.total_amount_ttc) > 0
+            }
           />
 
           <h2 className="mb-3 mt-6 text-sm font-semibold text-ink-2">{t("Billets inclus")}</h2>
@@ -275,7 +281,18 @@ export default function OrderDetailPage({
                       <span className="text-lg">🔄</span>
                       <div>
                         <p className="text-sm font-bold text-ink-1">{ticket.event_name}</p>
-                        <p className="text-xs text-ink-5">{ticket.sold_at ? t("{reference} · revendu {price} le {date}", { reference: ticket.reference, price: currency.format(ticket.resale_price ?? 0), date: dateFormatter.format(new Date(ticket.sold_at)) }) : t("{reference} · revendu {price}", { reference: ticket.reference, price: currency.format(ticket.resale_price ?? 0) })}</p>
+                        <p className="text-xs text-ink-5">
+                          {ticket.sold_at
+                            ? t("{reference} · revendu {price} le {date}", {
+                                reference: ticket.reference,
+                                price: currency.format(ticket.resale_price ?? 0),
+                                date: dateFormatter.format(new Date(ticket.sold_at)),
+                              })
+                            : t("{reference} · revendu {price}", {
+                                reference: ticket.reference,
+                                price: currency.format(ticket.resale_price ?? 0),
+                              })}
+                        </p>
                       </div>
                     </div>
                     <span className="text-xs font-medium text-ink-5">{t("Revendu")}</span>
@@ -290,26 +307,32 @@ export default function OrderDetailPage({
                       <span className="text-lg">🎁</span>
                       <div>
                         <p className="text-sm font-bold text-ink-1">{ticket.event_name}</p>
-                        <p className="text-xs text-ink-5">{t("{reference} · offert à {holder_first_name} {holder_last_name}", { reference: ticket.reference, holder_first_name: ticket.holder_first_name, holder_last_name: ticket.holder_last_name })}</p>
+                        <p className="text-xs text-ink-5">
+                          {t("{reference} · offert à {holder_first_name} {holder_last_name}", {
+                            reference: ticket.reference,
+                            holder_first_name: ticket.holder_first_name,
+                            holder_last_name: ticket.holder_last_name,
+                          })}
+                        </p>
                       </div>
                     </div>
                     <span className="text-xs font-medium text-ink-5">{t("Offert")}</span>
                   </div>
                 ) : (
-                <Link
-                  key={ticket.id}
-                  href={`/billets/${ticket.id}`}
-                  className="flex items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 transition-colors last:border-b-0 hover:bg-hairline-1"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🎫</span>
-                    <div>
-                      <p className="text-sm font-bold text-ink-1">{ticket.event_name}</p>
-                      <p className="text-xs text-ink-5">{ticket.reference}</p>
+                  <Link
+                    key={ticket.id}
+                    href={`/billets/${ticket.id}`}
+                    className="flex items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 transition-colors last:border-b-0 hover:bg-hairline-1"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg">🎫</span>
+                      <div>
+                        <p className="text-sm font-bold text-ink-1">{ticket.event_name}</p>
+                        <p className="text-xs text-ink-5">{ticket.reference}</p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-sm text-link">{t("Voir →")}</span>
-                </Link>
+                    <span className="text-sm text-link">{t("Voir →")}</span>
+                  </Link>
                 ),
               )
             )}
@@ -321,7 +344,10 @@ export default function OrderDetailPage({
                 type="button"
                 onClick={handleResend}
                 disabled={resendState === "loading" || resendState === "sent"}
-                className={buttonClass("secondary", "rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+                className={buttonClass(
+                  "secondary",
+                  "rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+                )}
               >
                 {resendState === "loading"
                   ? t("Envoi en cours…")
@@ -329,9 +355,7 @@ export default function OrderDetailPage({
                     ? t("✓ Billets renvoyés")
                     : t("📧 Renvoyer les billets par email")}
               </button>
-              {resendState === "error" ? (
-                <p className="text-xs text-red-300">{resendError}</p>
-              ) : null}
+              {resendState === "error" ? <p className="text-xs text-red-300">{resendError}</p> : null}
             </div>
           ) : null}
         </>

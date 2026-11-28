@@ -60,9 +60,15 @@ function periodRange(period: Period): { scheduled_from?: string; scheduled_to?: 
     case "upcoming":
       return { scheduled_from: now.toISOString() };
     case "this_month":
-      return { scheduled_from: monthStart(0).toISOString(), scheduled_to: new Date(monthStart(1).getTime() - 1).toISOString() };
+      return {
+        scheduled_from: monthStart(0).toISOString(),
+        scheduled_to: new Date(monthStart(1).getTime() - 1).toISOString(),
+      };
     case "last_month":
-      return { scheduled_from: monthStart(-1).toISOString(), scheduled_to: new Date(monthStart(0).getTime() - 1).toISOString() };
+      return {
+        scheduled_from: monthStart(-1).toISOString(),
+        scheduled_to: new Date(monthStart(0).getTime() - 1).toISOString(),
+      };
     case "last_3_months":
       return { scheduled_from: monthStart(-2).toISOString(), scheduled_to: now.toISOString() };
     default:
@@ -173,7 +179,9 @@ export function PayoutsExplorer() {
   function handleApproveEarly(payout: ApiPayout) {
     setDialog({
       title: t("Approuver la demande de reversement anticipé ?"),
-      message: t("{organizer_name} sera versé sans attendre l'échéance normale.", { organizer_name: payout.organizer_name }),
+      message: t("{organizer_name} sera versé sans attendre l'échéance normale.", {
+        organizer_name: payout.organizer_name,
+      }),
       confirmLabel: t("Approuver"),
       onConfirm: async () => {
         setBusyId(payout.id);
@@ -242,7 +250,9 @@ export function PayoutsExplorer() {
       <div className="flex flex-wrap items-center gap-3">
         <FilterPills options={statusFilters} active={status} onChange={setStatus} />
         {hasFilters ? (
-          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">{t("Réinitialiser")}</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">
+            {t("Réinitialiser")}
+          </button>
         ) : null}
       </div>
 
@@ -252,9 +262,7 @@ export function PayoutsExplorer() {
         </p>
       ) : null}
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       <div className={cardClass("overflow-hidden")}>
         {payouts === null ? (

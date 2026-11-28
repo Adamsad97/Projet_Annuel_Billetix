@@ -37,7 +37,9 @@ export function EventDistanceLine({ latitude, longitude }: Coordinates) {
 
   if (position) {
     return (
-      <dd className="text-sm text-white/70" title={t("Distance à vol d'oiseau depuis votre position")}>{t("{distance} de vous", { distance: formatDistance(distanceKm(position, { lat: latitude, lng: longitude })) })}</dd>
+      <dd className="text-sm text-white/70" title={t("Distance à vol d'oiseau depuis votre position")}>
+        {t("{distance} de vous", { distance: formatDistance(distanceKm(position, { lat: latitude, lng: longitude })) })}
+      </dd>
     );
   }
 

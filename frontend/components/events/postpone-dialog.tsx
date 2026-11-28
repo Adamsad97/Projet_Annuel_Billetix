@@ -62,7 +62,11 @@ export function PostponeDialog({
         return;
       }
       if (new Date(startIso) <= new Date(currentStart)) {
-        setError(t("La nouvelle date doit être postérieure au {value}.", { value: longDateTime.format(new Date(currentStart)) }));
+        setError(
+          t("La nouvelle date doit être postérieure au {value}.", {
+            value: longDateTime.format(new Date(currentStart)),
+          }),
+        );
         return;
       }
       if (new Date(endIso) <= new Date(startIso)) {
@@ -74,7 +78,9 @@ export function PostponeDialog({
     setSending(true);
     try {
       await onSubmit(
-        mode === "request" ? { mode, reason: reason.trim(), dates } : { mode, dates: dates as { start: string; end: string } },
+        mode === "request"
+          ? { mode, reason: reason.trim(), dates }
+          : { mode, dates: dates as { start: string; end: string } },
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : t("L'envoi a échoué, veuillez réessayer."));
@@ -84,23 +90,38 @@ export function PostponeDialog({
   }
 
   return (
-    <Modal open={open} onClose={onClose} dismissible={!sending} labelledBy={`${id}-title`} className="bg-black/70 p-4 sm:p-6">
-      <form onSubmit={submit} className="flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl">
+    <Modal
+      open={open}
+      onClose={onClose}
+      dismissible={!sending}
+      labelledBy={`${id}-title`}
+      className="bg-black/70 p-4 sm:p-6"
+    >
+      <form
+        onSubmit={submit}
+        className="flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl"
+      >
         <h2 id={`${id}-title`} className="text-lg font-bold text-ink-1">
           {mode === "request" ? t("Demander le report de l'événement") : t("Fixer la nouvelle date")}
         </h2>
         <p className="mt-1 text-sm font-medium text-ink-2">{eventTitle}</p>
         <p className="mt-2 text-sm text-ink-4">
           {mode === "request"
-            ? t("Votre demande est examinée par l'administration ; l'événement reste en vente en attendant. Une fois le report accepté, les acheteurs sont prévenus par email : leur billet reste valable pour la nouvelle date, et ils peuvent demander le remboursement.")
-            : t("Les ventes et le contrôle des billets reprennent à cette date. Les acheteurs sont prévenus par email et peuvent demander le remboursement pendant le délai prévu.")}
+            ? t(
+                "Votre demande est examinée par l'administration ; l'événement reste en vente en attendant. Une fois le report accepté, les acheteurs sont prévenus par email : leur billet reste valable pour la nouvelle date, et ils peuvent demander le remboursement.",
+              )
+            : t(
+                "Les ventes et le contrôle des billets reprennent à cette date. Les acheteurs sont prévenus par email et peuvent demander le remboursement pendant le délai prévu.",
+              )}
         </p>
 
         {error ? <FormError className="mt-4">{error}</FormError> : null}
 
         {mode === "request" ? (
           <>
-            <label htmlFor={`${id}-reason`} className="mt-4 text-sm font-medium text-ink-2">{t("Motif du report *")}</label>
+            <label htmlFor={`${id}-reason`} className="mt-4 text-sm font-medium text-ink-2">
+              {t("Motif du report *")}
+            </label>
             <textarea
               id={`${id}-reason`}
               rows={3}
@@ -116,12 +137,18 @@ export function PostponeDialog({
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {[
                   { known: true, label: t("Je la connais"), hint: t("Elle est communiquée aux acheteurs.") },
-                  { known: false, label: t("Date à venir"), hint: t("Ventes et contrôle suspendus jusqu'à ce que vous la fixiez.") },
+                  {
+                    known: false,
+                    label: t("Date à venir"),
+                    hint: t("Ventes et contrôle suspendus jusqu'à ce que vous la fixiez."),
+                  },
                 ].map((option) => (
                   <label
                     key={String(option.known)}
                     className={`cursor-pointer rounded-xl border px-3.5 py-3 text-sm transition-colors ${
-                      dateKnown === option.known ? "border-blue-500 bg-blue-600/10" : "border-hairline-2 hover:border-hairline-4"
+                      dateKnown === option.known
+                        ? "border-blue-500 bg-blue-600/10"
+                        : "border-hairline-2 hover:border-hairline-4"
                     }`}
                   >
                     <input
@@ -142,16 +169,41 @@ export function PostponeDialog({
 
         {needsDates ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Début *")}<input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className={fieldClass("px-3 py-2.5")} />
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+              {t("Début *")}
+              <input
+                type="datetime-local"
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+                className={fieldClass("px-3 py-2.5")}
+              />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Fin *")}<input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} className={fieldClass("px-3 py-2.5")} />
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+              {t("Fin *")}
+              <input
+                type="datetime-local"
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+                className={fieldClass("px-3 py-2.5")}
+              />
             </label>
           </div>
         ) : null}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={sending} className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>{t("Annuler")}</button>
-          <button type="submit" disabled={sending} className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={sending}
+            className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
+          >
+            {t("Annuler")}
+          </button>
+          <button
+            type="submit"
+            disabled={sending}
+            className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}
+          >
             {sending ? t("Envoi…") : mode === "request" ? t("Envoyer la demande") : t("Enregistrer la nouvelle date")}
           </button>
         </div>

@@ -39,10 +39,7 @@ export function Panel({
             // panneau en même temps qu'il navigue.
             <span onClick={(event) => event.stopPropagation()}>{action}</span>
           ) : null}
-          <span
-            className={`text-ink-5 transition-transform ${expanded ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          >
+          <span className={`text-ink-5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true">
             ▾
           </span>
         </div>

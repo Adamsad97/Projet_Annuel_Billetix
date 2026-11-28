@@ -92,7 +92,12 @@ export function TicketsExplorer() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterPills options={filterOptions} active={status} onChange={setStatus} />
-        <SearchField value={search} onChange={setSearch} placeholder={t("Événement, lieu ou référence…")} className="w-full sm:max-w-xs" />
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t("Événement, lieu ou référence…")}
+          className="w-full sm:max-w-xs"
+        />
       </div>
 
       <div className={cardClass("overflow-hidden")}>
@@ -100,7 +105,9 @@ export function TicketsExplorer() {
           <p className="px-5 py-4 text-sm text-ink-5">{error ?? t("Chargement…")}</p>
         ) : isEmpty ? (
           <p className="px-5 py-4 text-sm text-ink-5">
-            {search.trim() ? t("Aucun billet ne correspond à votre recherche.") : t("Aucun billet dans cette catégorie.")}
+            {search.trim()
+              ? t("Aucun billet ne correspond à votre recherche.")
+              : t("Aucun billet dans cette catégorie.")}
           </p>
         ) : (
           <>

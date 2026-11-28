@@ -10,7 +10,15 @@ import { fieldClass } from "@/components/ui/field";
 import { t } from "@/lib/i18n/translate";
 
 /** Détail d'un prix saisi : ce que paie le client et ce que perçoit l'organisateur. */
-function PriceDetail({ price, pricing, commissionPercent }: { price: string; pricing: PricingPolicy; commissionPercent: number }) {
+function PriceDetail({
+  price,
+  pricing,
+  commissionPercent,
+}: {
+  price: string;
+  pricing: PricingPolicy;
+  commissionPercent: number;
+}) {
   const value = Number(price);
   if (price.trim() === "" || !Number.isFinite(value) || value < 0) return null;
   const detail = computePriceBreakdown(value, pricing, commissionPercent);
@@ -19,7 +27,11 @@ function PriceDetail({ price, pricing, commissionPercent }: { price: string; pri
     return (
       <div className="col-span-2 rounded-xl bg-hairline-1 px-4 py-3 text-xs text-ink-4 sm:col-span-5">
         <p className="text-sm font-semibold text-ink-1">{t("Billet gratuit pour le client")}</p>
-        <p className="mt-1">{t("Frais de {value} par billet à votre charge, déduits de vos reversements.", { value: euros.format(detail.freeTicketFee) })}</p>
+        <p className="mt-1">
+          {t("Frais de {value} par billet à votre charge, déduits de vos reversements.", {
+            value: euros.format(detail.freeTicketFee),
+          })}
+        </p>
       </div>
     );
   }
@@ -149,9 +161,7 @@ export function TicketTiersEditor({
       </div>
 
       {rows.map((row) => {
-        const optionsForRow = tierTypes.filter(
-          (type) => type.label === row.name || !usedNames.has(type.label),
-        );
+        const optionsForRow = tierTypes.filter((type) => type.label === row.name || !usedNames.has(type.label));
         const otherRowsQuota = rows
           .filter((other) => other.id !== row.id)
           .reduce((sum, other) => sum + (parseInt(other.quota, 10) || 0), 0);
@@ -167,7 +177,9 @@ export function TicketTiersEditor({
               className={fieldClass("col-span-2 px-3 py-2.5 sm:col-span-1")}
             >
               {optionsForRow.length === 0 ? (
-                <option value="" className="bg-card">{t("Aucun nom disponible")}</option>
+                <option value="" className="bg-card">
+                  {t("Aucun nom disponible")}
+                </option>
               ) : (
                 optionsForRow.map((type) => (
                   <option key={type.label} value={t(type.label)} className="bg-card">
@@ -178,7 +190,9 @@ export function TicketTiersEditor({
               )}
             </select>
             {free ? (
-              <span className="rounded-xl bg-emerald-500/10 px-3 py-2.5 text-center text-sm font-semibold text-emerald-600 ring-1 ring-inset ring-emerald-500/30">{t("Gratuit")}</span>
+              <span className="rounded-xl bg-emerald-500/10 px-3 py-2.5 text-center text-sm font-semibold text-emerald-600 ring-1 ring-inset ring-emerald-500/30">
+                {t("Gratuit")}
+              </span>
             ) : (
               <input
                 type="number"
@@ -217,14 +231,18 @@ export function TicketTiersEditor({
             >
               ✕
             </button>
-            {pricing && !free ? <PriceDetail price={row.price} pricing={pricing} commissionPercent={commissionPercent} /> : null}
+            {pricing && !free ? (
+              <PriceDetail price={row.price} pricing={pricing} commissionPercent={commissionPercent} />
+            ) : null}
           </div>
         );
       })}
 
       {pricing && !free ? (
         <p className="text-center text-xs text-ink-5">
-          {t("Le prix affiché aux clients inclut la TVA. « Vous recevez » est une estimation : les frais de paiement réels dépendent du montant de chaque commande.")}
+          {t(
+            "Le prix affiché aux clients inclut la TVA. « Vous recevez » est une estimation : les frais de paiement réels dépendent du montant de chaque commande.",
+          )}
           {totalCapacity > pricing.large_event_threshold
             ? ` ${t("Commission réduite à {percent} % : plus de {threshold} places.", { percent: pricing.commission_large_event_percent, threshold: pricing.large_event_threshold })}`
             : ""}
@@ -234,7 +252,9 @@ export function TicketTiersEditor({
       {totalCapacity > 0 ? (
         <p className={overCapacity ? "text-center text-xs font-medium text-red-400" : "text-center text-xs text-ink-5"}>
           {t("{allocated} / {capacity} places réparties", { allocated: totalQuota, capacity: totalCapacity })}
-          {overCapacity ? ` — ${t("dépasse la capacité totale de {count}", { count: totalQuota - totalCapacity })}` : ""}
+          {overCapacity
+            ? ` — ${t("dépasse la capacité totale de {count}", { count: totalQuota - totalCapacity })}`
+            : ""}
         </p>
       ) : null}
 
@@ -243,9 +263,13 @@ export function TicketTiersEditor({
         onClick={addRow}
         disabled={availableForNewRow.length === 0}
         className="mt-1 rounded-xl border border-dashed border-hairline-2 py-2.5 text-sm font-medium text-link transition-colors hover:border-hairline-4 hover:text-link-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline-2 disabled:hover:text-link"
-      >{t("+ Ajouter une catégorie")}</button>
+      >
+        {t("+ Ajouter une catégorie")}
+      </button>
       {tierTypes.length > 0 && availableForNewRow.length === 0 ? (
-        <p className="text-center text-xs text-ink-5">{t("Tous les noms disponibles sont déjà utilisés — demandez à un administrateur d'en ajouter un si besoin.")}</p>
+        <p className="text-center text-xs text-ink-5">
+          {t("Tous les noms disponibles sont déjà utilisés — demandez à un administrateur d'en ajouter un si besoin.")}
+        </p>
       ) : null}
     </div>
   );
