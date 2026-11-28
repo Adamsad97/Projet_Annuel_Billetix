@@ -19,7 +19,7 @@ export default async function CreerEvenementPage() {
     <div className="flex flex-1 flex-col bg-page">
       <AuthHeader />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         <BackLink href="/dashboard">{t("Dashboard")}</BackLink>
 
         <div className="mb-10 text-center">

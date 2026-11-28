@@ -11,7 +11,7 @@ export default async function EventsPage() {
       <div className="flex flex-1 flex-col bg-page">
         <Navbar active="/evenements" />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
+        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-ink-1">{t("Événements")}</h1>
             <p className="mt-1 text-sm text-ink-5">{t("Tous les événements disponibles sur BilleTix.")}</p>

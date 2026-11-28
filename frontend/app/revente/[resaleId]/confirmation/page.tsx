@@ -14,11 +14,7 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
-export default function ResaleConfirmationPage({
-  params,
-}: {
-  params: Promise<{ resaleId: string }>;
-}) {
+export default function ResaleConfirmationPage({ params }: { params: Promise<{ resaleId: string }> }) {
   const { resaleId } = use(params);
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id");
@@ -45,7 +41,7 @@ export default function ResaleConfirmationPage({
     <div className="flex flex-1 flex-col bg-page">
       <Navbar active="/evenements" />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         {status === "loading" ? (
           <MutedMessage>{t("Finalisation de votre achat…")}</MutedMessage>
         ) : status === "error" ? (
@@ -54,23 +50,21 @@ export default function ResaleConfirmationPage({
           </Alert>
         ) : (
           <div className={cardClass("mx-auto flex max-w-lg flex-col items-center gap-5 p-8 text-center")}>
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-3xl">
-              ✓
-            </div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-3xl">✓</div>
             <div>
               <h1 className="text-2xl font-bold text-ink-1">{t("Achat confirmé !")}</h1>
               <p className="mt-1 text-sm text-ink-5">{t("Le billet vous a été transféré.")}</p>
             </div>
-            <p className="text-sm text-accent">{t("🎫 Votre billet est disponible dans « Mes billets ». Votre facture vous est envoyée par email.")}</p>
+            <p className="text-sm text-accent">
+              {t("🎫 Votre billet est disponible dans « Mes billets ». Votre facture vous est envoyée par email.")}
+            </p>
             <div className="flex w-full flex-col gap-3 sm:flex-row">
-              <Link
-                href="/profil/billets"
-                className={buttonClass("primary", "flex-1 rounded-full py-3 text-sm")}
-              >{t("Voir mes billets")}</Link>
-              <Link
-                href="/revente"
-                className={buttonClass("secondary", "flex-1 rounded-full py-3 text-sm")}
-              >{t("Retour à la marketplace")}</Link>
+              <Link href="/profil/billets" className={buttonClass("primary", "flex-1 rounded-full py-3 text-sm")}>
+                {t("Voir mes billets")}
+              </Link>
+              <Link href="/revente" className={buttonClass("secondary", "flex-1 rounded-full py-3 text-sm")}>
+                {t("Retour à la marketplace")}
+              </Link>
             </div>
           </div>
         )}

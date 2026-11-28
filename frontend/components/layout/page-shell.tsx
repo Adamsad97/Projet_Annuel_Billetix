@@ -26,7 +26,7 @@ export function PageShell({
   return (
     <div className="flex flex-1 flex-col bg-page">
       <AuthHeader />
-      <main className={`mx-auto w-full ${WIDTHS[width]} flex-1 px-6 py-10 ${className}`.trim()}>{children}</main>
+      <main id="contenu" tabIndex={-1} className={`mx-auto w-full ${WIDTHS[width]} flex-1 px-6 py-10 ${className}`.trim()}>{children}</main>
     </div>
   );
 }

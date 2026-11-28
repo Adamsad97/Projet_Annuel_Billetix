@@ -135,3 +135,27 @@ button:disabled,
 [aria-disabled="true"] {
   cursor: not-allowed;
 }
+
+/* Lien d'évitement : hors écran tant qu'il n'est pas atteint au clavier. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background: var(--color-brand);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* La cible du lien d'évitement reçoit le focus sans dessiner un cadre sur toute la page. */
+#contenu:focus {
+  outline: none;
+}

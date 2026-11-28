@@ -17,13 +17,11 @@ export function LegalPage({
     <div className="flex flex-1 flex-col bg-page">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
+      <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
         <h1 className="text-2xl font-bold text-ink-1">{title}</h1>
         <p className="mt-1 text-sm text-ink-5">{t("Dernière mise à jour : {updatedLabel}", { updatedLabel })}</p>
 
-        <div className="prose-legal mt-8 flex flex-col gap-6 text-sm leading-relaxed text-ink-4">
-          {children}
-        </div>
+        <div className="prose-legal mt-8 flex flex-col gap-6 text-sm leading-relaxed text-ink-4">{children}</div>
       </main>
     </div>
   );

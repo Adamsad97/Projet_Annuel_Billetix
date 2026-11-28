@@ -45,9 +45,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
         }
       } catch (err) {
         if (cancelled) return;
-        setLoadError(
-          err instanceof ApiError ? err.message : t("Impossible de charger cette commande."),
-        );
+        setLoadError(err instanceof ApiError ? err.message : t("Impossible de charger cette commande."));
         setLoading(false);
       }
     }
@@ -59,7 +57,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
   }, [orderId]);
 
   return (
-    <main className="flex-1 px-6 py-10">
+    <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
       <div className="mb-10">
         <CheckoutStepper current="confirmation" free={order ? Number(order.total_amount_ttc) === 0 : false} />
       </div>
@@ -72,9 +70,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
         </Alert>
       ) : (
         <div className={cardClass("mx-auto flex max-w-lg flex-col items-center gap-5 p-8 text-center")}>
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-3xl">
-            ✓
-          </div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-3xl">✓</div>
 
           <div>
             <h1 className="text-2xl font-bold text-ink-1">
@@ -84,7 +80,8 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
                   ? t("Réservation confirmée !")
                   : t("Paiement confirmé !")}
             </h1>
-            <p className="mt-1 text-sm text-ink-5">{t("Commande")}{" "}<span className="text-ink-1">{order.reference}</span>
+            <p className="mt-1 text-sm text-ink-5">
+              {t("Commande")} <span className="text-ink-1">{order.reference}</span>
             </p>
           </div>
 
@@ -94,9 +91,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
                 <span className="text-ink-4">
                   {item.quantity}× {item.ticket_category_name}
                 </span>
-                <span className="text-ink-3">
-                  {currency.format(Number(item.total_price_ttc))}
-                </span>
+                <span className="text-ink-3">{currency.format(Number(item.total_price_ttc))}</span>
               </div>
             ))}
             <div className="mt-3 flex items-center justify-between border-t border-hairline-2 pt-3">
@@ -113,14 +108,12 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
           </p>
 
           <div className="flex w-full flex-col gap-3 sm:flex-row">
-            <Link
-              href="/profil/billets"
-              className={buttonClass("primary", "flex-1 rounded-full py-3 text-sm")}
-            >{t("Voir mes billets")}</Link>
-            <Link
-              href="/evenements"
-              className={buttonClass("secondary", "flex-1 rounded-full py-3 text-sm")}
-            >{t("Voir les événements")}</Link>
+            <Link href="/profil/billets" className={buttonClass("primary", "flex-1 rounded-full py-3 text-sm")}>
+              {t("Voir mes billets")}
+            </Link>
+            <Link href="/evenements" className={buttonClass("secondary", "flex-1 rounded-full py-3 text-sm")}>
+              {t("Voir les événements")}
+            </Link>
           </div>
         </div>
       )}

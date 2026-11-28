@@ -10,11 +10,7 @@ import { FeaturedEventCard } from "@/components/home/featured-event-card";
 import { EventLocationMap } from "@/components/map/event-location-map";
 import { getEvent, getEventBySlug, getEventCategories, listPublishedEvents, type ApiEvent } from "@/lib/api/events";
 import { listCategories } from "@/lib/api/categories";
-import {
-  apiEventToDetail,
-  apiEventToFeatured,
-  type FeaturedEvent,
-} from "@/lib/mappers/event-mappers";
+import { apiEventToDetail, apiEventToFeatured, type FeaturedEvent } from "@/lib/mappers/event-mappers";
 import { ApiError } from "@/lib/api/http-error";
 import type { Locale } from "@/lib/i18n/config";
 import { dateFormat } from "@/lib/i18n/intl";
@@ -34,7 +30,9 @@ function unavailability(
       return null;
     case "POSTPONED":
       return {
-        title: tr("Cet événement est reporté : la nouvelle date sera annoncée prochainement. Les billets déjà achetés restent valables."),
+        title: tr(
+          "Cet événement est reporté : la nouvelle date sera annoncée prochainement. Les billets déjà achetés restent valables.",
+        ),
         message: postponementReason,
       };
     case "SUSPENDED":
@@ -105,11 +103,7 @@ async function loadSuggestions(currentId: string, locale: Locale): Promise<Featu
   }
 }
 
-export default async function EventDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: param } = await params;
   const locale = await getLocale();
   const tr = translatorFor(locale);
@@ -148,9 +142,17 @@ export default async function EventDetailPage({
       ).format(new Date(apiEvent.original_start_date));
       if (apiEvent.status === "POSTPONED") {
         // Date d'origine caduque : pas de calendrier tant que la nouvelle n'est pas fixée.
-        event = { ...event, calendar: undefined, dateRangeLabel: tr("Nouvelle date à venir"), timeRangeLabel: tr("Initialement prévu le {originally}", { originally }) };
+        event = {
+          ...event,
+          calendar: undefined,
+          dateRangeLabel: tr("Nouvelle date à venir"),
+          timeRangeLabel: tr("Initialement prévu le {originally}", { originally }),
+        };
       } else {
-        postponedNote = tr("Événement reporté : initialement prévu le {originally}. Les billets déjà achetés restent valables pour la nouvelle date.", { originally });
+        postponedNote = tr(
+          "Événement reporté : initialement prévu le {originally}. Les billets déjà achetés restent valables pour la nouvelle date.",
+          { originally },
+        );
       }
     }
   } catch (err) {
@@ -169,7 +171,7 @@ export default async function EventDetailPage({
     <div className="flex flex-1 flex-col bg-page">
       <Navbar active="/evenements" />
 
-      <main className={`flex-1 ${showMobileBar ? "pb-24 md:pb-0" : ""}`}>
+      <main id="contenu" tabIndex={-1} className={`flex-1 ${showMobileBar ? "pb-24 md:pb-0" : ""}`}>
         <EventHeader event={event} purchasable={purchasable} />
 
         {postponedNote ? (
@@ -193,21 +195,17 @@ export default async function EventDetailPage({
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-6 px-6 py-8 md:grid-cols-3">
           <section className="rounded-2xl border border-hairline-2 bg-card p-6 shadow-sm md:col-span-2 md:p-8">
             <h2 className="flex items-center gap-3 text-xl font-bold text-ink-1">
-              <span aria-hidden="true" className="h-6 w-1 rounded-full bg-brand" />{tr("À propos de l'événement")}</h2>
-            <p className="mt-5 whitespace-pre-line text-[15px] leading-7 text-ink-3">
-              {event.description}
-            </p>
+              <span aria-hidden="true" className="h-6 w-1 rounded-full bg-brand" />
+              {tr("À propos de l'événement")}
+            </h2>
+            <p className="mt-5 whitespace-pre-line text-[15px] leading-7 text-ink-3">{event.description}</p>
             {event.lineup ? (
               <p className="mt-3 text-sm text-ink-3">{tr("Line-up : {lineup}", { lineup: event.lineup })}</p>
             ) : null}
 
             <SubSection title={tr("Lieu & accès")}>
               <p className="mb-3 text-sm text-ink-4">{event.address}</p>
-              <EventLocationMap
-                latitude={event.latitude}
-                longitude={event.longitude}
-                label={event.venueName}
-              />
+              <EventLocationMap latitude={event.latitude} longitude={event.longitude} label={event.venueName} />
             </SubSection>
 
             <SubSection title={tr("Conditions d'accès")}>
@@ -254,7 +252,9 @@ export default async function EventDetailPage({
               <a
                 href="#billets"
                 className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30"
-              >{tr("Réserver")}</a>
+              >
+                {tr("Réserver")}
+              </a>
             </div>
           </div>
         ) : null}
