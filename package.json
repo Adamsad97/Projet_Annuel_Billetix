@@ -11,6 +11,7 @@
     "up:build": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build",
     "dev:backend": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d auth-db user-db event-db order-db ticket-db payment-db admin-db redis rabbitmq minio mailpit api-gateway auth-service user-service event-service order-service ticket-service payment-service notification-service pdf-service admin-service",
     "dev:frontend": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d frontend",
+    "dev:mobile": "npm --prefix mobile start",
     "stop": "docker-compose stop",
     "down": "docker-compose down",
     "down:volumes": "docker-compose down -v",
