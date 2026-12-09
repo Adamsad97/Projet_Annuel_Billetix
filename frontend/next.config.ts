@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
     return [{ source: "/catalogue", destination: "/evenements", permanent: true }];
   },
 
+  // Le navigateur appelle le site, qui relaie vers l'API. Évite le blocage
+  // quand la page est ouverte en 127.0.0.1 et l'API en localhost.
+  async rewrites() {
+    const api = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+    return [{ source: "/api/v1/:path*", destination: `${api}/:path*` }];
+  },
+
   // CSP, HSTS (production) et protections contre le clickjacking et le MIME sniffing.
   async headers() {
     return [
