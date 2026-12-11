@@ -11,6 +11,7 @@ import {
   minutesFromNow,
   pngImage,
 } from "./support/fixtures";
+import { waitForMessage } from "./support/mailpit";
 
 const STRIPE_SECRET_KEY = process.env.E2E_STRIPE_SECRET_KEY ?? process.env.STRIPE_SECRET_KEY;
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:3000";
@@ -307,6 +308,32 @@ describe("Parcours organisateur → achat → contrôle d'entrée (fonctionnel)"
           buyer.token,
         );
         expect(scan.status).toBe(403);
+      });
+
+      it("l'admin rembourse la commande : billets annulés, commande remboursée, acheteur prévenu par email", async () => {
+        const adminAccount = await login(admin!.email, admin!.password);
+        const refund = await post(
+          `/admin/orders/${orderId}/force-refund`,
+          { reason: "Test fonctionnel du remboursement" },
+          adminAccount.token,
+        );
+        expect({ status: refund.status, body: refund.body }).toMatchObject({ status: 200, body: { status: "REFUNDED" } });
+        expect(refund.body.amount).toBeCloseTo(2 * priceTtc, 2);
+
+        const refunded = await eventually(
+          () => get(`/orders/${orderId}`, buyer.token),
+          (r) => r.body?.order?.status === "REFUNDED",
+        );
+        expect(refunded.body.order.status).toBe("REFUNDED");
+
+        // Le billet non utilisé est remboursé ; celui déjà scanné à l'entrée reste USED.
+        const tickets = await get(`/tickets/order/${orderId}`, buyer.token);
+        const statusOf = (id: string) => tickets.body.find((ticket: { id: string }) => ticket.id === id)?.status;
+        expect(statusOf(ticketIds[0])).toBe("USED");
+        expect(statusOf(ticketIds[1])).toBe("REFUNDED");
+
+        const mail = await waitForMessage(buyer.email, "Remboursement effectué");
+        expect(mail).toContain(refunded.body.order.reference);
       });
     });
   });

@@ -15,6 +15,20 @@ async function searchMessages(to: string): Promise<MailSummary[]> {
   return ((await response.json()) as { messages: MailSummary[] }).messages ?? [];
 }
 
+/** Attend un email reçu par `to` dont l'objet contient `subject`, et renvoie son texte. */
+export async function waitForMessage(to: string, subject: string, timeoutMs = 30_000): Promise<string> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const found = (await searchMessages(to)).find((message) => message.Subject.includes(subject));
+    if (found) {
+      const detail = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${found.ID}`)).json()) as { Text: string };
+      return detail.Text;
+    }
+    await sleep(500);
+  }
+  throw new Error(`Aucun email « ${subject} » reçu par ${to} en ${timeoutMs / 1000} s`);
+}
+
 /** Attend le prochain email reçu par `to` dont le corps contient `marker`, et renvoie le jeton du lien. */
 export async function waitForLinkToken(
   to: string,
