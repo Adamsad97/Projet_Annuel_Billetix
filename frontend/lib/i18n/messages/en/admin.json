@@ -858,5 +858,7 @@
   "{metric} sur la période": "{metric} over the period",
   "{value} % par rapport aux {days} jours précédents": "{value}% vs the previous {days} days",
   "Afficher le tableau des valeurs": "Show the data table",
-  "Jour": "Day"
+  "Jour": "Day",
+  "⊘ Suspendu": "⊘ Suspended",
+  "Détails →": "Details →"
 }

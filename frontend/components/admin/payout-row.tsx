@@ -111,9 +111,9 @@ export function PayoutRow({
 
         <Link
           href={`/admin/reversements/${payout.id}`}
-          className="rounded-lg bg-hairline-1 px-3.5 py-2 text-xs font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
+          className="rounded-full border border-hairline-3 px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1"
         >
-          {t("● Détails")}
+          {t("Détails →")}
         </Link>
       </div>
     </div>
