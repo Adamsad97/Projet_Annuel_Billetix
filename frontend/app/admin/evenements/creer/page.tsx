@@ -153,7 +153,7 @@ export default function AdminCreateEventForOrganizerPage() {
     <AdminShell active="/admin/evenements">
       <BackLink href="/admin/evenements">{t("Événements")}</BackLink>
 
-      <div className="mb-8 text-center">
+      <div className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">
           {t("Créer un événement pour un organisateur")}
         </h1>
@@ -163,7 +163,7 @@ export default function AdminCreateEventForOrganizerPage() {
       </div>
 
       {!selected ? (
-        <div className="mx-auto flex max-w-md flex-col gap-3">
+        <div className="flex max-w-xl flex-col gap-3 rounded-2xl border border-hairline-2 bg-card p-5 sm:p-6">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-ink-3">{t("Organisateur (nom ou email) *")}</span>
             <input
@@ -306,7 +306,7 @@ export default function AdminCreateEventForOrganizerPage() {
         </div>
       ) : (
         <>
-          <div className="mx-auto mb-6 flex max-w-2xl items-center justify-between rounded-2xl border border-sky-500/20 bg-sky-500/5 px-5 py-3">
+          <div className="mx-auto mb-6 flex max-w-2xl items-center justify-between rounded-2xl border border-brand/25 bg-brand/5 px-5 py-3">
             <p className="text-sm text-ink-2">
               {t("Pour")}{" "}
               <span className="font-semibold">
