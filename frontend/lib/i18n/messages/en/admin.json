@@ -846,5 +846,17 @@
   "% du prix de revente": "% of the resale price",
   "La plateforme conserve le reste pour dissuader les reventes": "The platform keeps the rest to discourage resales",
   "Toutes les annonces de revente : vendeur, acheteur, prix (toujours le prix initial), dates et statut.": "All resale listings: seller, buyer, price (always the original price), dates and status.",
-  "Menu d'administration": "Administration menu"
+  "Menu d'administration": "Administration menu",
+  "Billets vendus": "Tickets sold",
+  "7 j": "7 d",
+  "30 j": "30 d",
+  "90 j": "90 d",
+  "12 mois": "12 months",
+  "Mesure": "Metric",
+  "Du": "From",
+  "Au": "To",
+  "{metric} sur la période": "{metric} over the period",
+  "{value} % par rapport aux {days} jours précédents": "{value}% vs the previous {days} days",
+  "Afficher le tableau des valeurs": "Show the data table",
+  "Jour": "Day"
 }
