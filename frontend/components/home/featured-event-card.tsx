@@ -1,29 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { EventDistanceChip } from "@/components/events/event-distance";
-import { CountryFlag } from "@/components/home/country-flag";
+import { EventDistanceLabel } from "@/components/events/event-distance";
 import { LocationPinIcon } from "@/components/ui/location-pin-icon";
 import type { FeaturedEvent } from "@/lib/mappers/event-mappers";
 import { eventPath } from "@/lib/format/event-path";
 import { t } from "@/lib/i18n/translate";
 
-/** Carte « À la une » : affiche sur fond flouté, pastilles date, pays, distance, tarif et catégorie. */
+/** Carte d'événement : visuel, date, titre, lieu et tarif — l'essentiel, sans surcharge. */
 export function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
+  const location = [event.venueName, event.city].filter(Boolean).join(" · ");
+
   return (
     <Link
       href={eventPath(event)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline-2 bg-card transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] hover:border-hairline-4 hover:shadow-2xl hover:shadow-black/15 focus-visible:-translate-y-1.5 focus-visible:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline-2 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-hairline-4 hover:shadow-xl hover:shadow-black/20 focus-visible:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="relative aspect-[16/9.5] overflow-hidden">
+      <div className="relative aspect-[16/10] overflow-hidden bg-hairline-1">
         {event.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- couverture hébergée sur MinIO, hors domaines gérés par next/image
           <img
             src={event.coverUrl}
             alt={t("Couverture : {title}", { title: event.title })}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
           />
         ) : event.posterUrl ? (
           <>
@@ -32,64 +32,58 @@ export function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
               src={event.posterUrl}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+              className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl"
             />
             {/* eslint-disable-next-line @next/next/no-img-element -- affiche hébergée sur MinIO, hors domaines gérés par next/image */}
             <img
               src={event.posterUrl}
               alt={t("Affiche : {title}", { title: event.title })}
               loading="lazy"
-              className="relative h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+              className="relative h-full w-full object-contain drop-shadow-2xl transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
             />
           </>
         ) : (
           <div className={`flex h-full w-full items-center justify-center ${event.band}`}>
-            <span className="text-6xl opacity-90" aria-hidden="true">
+            <span
+              className="text-6xl drop-shadow-lg transition-transform duration-500 group-hover:scale-110"
+              aria-hidden="true"
+            >
               {event.categoryEmoji}
             </span>
           </div>
         )}
 
-        {/* Seuls les événements validés par l'équipe sont publiés. */}
-        <span
-          title={t("Événement vérifié par BilleTix")}
-          className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md ring-2 ring-white/80"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-          <span className="sr-only">{t("Événement vérifié")}</span>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
+
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+          <span aria-hidden="true">{event.categoryEmoji}</span>
+          {event.categoryLabel}
         </span>
 
         {event.badge ? (
-          <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white shadow-lg">
             {t(event.badge)}
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="truncate text-xl font-bold text-ink-1" title={event.title}>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand">{event.dateLabel}</p>
+
+        <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-ink-1" title={event.title}>
           {event.title}
         </h3>
 
-        <p className="flex items-center gap-2 truncate text-sm font-medium text-brand">
-          <LocationPinIcon size={18} />
-          <span className="truncate">{event.venueName}</span>
+        <p className="mt-2 flex min-w-0 items-center gap-1.5 text-sm text-ink-4">
+          <span className="flex shrink-0 text-ink-5">
+            <LocationPinIcon size={15} />
+          </span>
+          <span className="truncate">{location}</span>
+          <EventDistanceLabel latitude={event.latitude} longitude={event.longitude} />
         </p>
 
         {event.suspendedNotice !== null ? (
-          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-ink-2">
+          <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-ink-2">
             <span className="font-semibold">{t("Ventes momentanément suspendues.")}</span>
             {event.suspendedNotice ? (
               <span className="mt-0.5 block line-clamp-2 text-ink-3">{event.suspendedNotice}</span>
@@ -97,61 +91,34 @@ export function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
           </p>
         ) : null}
 
-        <ul className="mt-1 flex flex-wrap gap-2">
-          <Chip icon={<CalendarIcon />}>{event.dateLabel}</Chip>
-          <Chip icon={<CountryFlag country={event.country} />}>{event.country}</Chip>
-          <EventDistanceChip latitude={event.latitude} longitude={event.longitude} />
-          {event.priceLabel ? <Chip icon={<TicketIcon />}>{event.priceLabel}</Chip> : null}
-          <Chip icon={<FolderIcon />}>{event.categoryLabel}</Chip>
-        </ul>
+        <div className="min-h-4 flex-1" />
+
+        <div className="flex items-center justify-between gap-3 border-t border-hairline-2 pt-4">
+          <span className="text-base font-bold tabular-nums text-ink-1">
+            {event.priceLabel ?? (
+              <span className="text-sm font-medium text-ink-5">{t("Billetterie bientôt ouverte")}</span>
+            )}
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-hairline-1 text-ink-3 ring-1 ring-inset ring-hairline-3 transition-colors duration-300 group-hover:bg-brand group-hover:text-white group-hover:ring-brand"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="transition-transform duration-300 group-hover:translate-x-0.5"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </div>
       </div>
     </Link>
-  );
-}
-
-function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <li className="inline-flex items-center gap-2 rounded-full border border-hairline-3 px-3 py-1.5 text-sm text-ink-3">
-      <span className="flex shrink-0 text-ink-4">{icon}</span>
-      {children}
-    </li>
-  );
-}
-
-const iconProps = {
-  width: 16,
-  height: 16,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  "aria-hidden": true,
-};
-
-function CalendarIcon() {
-  return (
-    <svg {...iconProps}>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18" />
-    </svg>
-  );
-}
-
-function TicketIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z" />
-      <path d="M14 6v12" strokeDasharray="2 2" />
-    </svg>
-  );
-}
-
-function FolderIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-    </svg>
   );
 }

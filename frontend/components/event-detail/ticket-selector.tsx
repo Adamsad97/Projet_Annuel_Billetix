@@ -264,13 +264,17 @@ export function TicketSelector({
               <div
                 key={ticket.id}
                 aria-disabled={soldOut}
-                className={`flex items-center justify-between gap-3 rounded-xl p-3 ring-1 ring-inset ${
-                  soldOut ? "bg-hairline-1/50 ring-hairline-1" : "bg-hairline-1 ring-hairline-2"
+                className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 ring-1 ring-inset transition-colors ${
+                  soldOut
+                    ? "bg-hairline-1/50 ring-hairline-1"
+                    : quantity > 0
+                      ? "bg-brand/5 ring-brand/50"
+                      : "bg-hairline-1 ring-hairline-2 hover:ring-hairline-4"
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className={`truncate text-xs font-semibold ${soldOut ? "text-ink-5" : "text-brand"}`}>
+                    <span className={`truncate text-sm font-semibold ${soldOut ? "text-ink-5" : "text-ink-1"}`}>
                       {ticket.label}
                     </span>
                     {soldOut ? (
@@ -288,7 +292,9 @@ export function TicketSelector({
                     {ticket.originalPrice ? (
                       <span className="text-xs text-ink-5 line-through">{ticket.originalPrice} €</span>
                     ) : null}
-                    <span className={`text-sm font-bold ${soldOut ? "text-ink-5 line-through" : "text-ink-1"}`}>
+                    <span
+                      className={`text-sm font-bold tabular-nums ${soldOut ? "text-ink-5 line-through" : "text-brand"}`}
+                    >
                       {ticket.price === 0 ? tr("Gratuit") : currency.format(ticket.price)}
                     </span>
                   </div>
@@ -312,17 +318,17 @@ export function TicketSelector({
                       onClick={() => updateQuantity(ticket, -1)}
                       aria-label={tr("Retirer un billet {label}", { label: ticket.label })}
                       disabled={quantity === 0}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-hairline-3 text-ink-1 transition-colors hover:bg-hairline-4 disabled:opacity-40"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline-3 text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1 disabled:opacity-30"
                     >
                       −
                     </button>
-                    <span className="w-4 text-center text-sm font-medium text-ink-1">{quantity}</span>
+                    <span className="w-5 text-center text-sm font-semibold tabular-nums text-ink-1">{quantity}</span>
                     <button
                       type="button"
                       onClick={() => updateQuantity(ticket, 1)}
                       aria-label={tr("Ajouter un billet {label}", { label: ticket.label })}
                       disabled={atMax}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white shadow-sm shadow-brand/30 transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
                     >
                       +
                     </button>
@@ -334,13 +340,13 @@ export function TicketSelector({
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-between text-sm font-semibold text-ink-1">
+      <div className="mt-5 flex items-center justify-between border-t border-hairline-2 pt-4 text-sm font-medium text-ink-3">
         <span>
           {selectedCount > 1
             ? tr("{count} billets", { count: selectedCount })
             : tr("{count} billet", { count: selectedCount })}
         </span>
-        <span className="text-base font-bold">{currency.format(total)}</span>
+        <span className="text-xl font-bold tabular-nums text-ink-1">{currency.format(total)}</span>
       </div>
 
       {error ? (
@@ -353,7 +359,7 @@ export function TicketSelector({
         type="button"
         disabled={selectedCount === 0 || loading}
         onClick={handleReserve}
-        className="mt-4 w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        className={buttonClass("primary", "mt-4 w-full rounded-xl py-3.5 text-sm")}
       >
         {loading ? tr("Réservation…") : tr("Réserver")}
       </button>
@@ -378,39 +384,40 @@ function BookingShell({
 }) {
   return (
     <div className="sticky top-24 flex flex-col gap-3">
-      <div className="rounded-2xl border border-hairline-2 bg-card p-5">
-        <h2 className="border-b border-hairline-2 pb-3 text-base font-bold text-ink-1">
-          {tr("Date et billets disponibles")}
-        </h2>
+      <div className="rounded-2xl border border-hairline-2 bg-card p-6 shadow-xl shadow-black/10">
+        <h2 className="text-lg font-bold tracking-tight text-ink-1">{tr("Billets")}</h2>
 
-        {dateRangeLabel ? (
-          <div className="mt-4 flex items-center gap-3 rounded-xl bg-brand/5 p-3 ring-1 ring-inset ring-brand/25">
-            <svg
-              width="30"
-              height="30"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0 text-brand"
-            >
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M16 3v4M8 3v4M3 10h18" />
-            </svg>
-            <div className="text-sm leading-snug">
-              <p className="font-semibold text-brand">{dateRangeLabel}</p>
-              {timeRangeLabel ? <p className="text-ink-4">{timeRangeLabel}</p> : null}
-            </div>
-          </div>
-        ) : null}
-
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-brand/5 p-3 text-sm font-medium text-brand ring-1 ring-inset ring-brand/25">
-          <LocationPinIcon />
-          {venueName}
-        </p>
+        <div className="mt-2 flex flex-col gap-1.5 border-b border-hairline-2 pb-4 text-sm text-ink-4">
+          {dateRangeLabel ? (
+            <p className="flex items-center gap-2">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="shrink-0 text-ink-5"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18" />
+              </svg>
+              <span>
+                {dateRangeLabel}
+                {timeRangeLabel ? <span className="text-ink-5"> · {timeRangeLabel}</span> : null}
+              </span>
+            </p>
+          ) : null}
+          <p className="flex items-center gap-2">
+            <span className="flex shrink-0 text-ink-5">
+              <LocationPinIcon size={15} />
+            </span>
+            <span className="truncate">{venueName}</span>
+          </p>
+        </div>
 
         <div className="mt-4">{children}</div>
       </div>

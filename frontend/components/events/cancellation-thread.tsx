@@ -111,7 +111,7 @@ export function CancellationThread({
               type="button"
               onClick={send}
               disabled={sending || !draft.trim()}
-              className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-40"
             >
               {sending ? t("Envoi…") : t("Envoyer")}
             </button>

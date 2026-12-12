@@ -25,7 +25,7 @@ const fieldClassName =
 const smallInputClassName =
   "h-10 w-full rounded-xl border border-hairline-3 bg-page px-3 text-sm text-ink-1 focus:border-blue-500 focus:outline-none";
 const applyButtonClassName =
-  "h-10 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40";
+  "h-10 w-full rounded-xl bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-40";
 
 function SearchIcon() {
   return (

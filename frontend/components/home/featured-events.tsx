@@ -97,15 +97,25 @@ export function FeaturedEvents({
       </div>
 
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-ink-1">{hasActiveFilters ? t("Résultats") : t("À la une")}</h2>
-        <div className="flex items-center gap-3">
+        <h2 className="text-2xl font-bold tracking-tight text-ink-1">
+          {hasActiveFilters ? t("Résultats") : t("À la une")}
+        </h2>
+        <div className="flex items-center gap-2">
+          {/* Tous les événements, avec les filtres choisis ci-dessus. */}
+          <Link
+            href={`/evenements${filtersToUrl(search.filters)}`}
+            className="mr-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-orange-400"
+          >
+            {t("Voir tous les événements")}
+            <span aria-hidden="true">→</span>
+          </Link>
           {overflowing ? (
             <>
               <button
                 type="button"
                 onClick={() => step(-1)}
                 aria-label={t("Événements précédents")}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-hairline-4 text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline-3 bg-card text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1"
               >
                 <Chevron direction="left" />
               </button>
@@ -113,7 +123,7 @@ export function FeaturedEvents({
                 type="button"
                 onClick={() => step(1)}
                 aria-label={t("Événements suivants")}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition-opacity hover:opacity-90"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition-opacity hover:opacity-90"
               >
                 <Chevron direction="right" />
               </button>
@@ -158,16 +168,6 @@ export function FeaturedEvents({
           ))}
         </ul>
       )}
-
-      {/* Tous les événements, avec les filtres choisis ci-dessus. */}
-      <div className="mt-8 flex justify-center sm:justify-end">
-        <Link
-          href={`/evenements${filtersToUrl(search.filters)}`}
-          className="rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white shadow-lg shadow-brand/30 transition-opacity hover:opacity-90"
-        >
-          {t("Voir les événements")}
-        </Link>
-      </div>
     </section>
   );
 }

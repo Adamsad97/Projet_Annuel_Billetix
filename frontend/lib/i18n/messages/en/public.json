@@ -29,8 +29,6 @@
   "Agrandir": "Enlarge",
   "{days} jours {hours} heures {minutes} minutes {seconds} secondes": "{days} days {hours} hours {minutes} minutes {seconds} seconds",
   "Chargement du compte à rebours": "Loading the countdown",
-  "Événement vérifié par BilleTix": "Event verified by BilleTix",
-  "Événement vérifié": "Verified event",
   "Ventes momentanément suspendues.": "Sales temporarily suspended.",
   "Événements à la une": "Featured events",
   "Résultats": "Results",
@@ -39,7 +37,6 @@
   "Événements suivants": "Next events",
   "Recherche en cours…": "Searching…",
   "Aucun événement publié pour l'instant.": "No events published yet.",
-  "🎟️ Plateforme de billetterie sécurisée": "🎟️ Secure ticketing platform",
   "Votre prochain événement": "Your next event",
   "commence ici": "starts here",
   "Bille": "Bille",
@@ -149,5 +146,10 @@
   "La billetterie simple et sécurisée pour découvrir, acheter et revendre vos billets en toute confiance.": "Simple, secure ticketing to discover, buy and resell your tickets with confidence.",
   "© {year} BilleTix. Tous droits réservés.": "© {year} BilleTix. All rights reserved.",
   "Paiement sécurisé": "Secure payment",
-  "FAQ": "FAQ"
+  "FAQ": "FAQ",
+  "Billetterie bientôt ouverte": "Ticketing opening soon",
+  "Plateforme de billetterie sécurisée": "Secure ticketing platform",
+  "Voir tous les événements": "See all events",
+  "QR code infalsifiable": "Tamper-proof QR code",
+  "Revente encadrée": "Regulated resale"
 }
