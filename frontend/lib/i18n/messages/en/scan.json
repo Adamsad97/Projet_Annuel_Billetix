@@ -49,14 +49,8 @@
   "Une fois vendu, vous recevrez {amount} sur votre moyen de paiement d'origine.": "Once it is sold, you will receive {amount} on your original payment method.",
   "Chargement des conditions de revente…": "Loading resale terms…",
   "Les conditions de revente sont momentanément indisponibles. Veuillez réessayer dans quelques instants.": "The resale terms are temporarily unavailable. Please try again in a few moments.",
-  "Prix payé par le nouvel acheteur": "Price paid by the new buyer",
-  "Part conservée par BilleTix ({percent} %)": "Share kept by BilleTix ({percent}%)",
   "Vous recevrez une fois le billet vendu": "You will receive once the ticket is sold",
-  "Règles de la revente": "Resale rules",
-  "Votre billet est proposé à son prix initial : le nouvel acheteur paie {price}, ni plus ni moins.": "Your ticket is offered at its original price: the new buyer pays {price}, no more and no less.",
-  "Une fois le billet vendu, {percent} % de ce prix vous sont remboursés sur votre moyen de paiement d'origine. BilleTix conserve le reste pour limiter les reventes.": "Once the ticket is sold, {percent}% of this price is refunded to your original payment method. BilleTix keeps the rest to limit resales.",
-  "Tant qu'il est en vente, votre billet ne peut pas être scanné. Vous pouvez retirer l'annonce à tout moment.": "While it is for sale, your ticket cannot be scanned. You can withdraw the listing at any time.",
-  "Une fois vendu, le billet est transféré au nouvel acheteur avec un nouveau QR code.": "Once sold, the ticket is transferred to the new buyer with a new QR code.",
-  "Ces règles figurent dans nos": "These rules are set out in our",
-  "J'ai compris que je recevrai {amount} une fois mon billet vendu, et j'accepte ces règles.": "I understand that I will receive {amount} once my ticket is sold, and I accept these rules."
+  "Conditions": "Terms",
+  "J'accepte les conditions de revente.": "I accept the resale terms.",
+  "{percent} % du prix de votre billet.": "{percent}% of your ticket price."
 }
