@@ -3,6 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { MinioService } from '../storage/minio.service';
 import { InvoicePdfData, InvoicePdfService } from './invoice-pdf.service';
 
+// Puppeteer est un module ESM que Jest ne lit pas ; ces tests ne portent que sur le HTML, jamais sur le rendu.
+jest.mock('puppeteer', () => ({ __esModule: true, default: { launch: jest.fn() } }));
+
 describe('InvoicePdfService', () => {
   let service: InvoicePdfService;
 
