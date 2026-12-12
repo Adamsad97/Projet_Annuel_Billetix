@@ -7,13 +7,13 @@
  * Nombre (ex. « 1 » derrière Caddy) : nombre de proxys de confiance devant la passerelle.
  * Autre texte : liste d'adresses ou de sous-réseaux de confiance (ex. « loopback, 172.16.0.0/12 »).
  */
-export function parseTrustProxy(raw: string | undefined): number | string | false {
-  const value = raw?.trim();
-  if (!value || value.toLowerCase() === "false") return false;
+export function parseTrustProxy(rawSetting: string | undefined): number | string | false {
+  const trustProxySetting = rawSetting?.trim();
+  if (!trustProxySetting || trustProxySetting.toLowerCase() === "false") return false;
   // « true » ferait confiance à n'importe quel X-Forwarded-For : refusé, il faut un nombre de proxys.
-  if (value.toLowerCase() === "true") {
+  if (trustProxySetting.toLowerCase() === "true") {
     throw new Error("TRUST_PROXY=true est refusé : indiquez le nombre de proxys devant la passerelle (ex. 1).");
   }
-  if (/^\d+$/.test(value)) return Number(value);
-  return value;
+  if (/^\d+$/.test(trustProxySetting)) return Number(trustProxySetting);
+  return trustProxySetting;
 }

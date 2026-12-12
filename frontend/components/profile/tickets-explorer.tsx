@@ -79,7 +79,7 @@ export function TicketsExplorer() {
 
   // Billets actifs, offerts, retirés et revendus : une seule suite de lignes, découpée en pages
   // de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si le filtre ou la recherche change.
-  const rows: ReactElement[] = [
+  const ticketRows: ReactElement[] = [
     ...filtered.map((ticket) => <TicketRow key={`ticket-${ticket.id}`} ticket={ticket} />),
     ...(showGiven
       ? searchedGiven.map((item) => (
@@ -95,7 +95,7 @@ export function TicketsExplorer() {
       : []),
     ...(showResold ? searchedResold.map((item) => <ResoldTicketRow key={`resold-${item.id}`} item={item} />) : []),
   ];
-  const { pageItems, page, pageCount, setPage } = useClientPagination(rows, `${status}|${search}`);
+  const { pageItems, page, pageCount, setPage } = useClientPagination(ticketRows, `${status}|${search}`);
 
   const byStatus = (value: TicketStatus) => searchedTickets.filter((ticket) => ticket.status === value).length;
   const filterOptions = filters.map((filter) => ({

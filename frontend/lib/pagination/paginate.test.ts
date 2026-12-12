@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { clampPage, DEFAULT_PAGE_SIZE, normalizePageSize, offsetOf, pageCountOf, paginate } from "./paginate";
 
-const items = Array.from({ length: 12 }, (_, index) => index + 1);
+const twelveItems = Array.from({ length: 12 }, (_, index) => index + 1);
 
 describe("paginate", () => {
   it("découpe une liste par 5", () => {
-    expect(paginate(items, 1, 5)).toEqual([1, 2, 3, 4, 5]);
-    expect(paginate(items, 2, 5)).toEqual([6, 7, 8, 9, 10]);
-    expect(paginate(items, 3, 5)).toEqual([11, 12]);
+    expect(paginate(twelveItems, 1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(paginate(twelveItems, 2, 5)).toEqual([6, 7, 8, 9, 10]);
+    expect(paginate(twelveItems, 3, 5)).toEqual([11, 12]);
   });
 
   it("ramène une page hors limites sur la dernière ou la première", () => {
-    expect(paginate(items, 9, 5)).toEqual([11, 12]);
-    expect(paginate(items, 0, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(paginate(twelveItems, 9, 5)).toEqual([11, 12]);
+    expect(paginate(twelveItems, 0, 5)).toEqual([1, 2, 3, 4, 5]);
   });
 
   it("renvoie une page vide pour une liste vide", () => {

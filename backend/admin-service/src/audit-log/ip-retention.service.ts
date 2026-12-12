@@ -16,7 +16,7 @@ export class IpRetentionService {
   private readonly logger = new Logger(IpRetentionService.name);
 
   constructor(
-    @InjectRepository(AuditLog) private readonly repo: Repository<AuditLog>,
+    @InjectRepository(AuditLog) private readonly auditLogRepository: Repository<AuditLog>,
     private readonly platformConfig: PlatformConfigService,
   ) {}
 
@@ -30,28 +30,32 @@ export class IpRetentionService {
   }
 
   /** @returns nombre d'entrées dont l'IP ou l'appareil a été effacé. */
-  async purge(now: Date = new Date()): Promise<number> {
+  async purge(referenceDate: Date = new Date()): Promise<number> {
     const { ip_retention_days } = await this.platformConfig.getAll();
-    const days = clampRetentionDays(ip_retention_days);
-    const before = new Date(now.getTime() - days * 86_400_000);
+    const retentionDays = clampRetentionDays(ip_retention_days);
+    const cutoffDate = new Date(referenceDate.getTime() - retentionDays * ONE_DAY_MS);
 
-    const result = await this.repo
+    const updateResult = await this.auditLogRepository
       .createQueryBuilder()
       .update(AuditLog)
       .set({ ip_address: null, metadata: () => "metadata - 'user_agent'" })
-      .where('created_at < :before', { before })
+      .where('created_at < :cutoffDate', { cutoffDate })
       .andWhere("(ip_address IS NOT NULL OR jsonb_exists(metadata, 'user_agent'))")
       .execute();
 
-    const affected = result.affected ?? 0;
-    if (affected > 0)
-      this.logger.log(`${affected} entrée(s) du journal d'audit anonymisée(s) (IP de plus de ${days} jours)`);
-    return affected;
+    const anonymizedCount = updateResult.affected ?? 0;
+    if (anonymizedCount > 0)
+      this.logger.log(
+        `${anonymizedCount} entrée(s) du journal d'audit anonymisée(s) (IP de plus de ${retentionDays} jours)`,
+      );
+    return anonymizedCount;
   }
 }
 
+const ONE_DAY_MS = 86_400_000;
+
 /** Une valeur hors bornes en base (saisie avant la validation, NaN) ne doit ni tout effacer ni tout garder. */
-export function clampRetentionDays(value: number): number {
-  if (!Number.isFinite(value)) return IP_RETENTION_MAX_DAYS;
-  return Math.min(IP_RETENTION_MAX_DAYS, Math.max(IP_RETENTION_MIN_DAYS, Math.floor(value)));
+export function clampRetentionDays(configuredDays: number): number {
+  if (!Number.isFinite(configuredDays)) return IP_RETENTION_MAX_DAYS;
+  return Math.min(IP_RETENTION_MAX_DAYS, Math.max(IP_RETENTION_MIN_DAYS, Math.floor(configuredDays)));
 }

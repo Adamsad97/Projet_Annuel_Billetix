@@ -296,7 +296,7 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
               // Report : événement publié.
               const canRequestPostponement = !pendingCancellation && event.status === "PUBLISHED";
               // Commencé : annulation et report restent visibles mais grisés, avec l'explication.
-              const started = hasEventStarted(event);
+              const eventHasStarted = hasEventStarted(event);
               const requestTitle = changeRequestKindLabels[shownCancellations[0]?.kind ?? "CANCELLATION"].title;
 
               return (
@@ -416,7 +416,7 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
                           {t("Soumettre à la validation →")}
                         </button>
                       ) : null}
-                      {canRequestPostponement && started ? (
+                      {canRequestPostponement && eventHasStarted ? (
                         <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être reporté.")}>
                           {t("Demander un report")}
                         </LockedAction>
@@ -430,7 +430,7 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
                           {t("Demander un report")}
                         </button>
                       ) : null}
-                      {canRequestCancellation && started ? (
+                      {canRequestCancellation && eventHasStarted ? (
                         <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être annulé.")}>
                           {t("Demander l'annulation")}
                         </LockedAction>

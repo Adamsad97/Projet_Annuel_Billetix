@@ -65,7 +65,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
   const [event, setEvent] = useState<ApiAdminEvent | null | undefined>(undefined);
   const [overview, setOverview] = useState<ApiAdminEventOverview | null>(null);
   // Pages de la taille réglée par l'admin (list_page_size) ; avant les retours anticipés (règle des hooks).
-  const requestPages = useClientPagination(overview?.validation_requests ?? []);
+  const validationRequestPages = useClientPagination(overview?.validation_requests ?? []);
   const historyPages = useClientPagination(overview?.history ?? []);
   const [error, setError] = useState<string | null>(null);
 
@@ -240,7 +240,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
       {overview && overview.validation_requests.length > 0 ? (
         <Section title={t("Demandes de complément")}>
           <div className="flex flex-col gap-3">
-            {requestPages.pageItems.map((request) => (
+            {validationRequestPages.pageItems.map((request) => (
               <div key={request.id} className={cardClass("px-5 py-4 text-sm")}>
                 <p className="text-xs text-ink-5">
                   {t("Demandé le {value}", { value: shortDateTime.format(new Date(request.created_at)) })}
@@ -257,7 +257,11 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
                 )}
               </div>
             ))}
-            <Pagination page={requestPages.page} pageCount={requestPages.pageCount} onChange={requestPages.setPage} />
+            <Pagination
+              page={validationRequestPages.page}
+              pageCount={validationRequestPages.pageCount}
+              onChange={validationRequestPages.setPage}
+            />
           </div>
         </Section>
       ) : null}

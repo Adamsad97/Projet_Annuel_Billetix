@@ -5,9 +5,9 @@
  * actif partout sauf en production (NODE_ENV=production) : la carte complète de l'API, routes
  * d'administration comprises, n'a pas à être publiée.
  */
-export function isSwaggerEnabled(env: { SWAGGER_ENABLED?: string; NODE_ENV?: string }): boolean {
-  const explicit = env.SWAGGER_ENABLED?.trim().toLowerCase();
-  if (explicit === "true") return true;
-  if (explicit === "false") return false;
-  return env.NODE_ENV !== "production";
+export function isSwaggerEnabled(environment: { SWAGGER_ENABLED?: string; NODE_ENV?: string }): boolean {
+  const explicitSetting = environment.SWAGGER_ENABLED?.trim().toLowerCase();
+  if (explicitSetting === "true") return true;
+  if (explicitSetting === "false") return false;
+  return environment.NODE_ENV !== "production";
 }

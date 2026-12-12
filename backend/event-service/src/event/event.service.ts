@@ -1033,25 +1033,28 @@ export class EventService implements OnApplicationBootstrap {
     event.cancellation_reason = dto.reason ?? null;
 
     // Une demande restée « en attente » sur un événement annulé s'afficherait toujours « à traiter ».
-    await this.repo.manager.transaction(async (manager) => {
-      await manager.save(event);
-      const pending = await manager.find(CancellationRequest, {
+    await this.repo.manager.transaction(async (transactionManager) => {
+      await transactionManager.save(event);
+      const pendingRequests = await transactionManager.find(CancellationRequest, {
         where: { event_id: id, status: CancellationRequestStatus.PENDING },
       });
-      for (const request of pending.filter((item) => item.id !== options.decidedRequestId)) {
-        const isCancellation = request.kind === ChangeRequestKind.CANCELLATION;
-        await manager.save(
-          manager.create(CancellationMessage, {
-            request_id: request.id,
+      const requestsToClose = pendingRequests.filter(
+        (pendingRequest) => pendingRequest.id !== options.decidedRequestId,
+      );
+      for (const requestToClose of requestsToClose) {
+        const isCancellationRequest = requestToClose.kind === ChangeRequestKind.CANCELLATION;
+        await transactionManager.save(
+          transactionManager.create(CancellationMessage, {
+            request_id: requestToClose.id,
             author_id: actorId,
             author_role: CancellationMessageAuthor.ADMIN,
-            message: isCancellation
+            message: isCancellationRequest
               ? "L'événement a été annulé par un administrateur : cette demande est close."
               : "L'événement a été annulé : cette demande de report est close.",
           }),
         );
-        await manager.update(CancellationRequest, request.id, {
-          status: isCancellation ? CancellationRequestStatus.APPROVED : CancellationRequestStatus.REJECTED,
+        await transactionManager.update(CancellationRequest, requestToClose.id, {
+          status: isCancellationRequest ? CancellationRequestStatus.APPROVED : CancellationRequestStatus.REJECTED,
           decided_at: new Date(),
           decided_by: actorId,
         });

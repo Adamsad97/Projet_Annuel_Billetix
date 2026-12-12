@@ -26,10 +26,10 @@ export default function AdminKycPage() {
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les vérifications.")));
   }, []);
 
-  const pendingList = pending ?? [];
+  const pendingVerifications = pending ?? [];
 
   // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
-  const { pageItems, page, pageCount, setPage } = useClientPagination(pendingList);
+  const { pageItems, page, pageCount, setPage } = useClientPagination(pendingVerifications);
 
   return (
     <AdminShell active="/admin/kyc">

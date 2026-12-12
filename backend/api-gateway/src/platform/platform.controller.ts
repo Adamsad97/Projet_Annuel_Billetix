@@ -15,11 +15,11 @@ export class PlatformController {
   @Get("settings")
   @Header("Cache-Control", "public, max-age=60")
   @ApiOperation({ summary: "Réglages d'affichage publics de la plateforme" })
-  async settings(): Promise<PublicSettings> {
-    const config = (await firstValueFrom(this.adminClient.send("admin.get_platform_config", {}))) as Record<
+  async getPublicSettings(): Promise<PublicSettings> {
+    const platformConfig = (await firstValueFrom(this.adminClient.send("admin.get_platform_config", {}))) as Record<
       string,
       unknown
     >;
-    return pickPublicSettings(config);
+    return pickPublicSettings(platformConfig);
   }
 }

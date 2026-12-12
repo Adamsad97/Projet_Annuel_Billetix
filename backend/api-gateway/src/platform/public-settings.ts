@@ -6,10 +6,10 @@ export const PUBLIC_SETTING_KEYS = ["list_page_size"] as const;
 
 export type PublicSettings = Partial<Record<(typeof PUBLIC_SETTING_KEYS)[number], unknown>>;
 
-export function pickPublicSettings(config: Record<string, unknown> | null | undefined): PublicSettings {
-  const settings: PublicSettings = {};
-  for (const key of PUBLIC_SETTING_KEYS) {
-    if (config && key in config) settings[key] = config[key];
+export function pickPublicSettings(platformConfig: Record<string, unknown> | null | undefined): PublicSettings {
+  const publicSettings: PublicSettings = {};
+  for (const settingKey of PUBLIC_SETTING_KEYS) {
+    if (platformConfig && settingKey in platformConfig) publicSettings[settingKey] = platformConfig[settingKey];
   }
-  return settings;
+  return publicSettings;
 }

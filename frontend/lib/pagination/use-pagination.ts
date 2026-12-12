@@ -9,7 +9,7 @@ let pageSizeRequest: Promise<number> | null = null;
 
 function loadPageSize(): Promise<number> {
   pageSizeRequest ??= apiGet<{ list_page_size?: unknown }>("/platform/settings")
-    .then((settings) => normalizePageSize(settings?.list_page_size))
+    .then((publicSettings) => normalizePageSize(publicSettings?.list_page_size))
     .catch(() => {
       pageSizeRequest = null; // nouvel essai au prochain affichage
       return DEFAULT_PAGE_SIZE;
@@ -21,12 +21,12 @@ function loadPageSize(): Promise<number> {
 export function usePageSize(): number {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   useEffect(() => {
-    let active = true;
-    loadPageSize().then((size) => {
-      if (active) setPageSize(size);
+    let isMounted = true;
+    loadPageSize().then((loadedPageSize) => {
+      if (isMounted) setPageSize(loadedPageSize);
     });
     return () => {
-      active = false;
+      isMounted = false;
     };
   }, []);
   return pageSize;
@@ -34,18 +34,18 @@ export function usePageSize(): number {
 
 /**
  * Pagination d'une liste déjà entièrement chargée (découpage côté navigateur).
- * @param resetKey critères affichés (filtre, recherche, tri) : quand ils changent, retour à la page 1.
+ * @param criteriaKey critères affichés (filtre, recherche, tri) : quand ils changent, retour à la page 1.
  * Une simple mise à jour des données (après une action) garde la page courante.
  */
-export function useClientPagination<T>(items: readonly T[], resetKey?: string) {
+export function useClientPagination<Item>(items: readonly Item[], criteriaKey?: string) {
   const pageSize = usePageSize();
-  const [page, setPage] = useState(1);
-  const [lastKey, setLastKey] = useState(resetKey);
-  if (lastKey !== resetKey) {
-    setLastKey(resetKey);
+  const [requestedPage, setPage] = useState(1);
+  const [previousCriteriaKey, setPreviousCriteriaKey] = useState(criteriaKey);
+  if (previousCriteriaKey !== criteriaKey) {
+    setPreviousCriteriaKey(criteriaKey);
     setPage(1);
   }
-  const current = clampPage(page, items.length, pageSize);
-  const pageItems = useMemo(() => paginate(items, current, pageSize), [items, current, pageSize]);
-  return { pageItems, page: current, pageCount: pageCountOf(items.length, pageSize), setPage, pageSize };
+  const currentPage = clampPage(requestedPage, items.length, pageSize);
+  const pageItems = useMemo(() => paginate(items, currentPage, pageSize), [items, currentPage, pageSize]);
+  return { pageItems, page: currentPage, pageCount: pageCountOf(items.length, pageSize), setPage, pageSize };
 }

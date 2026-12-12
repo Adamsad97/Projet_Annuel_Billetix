@@ -16,34 +16,37 @@ import { Event, EventStatus } from './event.entity';
 import { EventService } from './event.service';
 
 const EVENT_ID = '11111111-1111-4111-8111-111111111111';
-const DAY = 86_400_000;
+const ONE_DAY_MS = 86_400_000;
 
 describe("EventService — règles d'annulation", () => {
   let service: EventService;
-  let repo: { findOne: jest.Mock; manager: { transaction: jest.Mock } };
-  let manager: { save: jest.Mock; create: jest.Mock; find: jest.Mock; update: jest.Mock };
+  let eventRepository: { findOne: jest.Mock; manager: { transaction: jest.Mock } };
+  let transactionManager: { save: jest.Mock; create: jest.Mock; find: jest.Mock; update: jest.Mock };
 
-  const event = (overrides: Partial<Event> = {}) =>
+  const buildEvent = (eventOverrides: Partial<Event> = {}) =>
     ({
       id: EVENT_ID,
       status: EventStatus.PUBLISHED,
-      start_date: new Date(Date.now() + 10 * DAY),
-      ...overrides,
+      start_date: new Date(Date.now() + 10 * ONE_DAY_MS),
+      ...eventOverrides,
     }) as Event;
 
   beforeEach(async () => {
-    manager = {
+    transactionManager = {
       save: jest.fn(async (value) => value),
       create: jest.fn((_entity, value) => value),
       find: jest.fn().mockResolvedValue([]),
       update: jest.fn(),
     };
-    repo = { findOne: jest.fn(), manager: { transaction: jest.fn(async (work) => work(manager)) } };
+    eventRepository = {
+      findOne: jest.fn(),
+      manager: { transaction: jest.fn(async (runInTransaction) => runInTransaction(transactionManager)) },
+    };
 
     const module = await Test.createTestingModule({
       providers: [
         EventService,
-        { provide: getRepositoryToken(Event), useValue: repo },
+        { provide: getRepositoryToken(Event), useValue: eventRepository },
         { provide: getRepositoryToken(TicketCategory), useValue: {} },
         { provide: 'NOTIFICATION_SERVICE', useValue: { emit: jest.fn() } },
         { provide: 'AUTH_SERVICE', useValue: { send: jest.fn() } },
@@ -59,24 +62,24 @@ describe("EventService — règles d'annulation", () => {
 
   describe('assertCancellable', () => {
     it('accepte un événement publié qui n’a pas commencé', () => {
-      expect(() => service.assertCancellable(event())).not.toThrow();
+      expect(() => service.assertCancellable(buildEvent())).not.toThrow();
     });
 
     it('refuse un événement déjà commencé', () => {
-      expect(() => service.assertCancellable(event({ start_date: new Date(Date.now() - 60_000) }))).toThrow(
+      expect(() => service.assertCancellable(buildEvent({ start_date: new Date(Date.now() - 60_000) }))).toThrow(
         expect.objectContaining({ message: expect.stringContaining('déjà commencé') }),
       );
     });
 
     it('refuse un événement déjà annulé', () => {
-      expect(() => service.assertCancellable(event({ status: EventStatus.CANCELLED }))).toThrow(
+      expect(() => service.assertCancellable(buildEvent({ status: EventStatus.CANCELLED }))).toThrow(
         expect.objectContaining({ message: expect.stringContaining('déjà annulé') }),
       );
     });
 
     it('refuse un événement terminé ou archivé', () => {
       for (const status of [EventStatus.TERMINATED, EventStatus.ARCHIVED]) {
-        expect(() => service.assertCancellable(event({ status }))).toThrow(
+        expect(() => service.assertCancellable(buildEvent({ status }))).toThrow(
           expect.objectContaining({ message: expect.stringContaining('terminé') }),
         );
       }
@@ -84,57 +87,59 @@ describe("EventService — règles d'annulation", () => {
 
     it("accepte un événement reporté sans nouvelle date, même si sa date d'origine est passée", () => {
       expect(() =>
-        service.assertCancellable(event({ status: EventStatus.POSTPONED, start_date: new Date(Date.now() - DAY) })),
+        service.assertCancellable(
+          buildEvent({ status: EventStatus.POSTPONED, start_date: new Date(Date.now() - ONE_DAY_MS) }),
+        ),
       ).not.toThrow();
     });
   });
 
   describe('cancel', () => {
     it('refuse d’annuler un événement déjà commencé, sans rien modifier', async () => {
-      repo.findOne.mockResolvedValue(event({ start_date: new Date(Date.now() - 60_000) }));
+      eventRepository.findOne.mockResolvedValue(buildEvent({ start_date: new Date(Date.now() - 60_000) }));
       await expect(service.cancel(EVENT_ID, 'admin-1', {}, true)).rejects.toMatchObject({
         error: expect.objectContaining({ statusCode: 400 }),
       });
-      expect(repo.manager.transaction).not.toHaveBeenCalled();
+      expect(eventRepository.manager.transaction).not.toHaveBeenCalled();
     });
 
     it('clôture les demandes encore en attente : annulation acceptée, report refusé, avec un message', async () => {
-      repo.findOne.mockResolvedValue(event());
-      manager.find.mockResolvedValue([
+      eventRepository.findOne.mockResolvedValue(buildEvent());
+      transactionManager.find.mockResolvedValue([
         { id: 'demande-annulation', kind: ChangeRequestKind.CANCELLATION },
         { id: 'demande-report', kind: ChangeRequestKind.POSTPONEMENT },
       ]);
 
-      const result = await service.cancel(EVENT_ID, 'admin-1', { reason: 'Salle indisponible' }, true);
+      const cancelledEvent = await service.cancel(EVENT_ID, 'admin-1', { reason: 'Salle indisponible' }, true);
 
-      expect(result.status).toBe(EventStatus.CANCELLED);
-      expect(manager.find).toHaveBeenCalledWith(CancellationRequest, {
+      expect(cancelledEvent.status).toBe(EventStatus.CANCELLED);
+      expect(transactionManager.find).toHaveBeenCalledWith(CancellationRequest, {
         where: { event_id: EVENT_ID, status: CancellationRequestStatus.PENDING },
       });
-      expect(manager.update).toHaveBeenCalledWith(
+      expect(transactionManager.update).toHaveBeenCalledWith(
         CancellationRequest,
         'demande-annulation',
         expect.objectContaining({ status: CancellationRequestStatus.APPROVED, decided_by: 'admin-1' }),
       );
-      expect(manager.update).toHaveBeenCalledWith(
+      expect(transactionManager.update).toHaveBeenCalledWith(
         CancellationRequest,
         'demande-report',
         expect.objectContaining({ status: CancellationRequestStatus.REJECTED }),
       );
-      expect(manager.create).toHaveBeenCalledWith(
+      expect(transactionManager.create).toHaveBeenCalledWith(
         CancellationMessage,
         expect.objectContaining({ request_id: 'demande-annulation', message: expect.stringContaining('close') }),
       );
     });
 
     it("laisse à l'appelant la demande qu'il est en train d'accepter", async () => {
-      repo.findOne.mockResolvedValue(event());
-      manager.find.mockResolvedValue([{ id: 'demande-acceptee', kind: ChangeRequestKind.CANCELLATION }]);
+      eventRepository.findOne.mockResolvedValue(buildEvent());
+      transactionManager.find.mockResolvedValue([{ id: 'demande-acceptee', kind: ChangeRequestKind.CANCELLATION }]);
 
       await service.cancel(EVENT_ID, 'admin-1', {}, true, { decidedRequestId: 'demande-acceptee' });
 
-      expect(manager.update).not.toHaveBeenCalled();
-      expect(manager.create).not.toHaveBeenCalledWith(CancellationMessage, expect.anything());
+      expect(transactionManager.update).not.toHaveBeenCalled();
+      expect(transactionManager.create).not.toHaveBeenCalledWith(CancellationMessage, expect.anything());
     });
   });
 });

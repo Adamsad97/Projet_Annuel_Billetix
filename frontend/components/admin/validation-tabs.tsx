@@ -48,7 +48,7 @@ export function ValidationTabs() {
   const pendingPages = useClientPagination(pending ?? []);
   const approvedPages = useClientPagination(approved ?? []);
   const rejectedPages = useClientPagination(rejected ?? []);
-  const visiblePages = tab === "pending" ? pendingPages : tab === "approved" ? approvedPages : rejectedPages;
+  const activeTabPages = tab === "pending" ? pendingPages : tab === "approved" ? approvedPages : rejectedPages;
 
   function loadPending() {
     getPendingEvents()
@@ -185,7 +185,7 @@ export function ValidationTabs() {
         ) : null}
       </div>
 
-      <Pagination page={visiblePages.page} pageCount={visiblePages.pageCount} onChange={visiblePages.setPage} />
+      <Pagination page={activeTabPages.page} pageCount={activeTabPages.pageCount} onChange={activeTabPages.setPage} />
 
       <ActionDialog state={dialog} onClose={() => setDialog(null)} />
     </div>

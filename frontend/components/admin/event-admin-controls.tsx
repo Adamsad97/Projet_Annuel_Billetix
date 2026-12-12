@@ -69,7 +69,7 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
   const isClosed = CLOSED.includes(event.status);
   const pending = requests.find((request) => request.status === "PENDING");
   // Commencé : plus d'annulation ni de report possible, les boutons restent visibles mais grisés.
-  const started = hasEventStarted(event);
+  const eventHasStarted = hasEventStarted(event);
 
   function askSuspend() {
     setDialog({
@@ -251,7 +251,7 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
                 {t("Masquer au public")}
               </button>
             )}
-            {started ? (
+            {eventHasStarted ? (
               <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être annulé.")}>
                 {t("Annuler l'événement")}
               </LockedAction>
@@ -286,7 +286,7 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
                     <button type="button" onClick={() => askReject(request)} disabled={busy} className={buttonClass}>
                       {t("Refuser")}
                     </button>
-                    {started ? (
+                    {eventHasStarted ? (
                       <LockedAction
                         reason={
                           request.kind === "POSTPONEMENT"
