@@ -171,7 +171,12 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
                 </span>
               ) : null}
             </div>
-            <span className="text-2xl font-bold text-ink-1">{currency.format(payout.net_amount)}</span>
+            <div className="text-right">
+              <p className="text-xs font-medium text-ink-4">{t("Net à verser")}</p>
+              <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums text-ink-1 sm:text-4xl">
+                {currency.format(payout.net_amount)}
+              </p>
+            </div>
           </div>
 
           <div className={cardClass("p-5")}>

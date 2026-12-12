@@ -571,7 +571,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             </div>
           ) : null}
 
-          <div className={cardClass("p-5")}>
+          <div className={cardClass("mb-6 p-5")}>
             <h2 className="mb-4 text-sm font-semibold text-ink-2">{t("Billets offerts et reçus")}</h2>
             {transfers === null ? (
               <p className="text-sm text-ink-5">{t("Chargement…")}</p>
@@ -616,7 +616,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             )}
           </div>
 
-          <div className={cardClass("p-5")}>
+          <div className={cardClass("mb-6 p-5")}>
             <h2 className="mb-4 text-sm font-semibold text-ink-2">{t("Reventes")}</h2>
             {resales === null ? (
               <p className="text-sm text-ink-5">{t("Chargement…")}</p>

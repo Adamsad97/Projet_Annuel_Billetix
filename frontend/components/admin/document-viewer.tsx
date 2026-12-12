@@ -118,7 +118,7 @@ function DocumentCard({ doc, onEnlarge }: { doc: SubmittedDocument; onEnlarge: (
       </div>
       {src ? (
         <span className="text-xs font-medium text-link group-hover:text-link-hover">
-          {isPdf(doc.url) ? t("📥 Ouvrir le PDF") : t("🔍 Voir en grand")}
+          {isPdf(doc.url) ? t("Ouvrir le PDF →") : t("Voir en grand →")}
         </span>
       ) : null}
     </button>
