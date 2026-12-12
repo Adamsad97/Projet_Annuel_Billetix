@@ -34,17 +34,17 @@ function countdownLabel(startAt: string): string {
 /** Trois chiffres clés sous la bannière du profil. */
 export function ProfileStats({ stats }: { stats: Array<{ label: string; value: number | null; href: string }> }) {
   return (
-    <dl className="grid grid-cols-3 divide-x divide-hairline-2">
+    <dl className="grid grid-cols-3 gap-3 sm:gap-4">
       {stats.map((stat) => (
         <Link
           key={stat.label}
           href={stat.href}
-          className="group px-4 py-4 text-center transition-colors hover:bg-hairline-1 sm:px-6"
+          className="group flex flex-col-reverse justify-between rounded-2xl border border-hairline-2 bg-card px-4 py-4 transition-colors hover:border-hairline-4 sm:px-5"
         >
-          <dd className="text-2xl font-extrabold tabular-nums text-ink-1 transition-colors group-hover:text-brand">
+          <dd className="mt-1 text-2xl font-bold tabular-nums text-ink-1 transition-colors group-hover:text-brand">
             {stat.value ?? "–"}
           </dd>
-          <dt className="mt-0.5 text-xs font-medium text-ink-5 sm:text-sm">{t(stat.label)}</dt>
+          <dt className="text-xs font-medium text-ink-5">{t(stat.label)}</dt>
         </Link>
       ))}
     </dl>

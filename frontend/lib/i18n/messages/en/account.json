@@ -315,5 +315,7 @@
   "Profil public": "Public profile",
   "Bonjour {value} 👋": "Hello {value} 👋",
   "Les performances de tous vos événements, en un coup d'œil.": "The performance of all your events at a glance.",
-  "Créez votre premier événement : il sera examiné puis publié sous 48h ouvrées.": "Create your first event: it will be reviewed and published within 2 business days."
+  "Créez votre premier événement : il sera examiné puis publié sous 48h ouvrées.": "Create your first event: it will be reviewed and published within 2 business days.",
+  "Modifier le profil": "Edit profile",
+  "Bonjour {value}": "Hello {value}"
 }
