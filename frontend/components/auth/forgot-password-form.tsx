@@ -89,7 +89,7 @@ export function ForgotPasswordForm() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="jean.dupont@email.com"
+            placeholder="diawara@email.com"
             className={fieldClass("px-4 py-3")}
           />
         </label>

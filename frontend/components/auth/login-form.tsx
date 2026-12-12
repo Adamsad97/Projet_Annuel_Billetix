@@ -294,7 +294,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
                 name="email"
                 required
                 autoFocus
-                placeholder="jean.dupont@email.com"
+                placeholder="diawara@email.com"
                 className={fieldClass("px-4 py-3")}
               />
             </label>
@@ -333,7 +333,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
             type="email"
             name="email"
             required
-            placeholder="jean.dupont@email.com"
+            placeholder="diawara@email.com"
             className={fieldClass("px-4 py-3")}
           />
         </label>

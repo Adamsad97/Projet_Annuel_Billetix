@@ -187,7 +187,7 @@ export function SignupForm() {
               required
               value={firstName}
               onChange={(event) => setFirstName(event.target.value)}
-              placeholder={t("Jean")}
+              placeholder="Adama"
               className={fieldClass("px-4 py-3")}
             />
           </label>
@@ -199,7 +199,7 @@ export function SignupForm() {
               required
               value={lastName}
               onChange={(event) => setLastName(event.target.value)}
-              placeholder={t("Dupont")}
+              placeholder="DIAWARA"
               className={fieldClass("px-4 py-3")}
             />
           </label>
@@ -232,7 +232,7 @@ export function SignupForm() {
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input type="email" name="email" required placeholder="jean@email.com" className={fieldClass("px-4 py-3")} />
+          <input type="email" name="email" required placeholder="diawara@email.com" className={fieldClass("px-4 py-3")} />
         </label>
 
         <label className="flex flex-col gap-1.5">
