@@ -1,14 +1,21 @@
 import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { RpcExceptionFilter } from "./common/filters/rpc-exception.filter";
 import { frenchValidationException } from "./common/validation/french-validation";
+import { parseTrustProxy } from "./common/config/trust-proxy";
 
 async function bootstrap() {
   // rawBody: true : la signature des webhooks Stripe se vérifie sur le corps brut de la requête.
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
+
+  // Derrière un reverse proxy (TRUST_PROXY=1), req.ip devient l'IP réelle du visiteur :
+  // sans ça, la limitation de débit compterait tout le monde sous l'IP du proxy.
+  const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+  if (trustProxy !== false) app.set("trust proxy", trustProxy);
 
   app.enableShutdownHooks();
   app.use(helmet());

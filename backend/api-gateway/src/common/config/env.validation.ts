@@ -1,5 +1,5 @@
 import { plainToInstance, Type } from "class-transformer";
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, MinLength, validateSync } from "class-validator";
+import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, Min, MinLength, validateSync } from "class-validator";
 
 /** Configuration requise par la passerelle, vérifiée au démarrage (variable manquante ou invalide = arrêt). */
 class GatewayEnvironment {
@@ -39,6 +39,18 @@ class GatewayEnvironment {
   @IsInt()
   @Min(1000)
   REQUEST_TIMEOUT_MS?: number;
+
+  /** Compteurs de limitation de débit partagés (ex. redis://:motdepasse@redis:6379). */
+  @IsOptional()
+  @IsString()
+  @Matches(/^rediss?:\/\//, { message: "REDIS_URL doit commencer par redis:// ou rediss://." })
+  REDIS_URL?: string;
+
+  /** Proxys de confiance devant la passerelle : absent = aucun, « 1 » derrière Caddy. */
+  @IsOptional()
+  @IsString()
+  @Matches(/^(?!true$)/i, { message: "TRUST_PROXY=true est refusé : indiquez le nombre de proxys (ex. 1)." })
+  TRUST_PROXY?: string;
 }
 
 export function validateEnvironment(config: Record<string, unknown>): Record<string, unknown> {

@@ -273,9 +273,15 @@ services:
       FACEBOOK_APP_ID: ${FACEBOOK_APP_ID}
       FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET}
       FACEBOOK_CALLBACK_URL: ${FACEBOOK_CALLBACK_URL:-http://localhost:4000/api/v1/auth/facebook/callback}
+      # Compteurs de limitation de débit partagés entre les copies de la passerelle.
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      # Vide en local ; « 1 » en production derrière le reverse proxy (IP réelle des visiteurs).
+      TRUST_PROXY: ${TRUST_PROXY:-}
     ports:
       - "4000:4000"
     depends_on:
+      redis:
+        condition: service_healthy
       auth-service:
         condition: service_healthy
       user-service:

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis";
 import { AdminModule } from "./admin/admin.module";
 import { AuthModule } from "./auth/auth.module";
 import { DisputesModule } from "./disputes/disputes.module";
@@ -27,7 +28,18 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
 
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    // Compteurs dans Redis quand REDIS_URL est défini : partagés entre toutes les copies de la passerelle
+    // et conservés à son redémarrage. Sans Redis (développement, tests), compteurs en mémoire.
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const redisUrl = config.get<string>("REDIS_URL");
+        return {
+          throttlers: [{ ttl: 60_000, limit: 100 }],
+          storage: redisUrl ? new ThrottlerStorageRedisService(redisUrl) : undefined,
+        };
+      },
+    }),
 
     JwtModule.registerAsync({
       inject: [ConfigService],
