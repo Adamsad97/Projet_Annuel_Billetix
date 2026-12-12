@@ -8,7 +8,8 @@ import { PageShell } from "@/components/layout/page-shell";
 import { OrganizerSidebar } from "@/components/layout/organizer-sidebar";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { OrganizerEventsExplorer } from "@/components/dashboard/organizer-events-explorer";
-import { getOrganizerDashboard, getMyPayouts, type ApiOrganizerDashboard } from "@/lib/api/organizer";
+import { getOrganizerDashboard, getMyPayouts, getMySalesTrend, type ApiOrganizerDashboard } from "@/lib/api/organizer";
+import { RevenueTrendChart } from "@/components/dashboard/revenue-trend-chart";
 import { listCategories, type ApiCategory } from "@/lib/api/categories";
 import { buildOrganizerDashboardStats } from "@/lib/mappers/dashboard-mappers";
 import { getStoredUser } from "@/lib/auth/session";
@@ -105,6 +106,13 @@ export default function DashboardPage() {
               <StatCard key={stat.id} stat={stat} />
             ))}
           </div>
+
+          {dashboard.events.length > 0 ? (
+            <>
+              <h2 className="mb-3 mt-10 text-lg font-bold tracking-tight text-ink-1">{t("Ventes")}</h2>
+              <RevenueTrendChart loadTrend={getMySalesTrend} />
+            </>
+          ) : null}
 
           <div className="mb-4 mt-10 flex items-center justify-between">
             <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink-1">

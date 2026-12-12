@@ -55,7 +55,10 @@ function sumOf(points: ApiSalesTrendPoint[], metric: Metric): number {
 
 const today = toDayString(new Date());
 
-export function RevenueTrendChart() {
+type LoadTrend = (from: string, to: string) => Promise<ApiSalesTrendPoint[]>;
+
+/** Courbe des ventes ; `loadTrend` choisit la source (toute la plateforme pour l'admin, ses événements pour l'organisateur). */
+export function RevenueTrendChart({ loadTrend = getSalesTrend }: { loadTrend?: LoadTrend }) {
   const [metric, setMetric] = useState<Metric>("revenue_ttc");
   const [from, setFrom] = useState(shiftDay(today, -29));
   const [to, setTo] = useState(today);
@@ -76,9 +79,9 @@ export function RevenueTrendChart() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      getSalesTrend(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`),
+      loadTrend(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`),
       // Période précédente de même durée, pour l'évolution ; facultative.
-      getSalesTrend(`${previousFrom}T00:00:00.000Z`, `${previousTo}T23:59:59.999Z`).catch(() => undefined),
+      loadTrend(`${previousFrom}T00:00:00.000Z`, `${previousTo}T23:59:59.999Z`).catch(() => undefined),
     ])
       .then(([current, previous]) => {
         if (!cancelled) setResult({ range: `${from}|${to}`, current, previous });
@@ -94,7 +97,7 @@ export function RevenueTrendChart() {
     return () => {
       cancelled = true;
     };
-  }, [from, to, previousFrom, previousTo]);
+  }, [from, to, previousFrom, previousTo, loadTrend]);
 
   const activeMetric = METRICS.find((entry) => entry.id === metric)!;
   const total = loaded?.current ? sumOf(loaded.current, metric) : null;

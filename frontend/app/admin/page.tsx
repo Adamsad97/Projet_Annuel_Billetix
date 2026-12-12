@@ -7,7 +7,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/layout/admin-shell";
 import { AdminStatCard } from "@/components/admin/admin-stat-card";
 import { ValidationRow } from "@/components/admin/validation-row";
-import { RevenueTrendChart } from "@/components/admin/revenue-trend-chart";
+import { RevenueTrendChart } from "@/components/dashboard/revenue-trend-chart";
 import { ActionDialog, type ActionDialogState } from "@/components/ui/action-dialog";
 import { listCategories, type ApiCategory } from "@/lib/api/categories";
 import {

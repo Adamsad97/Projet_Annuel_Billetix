@@ -1,6 +1,7 @@
 // Client des endpoints organisateur de la passerelle (événements et paiements).
 
 import { apiGet, apiPost } from "./client";
+import type { ApiSalesTrendPoint } from "./admin";
 
 export type ApiEventStatus =
   "DRAFT" | "PENDING_VALIDATION" | "PUBLISHED" | "CANCELLED" | "TERMINATED" | "ARCHIVED" | "SUSPENDED" | "POSTPONED";
@@ -37,6 +38,12 @@ export interface ApiOrganizerDashboard {
 
 export function getOrganizerDashboard(): Promise<ApiOrganizerDashboard> {
   return apiGet<ApiOrganizerDashboard>("/events/me/dashboard");
+}
+
+/** Ventes jour par jour sur les seuls événements de l'organisateur connecté. */
+export function getMySalesTrend(from: string, to: string): Promise<ApiSalesTrendPoint[]> {
+  const search = new URLSearchParams({ from, to });
+  return apiGet<ApiSalesTrendPoint[]>(`/events/me/sales-trend?${search.toString()}`);
 }
 
 export type ApiPayoutStatus = "PENDING" | "PROCESSING" | "TO_TRANSFER" | "COMPLETED" | "BLOCKED" | "FAILED";
