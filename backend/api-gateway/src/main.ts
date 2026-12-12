@@ -7,6 +7,7 @@ import { AppModule } from "./app.module";
 import { RpcExceptionFilter } from "./common/filters/rpc-exception.filter";
 import { frenchValidationException } from "./common/validation/french-validation";
 import { parseTrustProxy } from "./common/config/trust-proxy";
+import { isSwaggerEnabled } from "./common/config/swagger-enabled";
 
 async function bootstrap() {
   // rawBody: true : la signature des webhooks Stripe se vérifie sur le corps brut de la requête.
@@ -37,26 +38,33 @@ async function bootstrap() {
 
   app.setGlobalPrefix("api/v1", { exclude: ["health"] });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle("BilleTix API")
-    .setDescription("API de la plateforme de billetterie électronique BilleTix")
-    .setVersion("1.0")
-    .addBearerAuth()
-    .addTag("auth", "Authentification et sessions")
-    .addTag("users", "Profils utilisateurs")
-    .addTag("events", "Gestion des événements")
-    .addTag("orders", "Commandes et achats")
-    .addTag("tickets", "Billets et QR codes")
-    .addTag("payments", "Paiements et reversements")
-    .addTag("admin", "Back-office administrateur")
-    .build();
+  const swaggerEnabled = isSwaggerEnabled(process.env);
+  if (swaggerEnabled) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle("BilleTix API")
+      .setDescription("API de la plateforme de billetterie électronique BilleTix")
+      .setVersion("1.0")
+      .addBearerAuth()
+      .addTag("auth", "Authentification et sessions")
+      .addTag("users", "Profils utilisateurs")
+      .addTag("events", "Gestion des événements")
+      .addTag("orders", "Commandes et achats")
+      .addTag("tickets", "Billets et QR codes")
+      .addTag("payments", "Paiements et reversements")
+      .addTag("admin", "Back-office administrateur")
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup("api/docs", app, document);
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup("api/docs", app, document);
+  }
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
   console.log(`[API Gateway] En écoute sur le port ${port}`);
-  console.log(`[API Gateway] Swagger : http://localhost:${port}/api/docs`);
+  console.log(
+    swaggerEnabled
+      ? `[API Gateway] Swagger : http://localhost:${port}/api/docs`
+      : "[API Gateway] Swagger désactivé (production ou SWAGGER_ENABLED=false)",
+  );
 }
 bootstrap();

@@ -51,6 +51,11 @@ class GatewayEnvironment {
   @IsString()
   @Matches(/^(?!true$)/i, { message: "TRUST_PROXY=true est refusé : indiquez le nombre de proxys (ex. 1)." })
   TRUST_PROXY?: string;
+
+  /** Swagger (/api/docs) : « true » ou « false » ; absent = actif sauf en production. */
+  @IsOptional()
+  @Matches(/^(true|false)?$/i, { message: "SWAGGER_ENABLED doit valoir true ou false." })
+  SWAGGER_ENABLED?: string;
 }
 
 export function validateEnvironment(config: Record<string, unknown>): Record<string, unknown> {

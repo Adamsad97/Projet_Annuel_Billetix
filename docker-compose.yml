@@ -277,6 +277,8 @@ services:
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       # Vide en local ; « 1 » en production derrière le reverse proxy (IP réelle des visiteurs).
       TRUST_PROXY: ${TRUST_PROXY:-}
+      # Vide = Swagger actif sauf en production ; true ou false pour forcer.
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-}
     ports:
       - "4000:4000"
     depends_on:
