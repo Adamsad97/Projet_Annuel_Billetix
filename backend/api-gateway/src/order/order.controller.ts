@@ -1,3 +1,4 @@
+import { resendableTickets, type OrderTicket } from "./resendable-tickets";
 import {
   BadRequestException,
   Body,
@@ -287,13 +288,10 @@ export class OrderController {
       );
     }
 
-    const tickets = (await firstValueFrom(
-      this.ticketClient.send("ticket.get_by_order", { order_id: id }),
-    )) as Array<{
-      reference: string;
-      ticket_category_name: string;
-      seat_info: string | null;
-    }>;
+    const tickets = resendableTickets(
+      (await firstValueFrom(this.ticketClient.send("ticket.get_by_order", { order_id: id }))) as OrderTicket[],
+      order.buyer_id,
+    );
 
     this.notifClient.emit("notification.ticket_ready", {
       email: order.buyer_email,

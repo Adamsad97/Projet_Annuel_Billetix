@@ -1,3 +1,4 @@
+import { resendableTickets, type OrderTicket } from "../order/resendable-tickets";
 import {
   BadRequestException,
   Body,
@@ -1703,6 +1704,7 @@ export class AdminController {
   async resendOrderTickets(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
     const { order } = (await firstValueFrom(this.orderClient.send("order.get", { id }))) as {
       order: {
+        buyer_id: string;
         buyer_email: string;
         buyer_first_name: string;
         event_name: string;
@@ -1716,11 +1718,10 @@ export class AdminController {
       throw new BadRequestException("Aucun billet disponible pour cette commande dans son état actuel");
     }
 
-    const tickets = (await firstValueFrom(this.ticketClient.send("ticket.get_by_order", { order_id: id }))) as Array<{
-      reference: string;
-      ticket_category_name: string;
-      seat_info: string | null;
-    }>;
+    const tickets = resendableTickets(
+      (await firstValueFrom(this.ticketClient.send("ticket.get_by_order", { order_id: id }))) as OrderTicket[],
+      order.buyer_id,
+    );
 
     this.notifClient.emit("notification.ticket_ready", {
       email: order.buyer_email,
