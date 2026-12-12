@@ -90,7 +90,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ referenc
 
   const badge = order ? orderStatusBadge[orderStatusFor(order.status)] : null;
   const lines = apiOrderItemsToLines(items);
-  const canResend = order?.status === "CONFIRMED" || order?.status === "TICKETS_SENT";
+  // Renvoi utile seulement s'il reste un billet utilisable et toujours détenu (ni scanné, ni annulé, ni offert, ni revendu).
+  const hasUsableTicket = tickets.some(
+    (ticket) => (ticket.status === "GENERATED" || ticket.status === "SENT") && !ticket.transferred && !ticket.resold,
+  );
+  const canResend = (order?.status === "CONFIRMED" || order?.status === "TICKETS_SENT") && hasUsableTicket;
   const canResume = order?.status === "PENDING_PAYMENT";
 
   async function handleResume() {
