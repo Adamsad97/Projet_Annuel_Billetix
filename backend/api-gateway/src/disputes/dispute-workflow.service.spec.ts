@@ -38,7 +38,13 @@ describe("DisputeWorkflow — litiges", () => {
     clients = {
       payment: client((pattern, data) => {
         if (pattern === "payment.get_by_order") return payment ?? new Error("introuvable");
-        if (pattern === "payment.refund") return { ...payment, status: data.amount_cents ? "PARTIALLY_REFUNDED" : "REFUNDED" };
+        // Comme payment-service : le paiement renvoyé porte le montant remboursé mis à jour.
+        if (pattern === "payment.refund")
+          return {
+            ...payment,
+            status: data.amount_cents ? "PARTIALLY_REFUNDED" : "REFUNDED",
+            refunded_amount: String(data.amount_cents ? Number(data.amount_cents) / 100 : Number(payment.amount)),
+          };
         if (pattern === "payment.resolve_dispute") return { ...dispute, status: data.status };
         if (pattern === "payment.get_disputes_by_order") return [dispute];
         return dispute;

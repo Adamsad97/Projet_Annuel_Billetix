@@ -190,7 +190,8 @@ export class DisputeWorkflow {
     const result = await firstValueFrom(
       this.paymentClient.send<PaymentSnapshot>("payment.refund", { order_id: orderId, amount_cents: amountCents }),
     );
-    const amount = amountCents ? amountCents / 100 : Number(result.amount) - alreadyRefunded;
+    // Montant réellement rendu : une part retenue (revente) n'est jamais comptée.
+    const amount = amountCents ? amountCents / 100 : Number(result.refunded_amount ?? 0) - alreadyRefunded;
     this.creditNotes.issueInBackground(orderId, amountCents ? amount : undefined, reason);
     await this.settleOrderAfterRefund(order, amount, reason, result.status === "REFUNDED");
     this.notifClient.emit("notification.refund_completed", {

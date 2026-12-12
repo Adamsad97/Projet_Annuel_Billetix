@@ -40,6 +40,7 @@ import { UuidPipe } from "../common/pipes/uuid.pipe";
 import { EventOwner } from "../common/guards/event-owner.guard";
 import { findScheduleConflict, type ScheduledEvent } from "./agent-schedule";
 import { assertCanBuyTickets, canHoldTickets } from "../common/purchase-roles";
+import { sellerRefundCentsFor } from "./seller-refund";
 import { CreditNoteIssuer } from "../credit-notes/credit-note-issuer.service";
 
 
@@ -718,22 +719,32 @@ export class TicketController {
       }),
     );
 
-    // 3. Rembourse au vendeur le seul prix de revente de ce billet ; le reversement est réduit d'autant.
+    // 3. Rembourse au vendeur la part du prix de revente fixée par l'admin ; la plateforme garde le reste
+    //    (dissuasion des reventes). Le reversement de l'organisateur perd le prix entier du billet.
     const resaleAmount = Number(resale.resale_price);
+    let sellerRefundAmount = resaleAmount;
     if (resaleAmount > 0) {
       try {
+        const { resale_seller_refund_percent: sellerRefundPercent } = await firstValueFrom(
+          this.adminClient.send<{ resale_seller_refund_percent: number }>("admin.get_platform_config", {}),
+        );
+        const resaleCents = Math.round(resaleAmount * 100);
+        const sellerRefundCents = sellerRefundCentsFor(resaleCents, sellerRefundPercent);
+        sellerRefundAmount = sellerRefundCents / 100;
         await firstValueFrom(
           this.paymentClient.send("payment.refund", {
             order_id: originalOrderId,
-            amount_cents: Math.round(resaleAmount * 100),
+            amount_cents: sellerRefundCents,
+            retained_cents: resaleCents - sellerRefundCents,
           }),
         );
-        // La commande d'origine reste confirmée : seul le montant remboursé
-        // est enregistré (déduit des chiffres d'affaires).
+        // La commande d'origine reste confirmée ; le billet revendu sort en entier de son chiffre d'affaires.
         await firstValueFrom(
           this.orderClient.send("order.record_partial_refund", { id: originalOrderId, amount_ttc: resaleAmount }),
         );
-        this.creditNotes.issueInBackground(originalOrderId, resaleAmount, "Billet revendu sur la bourse de revente");
+        if (sellerRefundAmount > 0) {
+          this.creditNotes.issueInBackground(originalOrderId, sellerRefundAmount, "Billet revendu sur la bourse de revente");
+        }
       } catch (err) {
         // La revente est déjà actée (billet transféré) : on ne la défait pas,
         // mais le remboursement manquant doit être traité par un admin.
@@ -745,7 +756,7 @@ export class TicketController {
             entity_type: "ORDER",
             entity_id: originalOrderId,
             performed_by: "system",
-            reason: `Revente ${resale.id} : remboursement du vendeur (${resaleAmount.toFixed(2)} €) à effectuer manuellement — ${message}`,
+            reason: `Revente ${resale.id} : remboursement du vendeur à effectuer manuellement (part fixée par resale_seller_refund_percent sur ${resaleAmount.toFixed(2)} €) — ${message}`,
           })
           .subscribe({ error: () => undefined });
       }
@@ -753,7 +764,7 @@ export class TicketController {
 
     // Notifie le vendeur original — fire-and-forget, ne doit jamais faire
     // échouer la finalisation de la revente elle-même (déjà actée à ce stade).
-    this.notifyResaleSold(resale).catch((err) =>
+    this.notifyResaleSold(resale, sellerRefundAmount).catch((err) =>
       this.logger.error(`Erreur notification revente vendue ${resale.id}: ${err?.message}`),
     );
 
@@ -793,7 +804,7 @@ export class TicketController {
     original_buyer_id: string;
     ticket_id: string;
     resale_price: number;
-  }): Promise<void> {
+  }, sellerRefundAmount: number): Promise<void> {
     if (!(await this.wantsResaleUpdates(resale.original_buyer_id))) return;
 
     const [seller, ticket] = await Promise.all([
@@ -811,6 +822,7 @@ export class TicketController {
       firstName: seller.first_name,
       eventName: ticket.event_name,
       resalePrice: Number(resale.resale_price).toFixed(2),
+      refundAmount: sellerRefundAmount.toFixed(2),
     });
   }
 
