@@ -55,6 +55,7 @@ export interface PlatformConfig {
   ticket_qr_rotation_tolerance_steps: number;
   scan_opens_before_minutes: number;
   scan_closes_after_minutes: number;
+  ip_retention_days: number;
 }
 
 // Réglages retirés du produit, supprimés au démarrage (QR fixe, session d'agent, taux de TVA unique).
@@ -120,6 +121,7 @@ export const DEFAULTS: Array<Omit<PlatformSetting, 'updated_at'>> = [
   { key: 'password_min_length',            value: '12',            type: 'number',  description: 'Longueur minimale d\'un mot de passe (inscription, réinitialisation, changement) — en plus des règles majuscule/minuscule/chiffre/caractère spécial' },
   { key: 'magic_link_ttl_minutes',         value: '15',            type: 'number',  description: 'Validité du lien de connexion envoyé par email (minutes), à usage unique. 0 = connexion par lien magique désactivée' },
   { key: 'password_max_age_days',          value: '60',            type: 'number',  description: 'Durée de validité d\'un mot de passe (jours) : au-delà, son changement est exigé à la connexion (recommandation CNIL : 60). 0 = jamais' },
+  { key: 'ip_retention_days',              value: '365',           type: 'number',  description: 'Conservation des adresses IP et des appareils (journal d\'audit, transferts de billets), en jours : au-delà, ils sont effacés chaque nuit, l\'action restant tracée (CNIL : 6 mois à 1 an). Entre 30 et 365' },
 ];
 
 @Injectable()
@@ -195,6 +197,7 @@ export class PlatformConfigService implements OnModuleInit {
       ticket_qr_rotation_tolerance_steps: parseInt(map.ticket_qr_rotation_tolerance_steps ?? '1'),
       scan_opens_before_minutes:      parseInt(map.scan_opens_before_minutes ?? '180'),
       scan_closes_after_minutes:      parseInt(map.scan_closes_after_minutes ?? '60'),
+      ip_retention_days:              parseInt(map.ip_retention_days ?? '365'),
     };
   }
 
