@@ -118,13 +118,10 @@ export function getTicket(id: string): Promise<ApiTicket> {
   return apiGet<ApiTicket>(`/tickets/${id}`);
 }
 
-// Prix plafonné à la valeur faciale du billet — vérifié aussi côté serveur
-// (backend/ticket-service/src/resale/ticket-resale.service.ts).
-export function requestResale(ticketId: string, originalOrderId: string, resalePrice: number): Promise<unknown> {
-  return apiPost(`/tickets/${ticketId}/request-resale`, {
-    original_order_id: originalOrderId,
-    resale_price: resalePrice,
-  });
+// Prix initial du billet et commande remboursée fixés par le serveur
+// (backend/ticket-service/src/resale/ticket-resale.service.ts) : rien à envoyer.
+export function requestResale(ticketId: string): Promise<unknown> {
+  return apiPost(`/tickets/${ticketId}/request-resale`, {});
 }
 
 /** QR éphémère d'un billet valide ; refresh_in_seconds avant le code suivant, refresh non journalisé. */

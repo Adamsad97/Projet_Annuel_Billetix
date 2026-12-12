@@ -47,7 +47,7 @@ export default async function CguPage() {
       <LegalSection title={t("5. Revente")}>
         <p>
           {t(
-            "La revente de billets entre utilisateurs est autorisée exclusivement via la marketplace BilleTix, au prix facial d'origine. Toute revente à profit est interdite.",
+            "La revente de billets entre utilisateurs est autorisée exclusivement via la marketplace BilleTix, toujours au prix initial du billet : le nouvel acheteur paie ce prix, ni plus ni moins. Toute revente à profit est interdite.",
           )}
         </p>
         <p>

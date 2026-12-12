@@ -215,7 +215,7 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
 
       <p className="mt-4 text-xs text-ink-5">
         {t(
-          "🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (prix plafonné à la valeur faciale). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.",
+          "🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (au prix initial du billet). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.",
         )}
       </p>
 

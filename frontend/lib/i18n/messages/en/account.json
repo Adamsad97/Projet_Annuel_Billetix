@@ -221,7 +221,6 @@
   "Personne qui assistera à l'événement": "Person attending the event",
   "Prénom du titulaire": "Holder's first name",
   "Nom du titulaire": "Holder's last name",
-  "🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (prix plafonné à la valeur faciale). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.": "🛡️ Giving a ticket is free. To sell a ticket, use resale (price capped at face value). The transfer is logged (date, account, IP address) and visible to you, the recipient and the BilleTix team.",
   "Continuer": "Continue",
   "Retirer ce billet de la vente ?": "Remove this ticket from sale?",
   "L'annonce sera retirée du marketplace — le billet reste valable pour vous.": "The listing will be removed from the marketplace — the ticket remains valid for you.",
@@ -230,11 +229,9 @@
   "Retrait…": "Removing…",
   "↩️ Retirer de la vente": "↩️ Remove from sale",
   "Voir la marketplace →": "See the marketplace →",
-  "Le prix doit être compris entre 0,01 € et {value} € (valeur faciale).": "The price must be between €0.01 and €{value} (face value).",
   "Impossible de mettre ce billet en revente.": "Unable to list this ticket for resale.",
   "Mettre ce billet en revente": "List this ticket for resale",
   "Prix de revente": "Resale price",
-  "🛡️ Prix plafonné à la valeur faciale ({value} €) — la revente à profit n'est pas autorisée sur BilleTix.": "🛡️ Price capped at face value (€{value}) — reselling for profit is not allowed on BilleTix.",
   "Mise en revente…": "Listing…",
   "Confirmer la mise en revente": "Confirm the listing",
   "Impossible d'afficher le QR code, veuillez réessayer.": "Unable to show the QR code, please try again.",
@@ -255,7 +252,6 @@
   "Confirmation": "Confirmation",
   "Billets envoyés": "Tickets sent",
   "Paiement en attente": "Payment pending",
-  "Prix plafonné à la valeur faciale — la revente à profit n'est pas autorisée sur BilleTix.": "Price capped at face value — reselling for profit is not allowed on BilleTix.",
   "Reçu de {first_name} {value}.": "Received from {first_name} {value}.",
   "Acheté en revente le {date}": "Bought on resale on {date}",
   "Acheté en revente": "Bought on resale",
@@ -277,5 +273,7 @@
   "{n} minutes": "{n} minutes",
   "{n} seconde": "{n} second",
   "{n} secondes": "{n} seconds",
-  "Terminez vite votre commande !": "Complete your order quickly!"
+  "Terminez vite votre commande !": "Complete your order quickly!",
+  "🛡️ Le don est gratuit. Pour vendre un billet, utilisez la revente (au prix initial du billet). Le transfert est tracé (date, compte, adresse IP) et visible par vous, le bénéficiaire et l'équipe BilleTix.": "🛡️ Giving a ticket is free. To sell a ticket, use resale (at the ticket's original price). The transfer is logged (date, account, IP address) and visible to you, the recipient and the BilleTix team.",
+  "Billets revendus à leur prix initial — la revente à profit n'est pas autorisée sur BilleTix.": "Tickets resold at their original price — reselling for profit is not allowed on BilleTix."
 }

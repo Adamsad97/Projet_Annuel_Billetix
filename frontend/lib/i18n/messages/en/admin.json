@@ -158,7 +158,6 @@
   "Paramètres de la plateforme": "Platform settings",
   "Ouvrez la section à modifier. Chaque modification prend effet sur la plateforme et est enregistrée dans le journal d'audit.": "Open the section to change. Each change takes effect on the platform and is recorded in the audit log.",
   "Reventes": "Resales",
-  "Toutes les annonces de revente : vendeur, acheteur, prix (plafonné à la valeur faciale), dates et statut.": "All resale listings: seller, buyer, price (capped at face value), dates and status.",
   "En attente": "Pending",
   "À virer ({to_transfer_count})": "To transfer ({to_transfer_count})",
   "Versé ce mois": "Paid this month",
@@ -845,5 +844,6 @@
   "Listes de l'administration, du tableau de bord organisateur et du profil acheteur, avec Précédent / Suivant. Entre 1 et 50": "Admin, organizer dashboard and buyer profile lists, with Previous / Next. Between 1 and 50",
   "Remboursement du vendeur d'un billet revendu": "Seller refund for a resold ticket",
   "% du prix de revente": "% of the resale price",
-  "La plateforme conserve le reste pour dissuader les reventes": "The platform keeps the rest to discourage resales"
+  "La plateforme conserve le reste pour dissuader les reventes": "The platform keeps the rest to discourage resales",
+  "Toutes les annonces de revente : vendeur, acheteur, prix (toujours le prix initial), dates et statut.": "All resale listings: seller, buyer, price (always the original price), dates and status."
 }

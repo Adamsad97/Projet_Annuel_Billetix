@@ -52,7 +52,7 @@ export const faqCategories: FaqCategory[] = [
       {
         question: msg("Puis-je revendre un billet que je ne peux plus utiliser ?"),
         answer: msg(
-          "Oui, depuis la page du billet, via « Revendre ce billet ». Le prix de revente est plafonné à la valeur faciale — la revente à profit n'est pas autorisée.",
+          "Oui, depuis la page du billet, via « Revendre ce billet ». Le billet est revendu à son prix initial ; une fois vendu, une partie de ce prix vous est remboursée, le montant exact étant affiché avant la mise en revente.",
         ),
       },
     ],
