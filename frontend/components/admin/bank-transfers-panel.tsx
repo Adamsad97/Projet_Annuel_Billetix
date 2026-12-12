@@ -19,6 +19,8 @@ import { cardClass } from "@/components/ui/card";
 import { fieldClass } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 function download(filename: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: "application/xml" }));
@@ -58,6 +60,9 @@ export function BankTransfersPanel({ onChange }: { onChange?: () => void }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial
     void load();
   }, [load]);
+
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const { pageItems, page, pageCount, setPage } = useClientPagination(rows ?? []);
 
   if (rows === null) return null;
   if (rows.length === 0) {
@@ -209,7 +214,7 @@ export function BankTransfersPanel({ onChange }: { onChange?: () => void }) {
       {error ? <FormError>{error}</FormError> : null}
 
       <ul className="divide-y divide-hairline-1 rounded-xl ring-1 ring-inset ring-hairline-2">
-        {rows.map((row) => (
+        {pageItems.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <label className="flex min-w-0 flex-1 items-start gap-3">
               <input
@@ -257,6 +262,9 @@ export function BankTransfersPanel({ onChange }: { onChange?: () => void }) {
           </li>
         ))}
       </ul>
+      <div className="mt-3">
+        <Pagination page={page} pageCount={pageCount} onChange={setPage} />
+      </div>
       <p className="mt-3 text-right text-sm text-ink-4">
         {chosen.length > 1
           ? t("Sélection : {length} virements · {value2}", { length: chosen.length, value2: euros.format(chosenTotal) })

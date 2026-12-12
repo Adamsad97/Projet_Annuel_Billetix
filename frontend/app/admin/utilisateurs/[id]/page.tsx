@@ -43,6 +43,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { t, msg } from "@/lib/i18n/translate";
 import { dateFormat } from "@/lib/i18n/intl";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 const orderStatusLabel: Record<ApiOrder["status"], string> = {
   PENDING_PAYMENT: msg("En attente de paiement"),
@@ -96,6 +98,10 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const [user, setUser] = useState<ApiAdminUser | null | undefined>(undefined);
   const [organizerProfile, setOrganizerProfile] = useState<ApiOrganizerProfile | null>(null);
   const [orders, setOrders] = useState<ApiOrder[] | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size), une par liste de la fiche.
+  const transferPages = useClientPagination(transfers ?? []);
+  const resalePages = useClientPagination(resales ?? []);
+  const orderPages = useClientPagination(orders ?? []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<ActionDialogState | null>(null);
@@ -573,7 +579,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
               <p className="text-sm text-ink-5">{t("Aucun billet offert ni reçu par ce compte.")}</p>
             ) : (
               <div className="flex flex-col gap-2">
-                {transfers.map((transfer) => {
+                {transferPages.pageItems.map((transfer) => {
                   const given = transfer.from_user_id === id;
                   return (
                     <div key={transfer.id} className="rounded-xl bg-hairline-1 px-4 py-3">
@@ -601,6 +607,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     </div>
                   );
                 })}
+                <Pagination
+                  page={transferPages.page}
+                  pageCount={transferPages.pageCount}
+                  onChange={transferPages.setPage}
+                />
               </div>
             )}
           </div>
@@ -613,7 +624,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
               <p className="text-sm text-ink-5">{t("Aucune revente pour ce compte.")}</p>
             ) : (
               <div className="flex flex-col gap-2">
-                {resales.map((resale) => {
+                {resalePages.pageItems.map((resale) => {
                   const selling = resale.original_buyer_id === id;
                   const badge = resaleStatusBadge[resale.status];
                   const other = selling ? resale.buyer : resale.seller;
@@ -641,6 +652,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     </div>
                   );
                 })}
+                <Pagination page={resalePages.page} pageCount={resalePages.pageCount} onChange={resalePages.setPage} />
               </div>
             )}
           </div>
@@ -653,7 +665,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
               <p className="text-sm text-ink-5">{t("Aucune commande passée par ce compte.")}</p>
             ) : (
               <div className="flex flex-col gap-2">
-                {orders.map((order) => {
+                {orderPages.pageItems.map((order) => {
                   const canResend = order.status === "CONFIRMED" || order.status === "TICKETS_SENT";
                   return (
                     <div
@@ -681,6 +693,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     </div>
                   );
                 })}
+                <Pagination page={orderPages.page} pageCount={orderPages.pageCount} onChange={orderPages.setPage} />
               </div>
             )}
           </div>

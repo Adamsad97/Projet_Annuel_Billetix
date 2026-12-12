@@ -9,6 +9,8 @@ import { disputeStatusFilters } from "@/lib/constants/admin-disputes";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 export function DisputesExplorer() {
   const [status, setStatus] = useState("all");
@@ -26,6 +28,9 @@ export function DisputesExplorer() {
     return status === "all" ? disputes : disputes.filter((dispute) => dispute.status === status);
   }, [disputes, status]);
 
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, status);
+
   return (
     <div className="flex flex-col gap-5">
       <FilterPills options={disputeStatusFilters} active={status} onChange={setStatus} />
@@ -34,13 +39,15 @@ export function DisputesExplorer() {
         {disputes === null ? (
           <MutedMessage variant="list">{error ?? t("Chargement…")}</MutedMessage>
         ) : filtered.length > 0 ? (
-          filtered.map((dispute) => <DisputeRow key={dispute.id} dispute={dispute} />)
+          pageItems.map((dispute) => <DisputeRow key={dispute.id} dispute={dispute} />)
         ) : (
           <MutedMessage variant="list">
             {status === "all" ? t("Aucun litige pour le moment.") : t("Aucun litige dans cette catégorie.")}
           </MutedMessage>
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

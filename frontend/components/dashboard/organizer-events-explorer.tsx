@@ -14,6 +14,8 @@ import { apiEventSummaryToOrganizerEvent } from "@/lib/mappers/dashboard-mappers
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 type Group = "all" | "live" | "postponed" | "draft" | "pending" | "hidden" | "past" | "cancelled";
 type SortOrder = "upcoming" | "latest" | "revenue" | "title";
@@ -68,6 +70,9 @@ export function OrganizerEventsExplorer({
     });
   }, [searched, group, sort]);
 
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, `${group}|${sort}|${search}`);
+
   // Onglets vides masqués (sauf « Tous ») : pas de filtre qui ne mène à rien.
   const groupOptions = GROUPS.map((g) => ({
     id: g.id,
@@ -117,7 +122,7 @@ export function OrganizerEventsExplorer({
 
       <div className={cardClass("overflow-hidden")}>
         {filtered.length > 0 ? (
-          filtered.map((event) => (
+          pageItems.map((event) => (
             <OrganizerEventRow key={event.id} event={apiEventSummaryToOrganizerEvent(event, categoriesByCode)} />
           ))
         ) : (
@@ -136,6 +141,8 @@ export function OrganizerEventsExplorer({
           </div>
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

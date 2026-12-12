@@ -18,11 +18,13 @@ import { cardClass } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { t } from "@/lib/i18n/translate";
 import { localizedDate } from "@/lib/i18n/intl";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 
-const PAGE_SIZE = 30;
 const dateTimeFull = localizedDate({ dateStyle: "long", timeStyle: "medium" });
 
 export function AuditExplorer() {
+  // Éléments par page réglés par l'admin (list_page_size).
+  const pageSize = usePageSize();
   const [search, setSearch] = useState("");
   const [entityType, setEntityType] = useState("all");
   const [action, setAction] = useState("all");
@@ -45,8 +47,8 @@ export function AuditExplorer() {
         q: search.trim() || undefined,
         entity_type: entityType === "all" ? undefined : entityType,
         action: action === "all" ? undefined : action,
-        limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
+        limit: pageSize,
+        offset: page * pageSize,
       })
         .then((result) => {
           setLogs(result.logs);
@@ -56,9 +58,9 @@ export function AuditExplorer() {
         .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger le journal.")));
     }, 300);
     return () => clearTimeout(timeout);
-  }, [search, entityType, action, page]);
+  }, [search, entityType, action, page, pageSize]);
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const resetPage =
     <T,>(setter: (value: T) => void) =>
     (value: T) => {

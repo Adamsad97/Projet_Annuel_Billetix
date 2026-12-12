@@ -27,6 +27,8 @@ import { ApiError } from "@/lib/api/http-error";
 import { dateTime, longDate } from "@/lib/format/dates";
 import { euros } from "@/lib/format/money";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -49,6 +51,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function AdminDisputePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [detail, setDetail] = useState<ApiDisputeDetail | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const ticketPages = useClientPagination(detail?.tickets ?? []);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -235,7 +239,7 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
             {detail.tickets.length === 0 ? (
               <MutedMessage variant="list">{t("Aucun billet pour cette commande.")}</MutedMessage>
             ) : (
-              detail.tickets.map((ticket) => {
+              ticketPages.pageItems.map((ticket) => {
                 const badge = rawTicketStatusBadge[ticket.status] ?? { label: ticket.status, className: "" };
                 const active = ["GENERATED", "SENT", "FOR_RESALE"].includes(ticket.status);
                 return (
@@ -266,6 +270,9 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
                 );
               })
             )}
+            <div className="mt-3">
+              <Pagination page={ticketPages.page} pageCount={ticketPages.pageCount} onChange={ticketPages.setPage} />
+            </div>
           </Section>
 
           <DisputeDecisionDialog

@@ -835,5 +835,12 @@
   "Connexion sans mot de passe, lien à usage unique (60 au maximum). 0 = désactivée": "Passwordless login, single-use link (60 maximum). 0 = disabled",
   "Export des données personnelles": "Personal data export",
   "Cet événement a déjà commencé : il ne peut plus être reporté. La demande peut seulement être refusée.": "This event has already started: it can no longer be postponed. The request can only be declined.",
-  "Cet événement a déjà commencé : il ne peut plus être annulé. La demande peut seulement être refusée.": "This event has already started: it can no longer be cancelled. The request can only be declined."
+  "Cet événement a déjà commencé : il ne peut plus être annulé. La demande peut seulement être refusée.": "This event has already started: it can no longer be cancelled. The request can only be declined.",
+  "Affichage": "Display",
+  "Nombre d'éléments par page dans les listes de l'administration, du tableau de bord et du profil.": "Number of items per page in the admin, dashboard and profile lists.",
+  "Conservation des adresses IP": "IP address retention",
+  "Journal d'audit et transferts de billets : au-delà, l'IP et l'appareil sont effacés chaque nuit (CNIL : 6 mois à 1 an). Entre 30 et 365": "Audit log and ticket transfers: beyond this, the IP and device are erased every night (CNIL: 6 months to 1 year). Between 30 and 365",
+  "Éléments par page": "Items per page",
+  "par page": "per page",
+  "Listes de l'administration, du tableau de bord organisateur et du profil acheteur, avec Précédent / Suivant. Entre 1 et 50": "Admin, organizer dashboard and buyer profile lists, with Previous / Next. Between 1 and 50"
 }

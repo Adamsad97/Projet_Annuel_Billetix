@@ -12,6 +12,8 @@ import { matchesSearch } from "@/lib/format/search";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 type SortOrder = "scheduled_desc" | "scheduled_asc" | "amount";
 
@@ -56,6 +58,9 @@ export function OrganizerPayoutsExplorer({
       return sort === "scheduled_asc" ? diff : -diff;
     });
   }, [searched, status, sort]);
+
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, `${status}|${sort}|${search}`);
 
   const statusOptions = STATUS_OPTIONS.map((option) => ({
     ...option,
@@ -103,7 +108,7 @@ export function OrganizerPayoutsExplorer({
 
       <div className={cardClass("overflow-hidden")}>
         {filtered.length > 0 ? (
-          filtered.map((payout) => (
+          pageItems.map((payout) => (
             <FinanceRow key={payout.id} payout={payout} onRequestEarly={onRequestEarly} busy={busyId === payout.id} />
           ))
         ) : (
@@ -122,6 +127,8 @@ export function OrganizerPayoutsExplorer({
           </div>
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

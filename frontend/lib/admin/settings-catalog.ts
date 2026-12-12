@@ -28,10 +28,18 @@ export const SECTION_ORDER = [
   "payouts",
   "notifications",
   "legal",
+  "display",
   "other",
 ];
 
 export const SECTIONS: Record<string, SectionMeta> = {
+  display: {
+    icon: "🗂️",
+    title: msg("Affichage"),
+    description: msg(
+      "Nombre d'éléments par page dans les listes de l'administration, du tableau de bord et du profil.",
+    ),
+  },
   security: {
     icon: "🔒",
     title: msg("Sécurité des comptes"),
@@ -127,6 +135,21 @@ export const FIELDS: Record<string, FieldMeta> = {
     label: msg("Connexion récente exigée pour une action sensible"),
     unit: msg("minutes"),
     help: msg("Ex. offrir un billet"),
+  },
+  ip_retention_days: {
+    label: msg("Conservation des adresses IP"),
+    unit: msg("jours"),
+    help: msg(
+      "Journal d'audit et transferts de billets : au-delà, l'IP et l'appareil sont effacés chaque nuit (CNIL : 6 mois à 1 an). Entre 30 et 365",
+    ),
+  },
+  // Affichage
+  list_page_size: {
+    label: msg("Éléments par page"),
+    unit: msg("par page"),
+    help: msg(
+      "Listes de l'administration, du tableau de bord organisateur et du profil acheteur, avec Précédent / Suivant. Entre 1 et 50",
+    ),
   },
   // Billets
   ticket_qr_rotation_seconds: {

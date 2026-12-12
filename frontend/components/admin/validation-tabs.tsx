@@ -13,6 +13,8 @@ import { ApiError } from "@/lib/api/http-error";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 async function loadHistory(
   action: "EVENT_APPROVED" | "EVENT_REJECTED",
@@ -41,6 +43,12 @@ export function ValidationTabs() {
   const [dialog, setDialog] = useState<ActionDialogState | null>(null);
 
   const categoryByCode = new Map(categories.map((category) => [category.code, category]));
+
+  // Une pagination par onglet (taille réglée par l'admin, list_page_size) : chaque onglet garde sa page.
+  const pendingPages = useClientPagination(pending ?? []);
+  const approvedPages = useClientPagination(approved ?? []);
+  const rejectedPages = useClientPagination(rejected ?? []);
+  const visiblePages = tab === "pending" ? pendingPages : tab === "approved" ? approvedPages : rejectedPages;
 
   function loadPending() {
     getPendingEvents()
@@ -138,7 +146,7 @@ export function ValidationTabs() {
           ) : pending.length === 0 ? (
             <MutedMessage variant="list">{t("Aucun événement en attente.")}</MutedMessage>
           ) : (
-            pending.map((event) => (
+            pendingPages.pageItems.map((event) => (
               <ValidationRow
                 key={event.id}
                 event={event}
@@ -158,7 +166,9 @@ export function ValidationTabs() {
           ) : approved.length === 0 ? (
             <MutedMessage variant="list">{t("Aucun événement validé récemment.")}</MutedMessage>
           ) : (
-            approved.map((entry) => <ValidationHistoryRow key={entry.id} entry={entry} outcome="approved" />)
+            approvedPages.pageItems.map((entry) => (
+              <ValidationHistoryRow key={entry.id} entry={entry} outcome="approved" />
+            ))
           )
         ) : null}
 
@@ -168,10 +178,14 @@ export function ValidationTabs() {
           ) : rejected.length === 0 ? (
             <MutedMessage variant="list">{t("Aucun événement rejeté récemment.")}</MutedMessage>
           ) : (
-            rejected.map((entry) => <ValidationHistoryRow key={entry.id} entry={entry} outcome="rejected" />)
+            rejectedPages.pageItems.map((entry) => (
+              <ValidationHistoryRow key={entry.id} entry={entry} outcome="rejected" />
+            ))
           )
         ) : null}
       </div>
+
+      <Pagination page={visiblePages.page} pageCount={visiblePages.pageCount} onChange={visiblePages.setPage} />
 
       <ActionDialog state={dialog} onClose={() => setDialog(null)} />
     </div>

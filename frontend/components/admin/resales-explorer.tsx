@@ -15,8 +15,8 @@ import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
 import { t, msg } from "@/lib/i18n/translate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 
-const PAGE_SIZE = 20;
 const statusFilters = [
   { id: "all", label: msg("Toutes") },
   { id: "LISTED", label: msg("En vente") },
@@ -39,6 +39,8 @@ function Account({ account }: { account: ApiAdminResale["seller"] }) {
 }
 
 export function ResalesExplorer() {
+  // Éléments par page réglés par l'admin (list_page_size).
+  const pageSize = usePageSize();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -54,7 +56,7 @@ export function ResalesExplorer() {
         status: status === "all" ? undefined : status,
         q: search.trim() || undefined,
         page,
-        limit: PAGE_SIZE,
+        limit: pageSize,
       })
         .then((result) => {
           setResales(result.data);
@@ -64,9 +66,9 @@ export function ResalesExplorer() {
         .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les reventes.")));
     }, 300);
     return () => clearTimeout(timeout);
-  }, [status, search, page]);
+  }, [status, search, page, pageSize]);
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div className="flex flex-col gap-5">

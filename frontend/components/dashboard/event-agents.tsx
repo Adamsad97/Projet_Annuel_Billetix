@@ -17,6 +17,8 @@ import { dateTime } from "@/lib/format/dates";
 import { cardClass } from "@/components/ui/card";
 import { fieldClass } from "@/components/ui/field";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 // Plafond d'un envoi — même valeur que AGENTS_BULK_MAX côté passerelle.
 const MAX_ROWS = 20;
@@ -377,6 +379,8 @@ export function EventAgents({
   onInviteOpenChange: (open: boolean) => void;
 }) {
   const [agents, setAgents] = useState<ApiEventAgent[] | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const { pageItems, page, pageCount, setPage } = useClientPagination(agents ?? []);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ActionDialogState | null>(null);
@@ -502,7 +506,7 @@ export function EventAgents({
           </div>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {agents.map((agent) => (
+            {pageItems.map((agent) => (
               <li
                 key={agent.user_id}
                 className="group flex items-center gap-3 rounded-2xl border border-hairline-1 bg-hairline-1/40 p-3.5 transition-colors hover:border-hairline-3"
@@ -555,6 +559,9 @@ export function EventAgents({
             ))}
           </ul>
         )}
+        <div className="mt-4">
+          <Pagination page={page} pageCount={pageCount} onChange={setPage} />
+        </div>
       </div>
 
       {inviteOpen ? (

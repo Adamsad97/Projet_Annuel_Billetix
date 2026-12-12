@@ -13,10 +13,9 @@ import { apiTicketToAttendee, type Attendee } from "@/lib/mappers/event-detail-m
 import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
-import { LoadMoreButton } from "@/components/ui/load-more-button";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 import { t, msg } from "@/lib/i18n/translate";
-
-const PAGE_SIZE = 50;
 
 const STATUS_LABELS: Record<Attendee["status"], string> = {
   pending: msg("À scanner"),
@@ -64,7 +63,6 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
   const [status, setStatus] = useState<StatusFilter>("all");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<SortOrder>("name");
-  const [visible, setVisible] = useState(PAGE_SIZE);
 
   const categories = useMemo(
     () => [...new Set(attendees.map((attendee) => attendee.category))].sort((a, b) => a.localeCompare(b, "fr")),
@@ -89,6 +87,9 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
     });
   }, [beforeStatus, status, sort]);
 
+  // Pages de la taille réglée par l'admin (list_page_size), sur la liste filtrée et triée.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered);
+
   const count = (value: Attendee["status"]) => beforeStatus.filter((attendee) => attendee.status === value).length;
   const statusOptions = [
     { id: "all", label: t("Tous"), count: beforeStatus.length },
@@ -103,7 +104,7 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
     setSearch("");
     setStatus("all");
     setCategory("");
-    setVisible(PAGE_SIZE);
+    setPage(1);
   }
 
   if (attendees.length === 0) {
@@ -121,7 +122,7 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
           value={search}
           onChange={(value) => {
             setSearch(value);
-            setVisible(PAGE_SIZE);
+            setPage(1);
           }}
           placeholder={t("Nom, email ou référence du billet…")}
           className="w-full sm:max-w-sm"
@@ -179,7 +180,7 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
           active={status}
           onChange={(id) => {
             setStatus(id as StatusFilter);
-            setVisible(PAGE_SIZE);
+            setPage(1);
           }}
         />
         {hasFilters ? (
@@ -209,7 +210,7 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
 
       <div className={cardClass("overflow-hidden")}>
         {filtered.length > 0 ? (
-          filtered.slice(0, visible).map((attendee) => <AttendeeRow key={attendee.id} attendee={attendee} />)
+          pageItems.map((attendee) => <AttendeeRow key={attendee.id} attendee={attendee} />)
         ) : (
           <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
             <p className="text-sm text-ink-5">{t("Aucun participant ne correspond à ces critères.")}</p>
@@ -220,12 +221,7 @@ export function AttendeesExplorer({ tickets, exportName }: { tickets: ApiTicket[
         )}
       </div>
 
-      {filtered.length > visible ? (
-        <LoadMoreButton
-          onClick={() => setVisible((current) => current + PAGE_SIZE)}
-          remaining={filtered.length - visible}
-        />
-      ) : null}
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

@@ -11,6 +11,8 @@ import { ApiError } from "@/lib/api/http-error";
 import { euros } from "@/lib/format/money";
 import { longDate } from "@/lib/format/dates";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 // Un avoir vient d'être émis : son PDF est généré en quelques secondes.
 const PENDING_REFRESH_MS = 4000;
@@ -19,6 +21,8 @@ export function CreditNotes({ orderId, refreshKey = 0 }: { orderId: string; refr
   const [notes, setNotes] = useState<ApiCreditNote[]>([]);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const { pageItems, page, pageCount, setPage } = useClientPagination(notes);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +60,7 @@ export function CreditNotes({ orderId, refreshKey = 0 }: { orderId: string; refr
     <section aria-label={t("Avoirs")} className="mt-6">
       <h2 className="mb-3 text-sm font-semibold text-ink-2">{t("Avoirs")}</h2>
       <div className={cardClass("overflow-hidden")}>
-        {notes.map((note) => (
+        {pageItems.map((note) => (
           <div
             key={note.id}
             className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-1 px-5 py-4 last:border-b-0"
@@ -83,6 +87,9 @@ export function CreditNotes({ orderId, refreshKey = 0 }: { orderId: string; refr
             </button>
           </div>
         ))}
+      </div>
+      <div className="mt-3">
+        <Pagination page={page} pageCount={pageCount} onChange={setPage} />
       </div>
       {error ? <p className="mt-2 text-center text-sm text-danger">{error}</p> : null}
     </section>

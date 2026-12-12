@@ -26,6 +26,8 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { fieldClass } from "@/components/ui/field";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<ApiCategory[] | undefined>(undefined);
@@ -37,6 +39,9 @@ export default function AdminCategoriesPage() {
 
   const [tierTypes, setTierTypes] = useState<ApiTicketTierType[] | undefined>(undefined);
   const [tierTypesError, setTierTypesError] = useState<string | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size), une par liste.
+  const categoryPages = useClientPagination(categories ?? []);
+  const tierTypePages = useClientPagination(tierTypes ?? []);
   const [newTierLabel, setNewTierLabel] = useState("");
   const [newTierEmoji, setNewTierEmoji] = useState("");
   const [creatingTierType, setCreatingTierType] = useState(false);
@@ -277,7 +282,7 @@ export default function AdminCategoriesPage() {
               <span className="text-center">{t("Ordre")}</span>
               <span />
             </div>
-            {categories.map((category) => (
+            {categoryPages.pageItems.map((category) => (
               <CategoryRow
                 key={category.id}
                 category={category}
@@ -288,6 +293,9 @@ export default function AdminCategoriesPage() {
             ))}
           </div>
         )}
+        <div className="mt-3">
+          <Pagination page={categoryPages.page} pageCount={categoryPages.pageCount} onChange={categoryPages.setPage} />
+        </div>
       </section>
 
       <section>
@@ -348,7 +356,7 @@ export default function AdminCategoriesPage() {
               <span className="text-center">{t("Ordre")}</span>
               <span />
             </div>
-            {tierTypes.map((type) => (
+            {tierTypePages.pageItems.map((type) => (
               <TicketTierTypeRow
                 key={type.id}
                 type={type}
@@ -359,6 +367,9 @@ export default function AdminCategoriesPage() {
             ))}
           </div>
         )}
+        <div className="mt-3">
+          <Pagination page={tierTypePages.page} pageCount={tierTypePages.pageCount} onChange={tierTypePages.setPage} />
+        </div>
       </section>
 
       <VatRatesSection />

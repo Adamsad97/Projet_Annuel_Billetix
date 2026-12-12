@@ -21,7 +21,9 @@ import { Alert } from "@/components/ui/alert";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
-import { LoadMoreButton } from "@/components/ui/load-more-button";
+import { Pagination } from "@/components/ui/pagination";
+import { offsetOf, pageCountOf } from "@/lib/pagination/paginate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 import { t, msg } from "@/lib/i18n/translate";
 
 const statusFilters: { id: string; label: string }[] = [
@@ -33,8 +35,6 @@ const statusFilters: { id: string; label: string }[] = [
   { id: "BLOCKED", label: msg("Bloqués") },
   { id: "FAILED", label: msg("Échoués") },
 ];
-
-const PAGE_SIZE = 50;
 
 type Period = "" | "upcoming" | "this_month" | "last_month" | "last_3_months";
 
@@ -81,7 +81,9 @@ export function PayoutsExplorer() {
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState<Period>("");
   const [sort, setSort] = useState<AdminPayoutSort>("scheduled_desc");
-  const [loadingMore, setLoadingMore] = useState(false);
+  // Éléments par page réglés par l'admin (list_page_size) ; pages numérotées à partir de 1.
+  const pageSize = usePageSize();
+  const [page, setPage] = useState(1);
   const [payouts, setPayouts] = useState<ApiPayout[] | null>(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -98,34 +100,33 @@ export function PayoutsExplorer() {
       offset,
     });
 
-  function showPage(offset: number, limit: number, append: boolean) {
-    return query(offset, limit)
+  function showPage(target: number) {
+    return query(offsetOf(target, pageSize), pageSize)
       .then((result) => {
-        setPayouts((current) => (append && current ? [...current, ...result.data] : result.data));
+        setPayouts(result.data);
         setTotal(result.total);
         setError(null);
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les reversements.")));
   }
 
-  // Après une action : recharge en gardant le nombre de lignes déjà affichées.
+  // Après une action : recharge la page affichée.
   function load() {
-    showPage(0, Math.max(PAGE_SIZE, payouts?.length ?? 0), false);
+    showPage(page);
   }
+
+  // Un filtre ou un tri change : retour à la première page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remise à la page 1 quand les critères changent
+    setPage(1);
+  }, [status, search, period, sort]);
 
   // Recherche différée (300ms) pour éviter une requête à chaque frappe.
   useEffect(() => {
-    const timeout = setTimeout(() => showPage(0, PAGE_SIZE, false), 300);
+    const timeout = setTimeout(() => showPage(page), 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, search, period, sort]);
-
-  async function loadMore() {
-    if (!payouts) return;
-    setLoadingMore(true);
-    await showPage(payouts.length, PAGE_SIZE, true);
-    setLoadingMore(false);
-  }
+  }, [status, search, period, sort, page, pageSize]);
 
   const hasFilters = status !== "all" || search.trim() !== "" || period !== "";
   function reset() {
@@ -283,9 +284,7 @@ export function PayoutsExplorer() {
         )}
       </div>
 
-      {payouts && payouts.length < total ? (
-        <LoadMoreButton onClick={loadMore} loading={loadingMore} remaining={total - payouts.length} />
-      ) : null}
+      <Pagination page={page} pageCount={pageCountOf(total, pageSize)} onChange={setPage} />
 
       <ActionDialog state={dialog} onClose={() => setDialog(null)} />
     </div>

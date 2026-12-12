@@ -13,6 +13,8 @@ import { listPendingKyc, type ApiPendingKyc } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/http-error";
 import { dateTime } from "@/lib/format/dates";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 export default function AdminKycPage() {
   const [pending, setPending] = useState<ApiPendingKyc[] | null>(null);
@@ -23,6 +25,11 @@ export default function AdminKycPage() {
       .then(setPending)
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les vérifications.")));
   }, []);
+
+  const pendingList = pending ?? [];
+
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(pendingList);
 
   return (
     <AdminShell active="/admin/kyc">
@@ -47,29 +54,33 @@ export default function AdminKycPage() {
           </p>
         </div>
       ) : (
-        <div className={cardClass("overflow-hidden")}>
-          {pending.map((item) => (
-            <div
-              key={item.user_id}
-              className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 last:border-b-0"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-ink-1">{item.display_name}</p>
-                <p className="mt-0.5 text-xs text-ink-5">
-                  {[item.owner_name, item.owner_email].filter(Boolean).join(" · ")}
-                  {item.kyc_submitted_at
-                    ? t(" · envoyée le {value}", { value: dateTime.format(new Date(item.kyc_submitted_at)) })
-                    : ""}
-                </p>
-              </div>
-              <Link
-                href={`/admin/utilisateurs/${item.user_id}#kyc`}
-                className={buttonClass("primary", "rounded-full px-4 py-2 text-sm")}
+        <div className="flex flex-col gap-4">
+          <div className={cardClass("overflow-hidden")}>
+            {pageItems.map((item) => (
+              <div
+                key={item.user_id}
+                className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-1 px-5 py-4 last:border-b-0"
               >
-                {t("Examiner →")}
-              </Link>
-            </div>
-          ))}
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-ink-1">{item.display_name}</p>
+                  <p className="mt-0.5 text-xs text-ink-5">
+                    {[item.owner_name, item.owner_email].filter(Boolean).join(" · ")}
+                    {item.kyc_submitted_at
+                      ? t(" · envoyée le {value}", { value: dateTime.format(new Date(item.kyc_submitted_at)) })
+                      : ""}
+                  </p>
+                </div>
+                <Link
+                  href={`/admin/utilisateurs/${item.user_id}#kyc`}
+                  className={buttonClass("primary", "rounded-full px-4 py-2 text-sm")}
+                >
+                  {t("Examiner →")}
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <Pagination page={page} pageCount={pageCount} onChange={setPage} />
         </div>
       )}
     </AdminShell>

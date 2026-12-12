@@ -20,8 +20,8 @@ import { dateTime as dateTimeFormatter } from "@/lib/format/dates";
 import { cardClass } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { t, msg } from "@/lib/i18n/translate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 
-const PAGE_SIZE = 20;
 const views = [
   { id: "all", label: msg("Tous les transferts") },
   { id: "pending", label: msg("Demandes d'annulation") },
@@ -44,6 +44,8 @@ function StatusBadge({ transfer }: { transfer: ApiTicketTransfer }) {
 }
 
 export function TransfersExplorer() {
+  // Éléments par page réglés par l'admin (list_page_size).
+  const pageSize = usePageSize();
   const [view, setView] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -61,13 +63,13 @@ export function TransfersExplorer() {
     const timeout = setTimeout(() => {
       const load =
         view === "pending"
-          ? listTransferRevertRequests({ status: "PENDING", page, limit: PAGE_SIZE }).then((result) => ({
+          ? listTransferRevertRequests({ status: "PENDING", page, limit: pageSize }).then((result) => ({
               data: result.data
                 .filter((request) => request.transfer)
                 .map((request) => ({ ...request.transfer!, pending_revert_request: request })),
               total: result.total,
             }))
-          : listTicketTransfers({ q: search || undefined, page, limit: PAGE_SIZE });
+          : listTicketTransfers({ q: search || undefined, page, limit: pageSize });
       load
         .then((result) => {
           setTransfers(result.data);
@@ -77,9 +79,9 @@ export function TransfersExplorer() {
         .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les transferts.")));
     }, 300);
     return () => clearTimeout(timeout);
-  }, [view, search, page, version]);
+  }, [view, search, page, version, pageSize]);
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   async function run(action: () => Promise<unknown>, success: string) {
     setBusy(true);

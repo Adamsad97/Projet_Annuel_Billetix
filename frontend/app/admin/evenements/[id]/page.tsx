@@ -22,6 +22,8 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 const statusBadge: Record<string, { label: string; className: string }> = {
   PUBLISHED: {
@@ -62,6 +64,9 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
   const { id } = use(params);
   const [event, setEvent] = useState<ApiAdminEvent | null | undefined>(undefined);
   const [overview, setOverview] = useState<ApiAdminEventOverview | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size) ; avant les retours anticipés (règle des hooks).
+  const requestPages = useClientPagination(overview?.validation_requests ?? []);
+  const historyPages = useClientPagination(overview?.history ?? []);
   const [error, setError] = useState<string | null>(null);
 
   function load() {
@@ -235,7 +240,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
       {overview && overview.validation_requests.length > 0 ? (
         <Section title={t("Demandes de complément")}>
           <div className="flex flex-col gap-3">
-            {overview.validation_requests.map((request) => (
+            {requestPages.pageItems.map((request) => (
               <div key={request.id} className={cardClass("px-5 py-4 text-sm")}>
                 <p className="text-xs text-ink-5">
                   {t("Demandé le {value}", { value: shortDateTime.format(new Date(request.created_at)) })}
@@ -252,6 +257,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
                 )}
               </div>
             ))}
+            <Pagination page={requestPages.page} pageCount={requestPages.pageCount} onChange={requestPages.setPage} />
           </div>
         </Section>
       ) : null}
@@ -267,7 +273,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
       <Section title={t("Historique des actions")}>
         <div className={cardClass("overflow-hidden")}>
           {overview && overview.history.length > 0 ? (
-            overview.history.map((log) => (
+            historyPages.pageItems.map((log) => (
               <div key={log.id} className="border-b border-hairline-1 px-5 py-3 text-sm last:border-b-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-ink-1">
@@ -288,6 +294,9 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
               {overview ? t("Aucune action enregistrée sur cet événement.") : t("Chargement…")}
             </p>
           )}
+        </div>
+        <div className="mt-3">
+          <Pagination page={historyPages.page} pageCount={historyPages.pageCount} onChange={historyPages.setPage} />
         </div>
       </Section>
     </AdminShell>

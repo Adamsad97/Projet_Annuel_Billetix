@@ -23,10 +23,10 @@ import { Alert } from "@/components/ui/alert";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
-import { LoadMoreButton } from "@/components/ui/load-more-button";
+import { Pagination } from "@/components/ui/pagination";
+import { offsetOf, pageCountOf } from "@/lib/pagination/paginate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 import { t, msg } from "@/lib/i18n/translate";
-
-const PAGE_SIZE = 50;
 
 const roleFilters: { id: string; label: string }[] = [
   { id: "all", label: msg("Tous") },
@@ -58,7 +58,9 @@ export function UsersExplorer() {
   const [sort, setSort] = useState<AdminUserSort>("recent");
   const [users, setUsers] = useState<ApiAdminUser[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  // Éléments par page réglés par l'admin (list_page_size) ; pages numérotées à partir de 1.
+  const pageSize = usePageSize();
+  const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ActionDialogState | null>(null);
@@ -85,34 +87,33 @@ export function UsersExplorer() {
       offset,
     });
 
-  function showPage(offset: number, limit: number, append: boolean) {
-    return query(offset, limit)
+  function showPage(target: number) {
+    return query(offsetOf(target, pageSize), pageSize)
       .then((result) => {
-        setUsers((current) => (append && current ? [...current, ...result.data] : result.data));
+        setUsers(result.data);
         setTotal(result.total);
         setError(null);
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les utilisateurs.")));
   }
 
-  // Après une action : recharge en gardant le nombre de comptes déjà affichés.
+  // Après une action : recharge la page affichée.
   function load() {
-    showPage(0, Math.max(PAGE_SIZE, users?.length ?? 0), false);
+    showPage(page);
   }
+
+  // Un filtre ou un tri change : retour à la première page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remise à la page 1 quand les critères changent
+    setPage(1);
+  }, [search, role, status, sort]);
 
   // Recherche différée (300ms) pour éviter une requête à chaque frappe.
   useEffect(() => {
-    const timeout = setTimeout(() => showPage(0, PAGE_SIZE, false), 300);
+    const timeout = setTimeout(() => showPage(page), 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, role, status, sort]);
-
-  async function loadMore() {
-    if (!users) return;
-    setLoadingMore(true);
-    await showPage(users.length, PAGE_SIZE, true);
-    setLoadingMore(false);
-  }
+  }, [search, role, status, sort, page, pageSize]);
 
   const hasFilters = search.trim() !== "" || role !== "all" || status !== "";
   function reset() {
@@ -252,9 +253,7 @@ export function UsersExplorer() {
         )}
       </div>
 
-      {users && users.length < total ? (
-        <LoadMoreButton onClick={loadMore} loading={loadingMore} remaining={total - users.length} />
-      ) : null}
+      <Pagination page={page} pageCount={pageCountOf(total, pageSize)} onChange={setPage} />
 
       <ActionDialog state={dialog} onClose={() => setDialog(null)} />
     </div>

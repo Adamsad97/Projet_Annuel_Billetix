@@ -11,6 +11,8 @@ import { apiOrderToProfileOrder } from "@/lib/mappers/profile-mappers";
 import type { ProfileOrder, OrderStatus } from "@/lib/constants/profile";
 import { cardClass } from "@/components/ui/card";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 const filters: { id: string; label: string }[] = [
   { id: "all", label: msg("Tous") },
@@ -62,6 +64,9 @@ export function OrdersExplorer() {
 
   const filtered = useMemo(() => searched.filter((order) => matchesFilter(order.status, status)), [status, searched]);
 
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, `${status}|${search}`);
+
   const filterOptions = filters.map((filter) => ({
     ...filter,
     count: searched.filter((order) => matchesFilter(order.status, filter.id)).length,
@@ -89,9 +94,11 @@ export function OrdersExplorer() {
               : t("Aucune commande dans cette catégorie.")}
           </p>
         ) : (
-          filtered.map((order) => <OrderRow key={order.reference} order={order} />)
+          pageItems.map((order) => <OrderRow key={order.reference} order={order} />)
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

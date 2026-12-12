@@ -26,6 +26,8 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 export default function OrderDetailPage({ params }: { params: Promise<{ reference: string }> }) {
   const { reference: orderId } = use(params);
@@ -35,6 +37,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ referenc
   const [items, setItems] = useState<ApiOrderItem[]>([]);
   const [tickets, setTickets] = useState<ApiTicket[]>([]);
   const [ticketsLoading, setTicketsLoading] = useState(true);
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const ticketPages = useClientPagination(tickets);
   const [error, setError] = useState<string | null>(null);
   // Remboursement demandé après le report de l'événement (message conservé après rechargement).
   const [postponementRefunded, setPostponementRefunded] = useState(false);
@@ -270,7 +274,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ referenc
             ) : tickets.length === 0 ? (
               <p className="px-5 py-4 text-sm text-ink-5">{t("Aucun billet pour cette commande.")}</p>
             ) : (
-              tickets.map((ticket) =>
+              ticketPages.pageItems.map((ticket) =>
                 ticket.resold ? (
                   // Revendu : rattaché à la commande de l'acheteur, gardé ici en trace.
                   <div
@@ -336,6 +340,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ referenc
                 ),
               )
             )}
+          </div>
+          <div className="mt-3">
+            <Pagination page={ticketPages.page} pageCount={ticketPages.pageCount} onChange={ticketPages.setPage} />
           </div>
 
           {canResend ? (
