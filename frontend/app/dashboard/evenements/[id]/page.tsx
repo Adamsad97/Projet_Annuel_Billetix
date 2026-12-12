@@ -51,6 +51,8 @@ import { fieldClass } from "@/components/ui/field";
 import { t } from "@/lib/i18n/translate";
 import { useDashboardSubscription, useRealtimeEvent, type DashboardChangedMessage } from "@/lib/realtime/socket";
 import { LiveBadge } from "@/components/realtime/live-badge";
+import { LockedAction } from "@/components/ui/locked-action";
+import { hasEventStarted } from "@/lib/events/has-started";
 
 export default function DashboardEventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -291,8 +293,10 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
               const canRequestCancellation =
                 !pendingCancellation &&
                 ["DRAFT", "PENDING_VALIDATION", "PUBLISHED", "SUSPENDED", "POSTPONED"].includes(event.status);
-              // Report : événement publié (le serveur refuse s'il a déjà commencé).
+              // Report : événement publié.
               const canRequestPostponement = !pendingCancellation && event.status === "PUBLISHED";
+              // Commencé : annulation et report restent visibles mais grisés, avec l'explication.
+              const started = hasEventStarted(event);
               const requestTitle = changeRequestKindLabels[shownCancellations[0]?.kind ?? "CANCELLATION"].title;
 
               return (
@@ -412,7 +416,11 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
                           {t("Soumettre à la validation →")}
                         </button>
                       ) : null}
-                      {canRequestPostponement ? (
+                      {canRequestPostponement && started ? (
+                        <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être reporté.")}>
+                          {t("Demander un report")}
+                        </LockedAction>
+                      ) : canRequestPostponement ? (
                         <button
                           type="button"
                           onClick={() => setPostponeMode("request")}
@@ -422,7 +430,11 @@ export default function DashboardEventDetailPage({ params }: { params: Promise<{
                           {t("Demander un report")}
                         </button>
                       ) : null}
-                      {canRequestCancellation ? (
+                      {canRequestCancellation && started ? (
+                        <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être annulé.")}>
+                          {t("Demander l'annulation")}
+                        </LockedAction>
+                      ) : canRequestCancellation ? (
                         <button
                           type="button"
                           onClick={handleRequestCancellation}

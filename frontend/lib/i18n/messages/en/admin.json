@@ -833,5 +833,7 @@
   "Changement exigé à la connexion au-delà de ce délai (CNIL : 60). 0 = jamais": "Change required at login beyond this period (CNIL: 60). 0 = never",
   "Validité du lien de connexion par email": "Validity of the email login link",
   "Connexion sans mot de passe, lien à usage unique (60 au maximum). 0 = désactivée": "Passwordless login, single-use link (60 maximum). 0 = disabled",
-  "Export des données personnelles": "Personal data export"
+  "Export des données personnelles": "Personal data export",
+  "Cet événement a déjà commencé : il ne peut plus être reporté. La demande peut seulement être refusée.": "This event has already started: it can no longer be postponed. The request can only be declined.",
+  "Cet événement a déjà commencé : il ne peut plus être annulé. La demande peut seulement être refusée.": "This event has already started: it can no longer be cancelled. The request can only be declined."
 }

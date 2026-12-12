@@ -26,6 +26,8 @@ import { ApiError } from "@/lib/api/http-error";
 import { Alert } from "@/components/ui/alert";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
+import { LockedAction } from "@/components/ui/locked-action";
+import { hasEventStarted } from "@/lib/events/has-started";
 
 const buttonClass =
   "rounded-full border border-hairline-3 px-4 py-2 text-sm font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1 disabled:opacity-50";
@@ -66,6 +68,8 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
 
   const isClosed = CLOSED.includes(event.status);
   const pending = requests.find((request) => request.status === "PENDING");
+  // Commencé : plus d'annulation ni de report possible, les boutons restent visibles mais grisés.
+  const started = hasEventStarted(event);
 
   function askSuspend() {
     setDialog({
@@ -247,9 +251,15 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
                 {t("Masquer au public")}
               </button>
             )}
-            <button type="button" onClick={askCancel} disabled={busy} className={dangerClass}>
-              {t("Annuler l'événement")}
-            </button>
+            {started ? (
+              <LockedAction reason={t("Cet événement a déjà commencé : il ne peut plus être annulé.")}>
+                {t("Annuler l'événement")}
+              </LockedAction>
+            ) : (
+              <button type="button" onClick={askCancel} disabled={busy} className={dangerClass}>
+                {t("Annuler l'événement")}
+              </button>
+            )}
           </div>
         ) : null}
       </section>
@@ -276,9 +286,25 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
                     <button type="button" onClick={() => askReject(request)} disabled={busy} className={buttonClass}>
                       {t("Refuser")}
                     </button>
-                    <button type="button" onClick={() => askApprove(request)} disabled={busy} className={dangerClass}>
-                      {t("Accepter et annuler")}
-                    </button>
+                    {started ? (
+                      <LockedAction
+                        reason={
+                          request.kind === "POSTPONEMENT"
+                            ? t(
+                                "Cet événement a déjà commencé : il ne peut plus être reporté. La demande peut seulement être refusée.",
+                              )
+                            : t(
+                                "Cet événement a déjà commencé : il ne peut plus être annulé. La demande peut seulement être refusée.",
+                              )
+                        }
+                      >
+                        {t("Accepter et annuler")}
+                      </LockedAction>
+                    ) : (
+                      <button type="button" onClick={() => askApprove(request)} disabled={busy} className={dangerClass}>
+                        {t("Accepter et annuler")}
+                      </button>
+                    )}
                   </>
                 }
               />

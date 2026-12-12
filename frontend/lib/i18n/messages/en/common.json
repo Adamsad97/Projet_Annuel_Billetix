@@ -48,5 +48,6 @@
   "Votre billet {category} pour « {event} » vient d'être validé à l'entrée à {time}.": "Your {category} ticket for \"{event}\" was just checked in at {time}.",
   "Voir le détail →": "See details →",
   "Fermer la notification": "Close the notification",
-  "Concerts, festivals, spectacles près de chez vous. Paiement sécurisé.": "Concerts, festivals and shows near you. Secure payment."
+  "Concerts, festivals, spectacles près de chez vous. Paiement sécurisé.": "Concerts, festivals and shows near you. Secure payment.",
+  "Cet événement a déjà commencé : il ne peut plus être annulé.": "This event has already started: it can no longer be cancelled."
 }
