@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { OrganizerSidebar } from "@/components/layout/organizer-sidebar";
 import { OrganizerProfileForm } from "@/components/dashboard/organizer-profile-form";
 import { getOrganizerProfile, type ApiOrganizerProfile } from "@/lib/api/organizer-profile";
 import { ApiError } from "@/lib/api/http-error";
-import { BackLink } from "@/components/ui/back-link";
 import { t } from "@/lib/i18n/translate";
 
 /** Profil public de l'organisateur : création au premier passage, puis modification. */
@@ -33,11 +33,9 @@ export default function OrganizerProfilePage() {
   }, []);
 
   return (
-    <PageShell width="2xl">
-      <BackLink href="/dashboard">{t("Tableau de bord")}</BackLink>
-
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Profil organisateur")}</h1>
+    <PageShell width="2xl" sidebar={<OrganizerSidebar />}>
+      <div className="mb-8">
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Profil organisateur")}</h1>
         <p className="mt-1 text-sm text-ink-5">
           {profile === null
             ? t("Présentez-vous avant de publier vos événements : ces informations sont visibles par le public.")
@@ -53,7 +51,7 @@ export default function OrganizerProfilePage() {
           </p>
           <Link
             href="/dashboard/paiements"
-            className="mt-3 inline-flex rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="mt-3 inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             {t("Configurer les paiements →")}
           </Link>

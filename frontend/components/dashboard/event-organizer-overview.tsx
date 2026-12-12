@@ -123,14 +123,14 @@ export function EventOrganizerOverview({
         {t(sales.label)}
       </div>
 
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           stat={{
             id: "sold",
             label: t("Billets vendus"),
             value: `${fill_stats.sold} / ${fill_stats.total_quota}`,
             trend: t("{value} % de remplissage", { value: Math.round(fill_stats.fill_rate) }),
-            accent: "bg-blue-500",
+            accent: "bg-brand",
           }}
         />
         <StatCard
@@ -159,7 +159,7 @@ export function EventOrganizerOverview({
             label: t("Entrées scannées"),
             value: `${tickets.used} / ${tickets.total}`,
             trend: t("{active} à scanner", { active: tickets.active }),
-            accent: "bg-blue-500",
+            accent: "bg-sky-500",
           }}
         />
       </div>
@@ -255,7 +255,7 @@ export function EventOrganizerOverview({
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-ink-1">{category.name}</p>
                       <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-hairline-1">
-                        <div className="h-full rounded-full bg-blue-500" style={{ width: `${percent}%` }} />
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-ink-2">

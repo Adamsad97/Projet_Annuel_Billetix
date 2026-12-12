@@ -250,7 +250,7 @@ export function CreateEventForm({
       <InfoCard icon="📋" title={t("Informations générales")}>
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Titre *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Titre *")}</span>
             <input
               type="text"
               required
@@ -262,7 +262,7 @@ export function CreateEventForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Description *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Description *")}</span>
             <textarea
               required
               rows={3}
@@ -274,7 +274,7 @@ export function CreateEventForm({
           </label>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Catégorie *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Catégorie *")}</span>
             <CategoryPicker categories={categories} value={category} onChange={setCategory} />
           </div>
 
@@ -286,7 +286,7 @@ export function CreateEventForm({
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Date de début *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Date de début *")}</span>
               <input
                 type="datetime-local"
                 required
@@ -297,7 +297,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Date de fin *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Date de fin *")}</span>
               <input
                 type="datetime-local"
                 required
@@ -310,7 +310,7 @@ export function CreateEventForm({
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Nom du lieu *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Nom du lieu *")}</span>
             <input
               type="text"
               required
@@ -322,7 +322,7 @@ export function CreateEventForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Adresse *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Adresse *")}</span>
             <AddressAutocomplete
               value={addressLine1}
               onChangeText={setAddressLine1}
@@ -341,7 +341,7 @@ export function CreateEventForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr_1fr]">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Ville *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Ville *")}</span>
               <input
                 type="text"
                 required
@@ -352,7 +352,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Code postal *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Code postal *")}</span>
               <input
                 type="text"
                 required
@@ -363,7 +363,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Pays *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Pays *")}</span>
               <input
                 type="text"
                 required
@@ -444,7 +444,7 @@ export function CreateEventForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Capacité totale *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Capacité totale *")}</span>
               <input
                 type="number"
                 required
@@ -456,7 +456,7 @@ export function CreateEventForm({
             </label>
             {isFree ? null : (
               <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement *")}</span>
+                <span className="text-sm font-medium text-ink-3">{t("Politique de remboursement *")}</span>
                 <select
                   value={refundPolicy}
                   onChange={(event) => setRefundPolicy(event.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
@@ -475,7 +475,7 @@ export function CreateEventForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Ouverture des ventes")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Ouverture des ventes")}</span>
               <input
                 type="datetime-local"
                 min={minDatetimeLocal}
@@ -486,7 +486,7 @@ export function CreateEventForm({
               <span className="text-xs text-ink-5">{t("Laisser vide pour ouvrir dès la validation.")}</span>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Fermeture des ventes")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Fermeture des ventes")}</span>
               <input
                 type="datetime-local"
                 min={salesStartAt || minDatetimeLocal}

@@ -102,7 +102,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
             </div>
           </div>
 
-          <p className="text-sm text-accent">
+          <p className="text-sm text-ink-4">
             🎫 {t("Vos billets sont disponibles dans « Mes billets ».")}
             {Number(order.total_amount_ttc) > 0 ? t(" Votre facture vous est envoyée par email.") : ""}
           </p>

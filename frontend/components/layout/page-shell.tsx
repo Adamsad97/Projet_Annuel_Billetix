@@ -16,17 +16,29 @@ const WIDTHS = {
 export function PageShell({
   width,
   className = "",
+  sidebar,
   children,
 }: {
   width: keyof typeof WIDTHS;
   /** Classes ajoutées à la colonne de contenu. */
   className?: string;
+  /** Menu de l'espace (organisateur) affiché à gauche du contenu. */
+  sidebar?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-1 flex-col bg-page">
       <AuthHeader />
-      <main id="contenu" tabIndex={-1} className={`mx-auto w-full ${WIDTHS[width]} flex-1 px-6 py-10 ${className}`.trim()}>{children}</main>
+      <div className="flex flex-1 flex-col lg:flex-row">
+        {sidebar}
+        <main
+          id="contenu"
+          tabIndex={-1}
+          className={`mx-auto w-full min-w-0 ${WIDTHS[width]} flex-1 px-6 py-10 ${className}`.trim()}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

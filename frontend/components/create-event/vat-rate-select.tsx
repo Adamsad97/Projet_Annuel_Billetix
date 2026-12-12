@@ -22,7 +22,7 @@ export function VatRateSelect({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-accent">{t("Taux de TVA *")}</span>
+      <span className="text-sm font-medium text-ink-3">{t("Taux de TVA *")}</span>
       <select
         required
         disabled={disabled}

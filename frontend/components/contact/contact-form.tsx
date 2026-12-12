@@ -31,17 +31,17 @@ export function ContactForm() {
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Nom")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Nom")}</span>
           <input type="text" required placeholder={t("Jean Dupont")} className={fieldClass("px-4 py-3")} />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Email")}</span>
           <input type="email" required placeholder="jean.dupont@email.com" className={fieldClass("px-4 py-3")} />
         </label>
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Sujet")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Sujet")}</span>
         <select className={fieldClass("px-4 py-3")}>
           <option>{t("Question sur une commande")}</option>
           <option>{t("Problème avec un billet")}</option>
@@ -51,7 +51,7 @@ export function ContactForm() {
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Message")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Message")}</span>
         <textarea
           required
           rows={5}

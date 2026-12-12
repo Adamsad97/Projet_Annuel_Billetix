@@ -28,7 +28,7 @@ export function DocumentDropzone({
         <>
           <span className="text-2xl">{file ? "📄" : "🪪"}</span>
           {file ? (
-            <span className="text-sm font-medium text-accent">{file.name}</span>
+            <span className="text-sm font-medium text-ink-1">{file.name}</span>
           ) : (
             <span className="px-4 text-sm text-ink-5">{hint}</span>
           )}

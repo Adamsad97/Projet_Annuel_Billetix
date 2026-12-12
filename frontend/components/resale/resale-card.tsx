@@ -35,7 +35,7 @@ export function ResaleCard({ listing }: { listing: ApiResaleListing }) {
       <div className="flex flex-col gap-3 p-4">
         <div>
           <h3 className="font-bold text-ink-1">{listing.event_name}</h3>
-          <p className="text-sm text-accent">{listing.category_name}</p>
+          <p className="text-sm text-ink-4">{listing.category_name}</p>
           <p className="mt-0.5 text-sm text-ink-5">
             {dateFormatter.format(new Date(listing.event_start_at))} · {listing.event_venue_name}
             {listing.event_city ? `, ${listing.event_city}` : ""}

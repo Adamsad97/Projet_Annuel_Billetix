@@ -344,7 +344,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
       <InfoCard icon="📝" title={t("Informations générales")}>
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Titre")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Titre")}</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -353,7 +353,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Description")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Description")}</span>
             <textarea
               rows={4}
               value={description}
@@ -362,7 +362,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Catégorie")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Catégorie")}</span>
             {isDraft ? (
               <CategoryPicker categories={categories} value={category} onChange={setCategory} />
             ) : (
@@ -406,7 +406,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
       <InfoCard icon="📅" title={t("Dates")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Début")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Début")}</span>
             <input
               type="datetime-local"
               min={minDatetimeLocal}
@@ -417,7 +417,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Fin")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Fin")}</span>
             <input
               type="datetime-local"
               min={startAt || minDatetimeLocal}
@@ -428,7 +428,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Début des ventes")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Début des ventes")}</span>
             <input
               type="datetime-local"
               min={minDatetimeLocal}
@@ -439,7 +439,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Fin des ventes")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Fin des ventes")}</span>
             <input
               type="datetime-local"
               min={salesStartAt || minDatetimeLocal}
@@ -515,7 +515,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
       <InfoCard icon="🎟️" title={t("Capacité, remboursement et accès")}>
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Capacité totale")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Capacité totale")}</span>
             <input
               type="number"
               min="1"
@@ -527,7 +527,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
           </label>
           {isFree ? null : (
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Politique de remboursement")}</span>
               <select
                 value={refundPolicy}
                 onChange={(e) => setRefundPolicy(e.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
@@ -544,7 +544,7 @@ export function EditEventForm({ event: initialEvent, categories }: { event: ApiE
             </label>
           )}
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Conditions d'accès")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Conditions d'accès")}</span>
             <textarea
               rows={3}
               value={accessConditions}

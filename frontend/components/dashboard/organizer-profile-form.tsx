@@ -200,7 +200,7 @@ export function OrganizerProfileForm({
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Nom public *")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Nom public *")}</span>
         <input
           type="text"
           required
@@ -215,7 +215,7 @@ export function OrganizerProfileForm({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Présentation")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Présentation")}</span>
         <textarea
           rows={4}
           maxLength={2000}
@@ -227,7 +227,7 @@ export function OrganizerProfileForm({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Site web")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Site web")}</span>
         <input
           type="text"
           inputMode="url"
@@ -243,7 +243,7 @@ export function OrganizerProfileForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {SOCIAL_FIELDS.map(({ key, label, placeholder }) => (
             <label key={key} className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{label}</span>
+              <span className="text-sm font-medium text-ink-3">{label}</span>
               <input
                 type="text"
                 inputMode="url"

@@ -39,7 +39,7 @@ export function FinanceRow({
           ) : null}
           {settlement.badge ? <Badge tone={settlement.badge.className}>{t(settlement.badge.label)}</Badge> : null}
           {payout.requested_early_at ? (
-            <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">
+            <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-400 ring-1 ring-inset ring-sky-500/30">
               {t("Anticipé demandé")}
             </span>
           ) : null}

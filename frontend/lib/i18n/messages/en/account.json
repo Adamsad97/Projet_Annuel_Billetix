@@ -310,5 +310,10 @@
   "Protégez votre compte en 1 minute": "Protect your account in 1 minute",
   "Un code de votre application d'authentification à chaque connexion": "A code from your authenticator app at each sign-in",
   "Vos billets restent inaccessibles même si votre mot de passe fuite": "Your tickets stay out of reach even if your password leaks",
-  "Désactivable à tout moment depuis cette page": "Can be turned off at any time from this page"
+  "Désactivable à tout moment depuis cette page": "Can be turned off at any time from this page",
+  "Espace organisateur": "Organizer area",
+  "Profil public": "Public profile",
+  "Bonjour {value} 👋": "Hello {value} 👋",
+  "Les performances de tous vos événements, en un coup d'œil.": "The performance of all your events at a glance.",
+  "Créez votre premier événement : il sera examiné puis publié sous 48h ouvrées.": "Create your first event: it will be reviewed and published within 2 business days."
 }

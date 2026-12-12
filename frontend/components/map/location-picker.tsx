@@ -27,7 +27,7 @@ export function LocationPicker({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-accent/80">{t("Position sur la carte")}</span>
+      <span className="text-sm font-medium text-ink-3">{t("Position sur la carte")}</span>
 
       <LocationPickerInner latitude={latitude} longitude={longitude} onChange={disabled ? () => {} : onChange} />
 

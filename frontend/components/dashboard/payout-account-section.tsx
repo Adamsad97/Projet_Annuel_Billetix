@@ -344,7 +344,7 @@ export function PayoutAccountSection() {
                   <label
                     key={method.value}
                     className={`flex items-start gap-3 rounded-xl px-4 py-3 ring-1 ring-inset ${
-                      account.payout_method === method.value ? "bg-blue-500/5 ring-blue-500/40" : "ring-hairline-2"
+                      account.payout_method === method.value ? "bg-brand/5 ring-brand/40" : "ring-hairline-2"
                     } ${unavailable ? "opacity-50" : "cursor-pointer"}`}
                   >
                     <input

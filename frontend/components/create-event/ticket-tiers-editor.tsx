@@ -262,7 +262,7 @@ export function TicketTiersEditor({
         type="button"
         onClick={addRow}
         disabled={availableForNewRow.length === 0}
-        className="mt-1 rounded-xl border border-dashed border-hairline-2 py-2.5 text-sm font-medium text-link transition-colors hover:border-hairline-4 hover:text-link-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline-2 disabled:hover:text-link"
+        className="mt-1 rounded-xl border border-dashed border-hairline-2 py-2.5 text-sm font-medium text-ink-2 transition-colors hover:border-brand/50 hover:bg-brand/5 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline-2 disabled:hover:bg-transparent disabled:hover:text-ink-2"
       >
         {t("+ Ajouter une catégorie")}
       </button>

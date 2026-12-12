@@ -47,7 +47,7 @@ export function PosterDropzone({
             <span className="text-2xl">🖼️</span>
           )}
           {file ? (
-            <span className="text-sm font-medium text-accent">{file.name}</span>
+            <span className="text-sm font-medium text-ink-1">{file.name}</span>
           ) : (
             <span className="text-sm text-ink-5">
               {t("Glissez votre affiche ou cliquez — JPG, PNG ou WebP, 5 Mo max")}

@@ -163,7 +163,7 @@ function AssignAgentsDialog({
       className="bg-slate-950/60 p-0 backdrop-blur-sm sm:p-6"
     >
       <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-3xl">
-        <div className="relative bg-gradient-to-br from-blue-700 to-indigo-700 px-6 pb-6 pt-6 text-white">
+        <div className="relative bg-gradient-to-br from-brand to-amber-500 px-6 pb-6 pt-6 text-white">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
               <UsersIcon className="h-6 w-6" />
@@ -227,7 +227,7 @@ function AssignAgentsDialog({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
             >
               {t("Terminer")}
             </button>
@@ -315,7 +315,7 @@ function AssignAgentsDialog({
                 type="button"
                 disabled={rows.length >= MAX_ROWS || sending}
                 onClick={addRow}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-hairline-3 py-3 text-sm font-medium text-link transition-colors hover:border-blue-500 hover:bg-blue-500/5 disabled:opacity-40"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-hairline-3 py-3 text-sm font-medium text-ink-2 transition-colors hover:border-brand/50 hover:bg-brand/5 hover:text-brand disabled:opacity-40"
               >
                 <span aria-hidden="true" className="text-lg leading-none">
                   +
@@ -352,7 +352,7 @@ function AssignAgentsDialog({
               <button
                 type="submit"
                 disabled={sending}
-                className="rounded-full bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-900/30 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {sending
                   ? t("Envoi…")
@@ -440,9 +440,9 @@ export function EventAgents({
 
   return (
     <section id="agents" className={cardClass("mb-8 scroll-mt-24 overflow-hidden shadow-sm")}>
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-1 bg-gradient-to-r from-blue-600/10 via-indigo-500/5 to-transparent px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-1 bg-gradient-to-r from-brand/10 via-amber-500/5 to-transparent px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-900/25">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-amber-500 text-white shadow-lg shadow-brand/25">
             <ShieldIcon className="h-6 w-6" />
           </span>
           <div>
@@ -459,7 +459,7 @@ export function EventAgents({
         <button
           type="button"
           onClick={() => onInviteOpenChange(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-900/30 transition-all hover:-translate-y-0.5 hover:opacity-95"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-all hover:-translate-y-0.5 hover:opacity-95"
         >
           <span aria-hidden="true" className="text-base leading-none">
             +
@@ -485,7 +485,7 @@ export function EventAgents({
           </div>
         ) : agents.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-hairline-2 px-6 py-10 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
               <UsersIcon className="h-7 w-7" />
             </span>
             <div>
@@ -499,7 +499,7 @@ export function EventAgents({
             <button
               type="button"
               onClick={() => onInviteOpenChange(true)}
-              className="mt-1 rounded-full border border-blue-600/40 px-5 py-2 text-sm font-semibold text-link transition-colors hover:bg-blue-600/10"
+              className="mt-1 rounded-full border border-brand/40 px-5 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand/10"
             >
               {t("Assigner des agents")}
             </button>

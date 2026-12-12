@@ -21,7 +21,7 @@ export function TicketingTypeToggle({ free, onChange }: { free: boolean; onChang
               checked
                 ? option.free
                   ? "border-emerald-500/50 bg-emerald-500/10"
-                  : "border-blue-500/50 bg-blue-500/10"
+                  : "border-brand/50 bg-brand/10"
                 : "border-hairline-2 bg-hairline-1 hover:border-hairline-4"
             }`}
           >

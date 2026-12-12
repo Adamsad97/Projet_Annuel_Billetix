@@ -5,15 +5,15 @@ import type { ApiOrganizerDashboard, ApiOrganizerEventSummary, ApiEventStatus } 
 import type { DashboardStat, OrganizerEvent } from "@/lib/constants/dashboard";
 import { euros as currency } from "@/lib/format/money";
 import { longDate as dateFormatter } from "@/lib/format/dates";
-import { t } from "@/lib/i18n/translate";
+import { msg, t } from "@/lib/i18n/translate";
 
 // Emoji de la catégorie depuis le référentiel admin ; couleur dérivée d'un hash stable du code.
 const COLOR_PALETTE: Array<{ iconBg: string; progressColor: string }> = [
-  { iconBg: "bg-blue-500/15", progressColor: "bg-blue-500" },
+  { iconBg: "bg-brand/15", progressColor: "bg-brand" },
   { iconBg: "bg-amber-500/15", progressColor: "bg-amber-500" },
   { iconBg: "bg-pink-500/15", progressColor: "bg-pink-500" },
-  { iconBg: "bg-blue-500/15", progressColor: "bg-blue-500" },
-  { iconBg: "bg-blue-500/15", progressColor: "bg-blue-500" },
+  { iconBg: "bg-violet-500/15", progressColor: "bg-violet-500" },
+  { iconBg: "bg-sky-500/15", progressColor: "bg-sky-500" },
   { iconBg: "bg-emerald-500/15", progressColor: "bg-emerald-500" },
 ];
 
@@ -48,7 +48,7 @@ export function apiEventSummaryToOrganizerEvent(
         ? t("Ventes en cours")
         : t("Ventes pas encore ouvertes"),
     amountLabel: currency.format(Number(event.revenue_ttc)),
-    amountSubLabel: "chiffre d'affaires TTC",
+    amountSubLabel: msg("Chiffre d'affaires TTC"),
     isHidden: event.is_hidden ?? false,
   };
 }
@@ -69,7 +69,7 @@ export function buildOrganizerDashboardStats(
       id: "revenue",
       label: t("Ventes totales"),
       value: currency.format(Number(dashboard.totals.revenue_ttc)),
-      accent: "bg-blue-500",
+      accent: "bg-brand",
     },
     {
       id: "tickets",
@@ -94,7 +94,7 @@ export function buildOrganizerDashboardStats(
       trend: nextPayoutDate
         ? t("Prévu le {value}", { value: dateFormatter.format(new Date(nextPayoutDate)) })
         : t("Aucun reversement en attente"),
-      accent: "bg-blue-500",
+      accent: "bg-sky-500",
     },
   ];
 }

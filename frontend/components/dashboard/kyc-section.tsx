@@ -88,7 +88,7 @@ export function KycSection() {
           </p>
           <Link
             href="/dashboard/profil"
-            className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             {t("Créer mon profil organisateur →")}
           </Link>
