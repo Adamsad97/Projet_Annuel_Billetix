@@ -5,8 +5,20 @@ export type TicketStatus = "valid" | "used" | "for_resale" | "cancelled";
 
 export interface ProfileTicket {
   id: string;
+  /** Événement du billet : sert à retrouver son affiche (carte de billet). */
+  eventId?: string;
+  eventName?: string;
+  categoryName?: string;
+  /** Début de l'événement (ISO) : tri « à venir » et compte à rebours. */
+  startAt?: string;
+  /** « 20:30 » */
+  timeLabel?: string;
+  reference?: string;
   title: string;
   dateLabel: string;
+  /** Vignette de date : « 12 » et « déc. ». */
+  dayLabel?: string;
+  monthLabel?: string;
   venue: string;
   emoji: string;
   iconBg: string;
@@ -25,6 +37,9 @@ export interface ProfileOrder {
   reference: string;
   // Événement concerné (recherche dans « Mes commandes »).
   eventName?: string;
+  /** Pour l'affiche de l'événement et la date de l'événement sur la carte de commande. */
+  eventId?: string;
+  eventDateLabel?: string;
   amountLabel: string;
   dateLabel: string;
   ticketCountLabel: string;

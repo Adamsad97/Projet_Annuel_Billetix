@@ -9,6 +9,7 @@ import { listResaleListings, type ApiResaleListing } from "@/lib/api/resale";
 import { ApiError } from "@/lib/api/http-error";
 import { resaleNote } from "@/lib/constants/resale";
 import { cardClass } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { t } from "@/lib/i18n/translate";
 
 export default function RevendePage() {
@@ -43,7 +44,7 @@ export default function RevendePage() {
           </p>
         </div>
 
-        <p className="mb-8 inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-4 py-2 text-xs font-medium text-amber-300 ring-1 ring-inset ring-amber-500/25">
+        <p className="mb-8 mt-3 inline-flex items-center gap-2 rounded-full bg-hairline-1 px-4 py-2 text-xs font-medium text-ink-3 ring-1 ring-inset ring-hairline-3">
           🛡️ {t(resaleNote)}
         </p>
 
@@ -56,9 +57,16 @@ export default function RevendePage() {
         {listings === null ? (
           <p className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Chargement des annonces…")}</p>
         ) : listings.length === 0 ? (
-          <p className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>
-            {t("Aucun billet en revente pour le moment.")}
-          </p>
+          <div className={cardClass()}>
+            <EmptyState
+              icon="🔁"
+              title={t("Aucun billet en revente pour le moment.")}
+              description={t(
+                "Les billets remis en vente par d'autres acheteurs apparaîtront ici, toujours à leur prix initial.",
+              )}
+              action={{ href: "/evenements", label: t("Voir les événements") }}
+            />
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((listing) => (

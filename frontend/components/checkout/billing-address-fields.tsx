@@ -16,7 +16,7 @@ export function BillingAddressFields({ fieldClassName }: { fieldClassName: strin
   return (
     <>
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Adresse")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Adresse")}</span>
         <AddressAutocomplete
           name="address1"
           value={address1}
@@ -33,13 +33,13 @@ export function BillingAddressFields({ fieldClassName }: { fieldClassName: strin
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Complément d'adresse (facultatif)")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Complément d'adresse (facultatif)")}</span>
         <input type="text" name="address2" autoComplete="address-line2" className={fieldClassName} />
       </label>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_160px]">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Ville")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Ville")}</span>
           <input
             type="text"
             name="city"
@@ -50,7 +50,7 @@ export function BillingAddressFields({ fieldClassName }: { fieldClassName: strin
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">
+          <span className="text-sm font-medium text-ink-3">
             {t("Code postal")} <span className="font-normal text-ink-5">{t("(si applicable)")}</span>
           </span>
           <input
@@ -64,7 +64,7 @@ export function BillingAddressFields({ fieldClassName }: { fieldClassName: strin
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Pays")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Pays")}</span>
         <select
           name="country"
           value={country}

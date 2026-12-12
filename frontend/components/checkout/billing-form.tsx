@@ -107,7 +107,7 @@ export function BillingForm({
       <form key={user ? user.id : "anon"} onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Prénom")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Prénom")}</span>
             <input
               type="text"
               name="firstName"
@@ -117,7 +117,7 @@ export function BillingForm({
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Nom")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Nom")}</span>
             <input
               type="text"
               name="lastName"
@@ -129,7 +129,7 @@ export function BillingForm({
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Email")}</span>
           <input type="email" name="email" required defaultValue={user?.email ?? ""} className={fieldClassName} />
         </label>
 

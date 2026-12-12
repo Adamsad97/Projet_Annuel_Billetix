@@ -80,11 +80,11 @@ export function EditProfileForm() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Prénom")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Prénom")}</span>
           <span className={readOnlyClassName}>{user?.first_name ?? "—"}</span>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Nom")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Nom")}</span>
           <span className={readOnlyClassName}>{user?.last_name ?? "—"}</span>
         </div>
       </div>
@@ -96,7 +96,7 @@ export function EditProfileForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {ADDRESS_FIELDS.map(({ key, label, placeholder, wide }) => (
           <label key={key} className={`flex flex-col gap-1.5 ${wide ? "sm:col-span-2" : ""}`}>
-            <span className="text-sm font-medium text-accent/80">{label}</span>
+            <span className="text-sm font-medium text-ink-3">{label}</span>
             <input
               type="text"
               value={address?.[key] ?? ""}

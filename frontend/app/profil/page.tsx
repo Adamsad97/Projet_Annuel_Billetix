@@ -7,29 +7,24 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { ProfileHeader } from "@/components/profile/profile-header";
-import { Panel } from "@/components/profile/panel";
-import { TicketRow } from "@/components/profile/ticket-row";
-import { OrderRow } from "@/components/profile/order-row";
+import { NextEventCard, ProfileStats, QuickLinks, upcomingTickets } from "@/components/profile/buyer-dashboard";
 import { SecurityPanel } from "@/components/profile/security-panel";
 import { PersonalDataPanel } from "@/components/profile/personal-data-panel";
 import { getMyOrdersSynced, type ApiOrder } from "@/lib/api/orders";
-import { getMyTickets, getTicketsByOrder } from "@/lib/api/tickets";
-import { apiOrderToProfileOrder, apiTicketToProfileTicket } from "@/lib/mappers/profile-mappers";
-import type { ProfileOrder, ProfileTicket } from "@/lib/constants/profile";
+import { getMyTickets } from "@/lib/api/tickets";
+import { apiTicketToProfileTicket } from "@/lib/mappers/profile-mappers";
+import type { ProfileTicket } from "@/lib/constants/profile";
+import { useEventVisuals } from "@/lib/events/use-event-visuals";
 import { getAccessToken, getStoredUser } from "@/lib/auth/session";
 import { TwoFactorPromo } from "@/components/profile/two-factor-promo";
 import { effectiveRole, isAdminRole } from "@/lib/auth/preview";
 import { Alert } from "@/components/ui/alert";
 import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
-import { t } from "@/lib/i18n/translate";
-
-// Nombre de commandes récentes prises en compte pour les deux panneaux
-// (au-delà, "Tout voir →" mènera aux listes complètes une fois câblées).
-const RECENT_ORDERS_LIMIT = 5;
+import { msg, t } from "@/lib/i18n/translate";
 
 export default function ProfilPage() {
-  const [orders, setOrders] = useState<ProfileOrder[] | null>(null);
+  const [orders, setOrders] = useState<ApiOrder[] | null>(null);
   const [tickets, setTickets] = useState<ProfileTicket[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Un compte admin n'a ni billets ni commandes, sauf en mode aperçu acheteur.
@@ -58,20 +53,10 @@ export default function ProfilPage() {
 
     async function load() {
       try {
-        const apiOrders: ApiOrder[] = await getMyOrdersSynced();
-        const recent = [...apiOrders]
-          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-          .slice(0, RECENT_ORDERS_LIMIT);
-
-        const [ticketsByOrder, mine] = await Promise.all([
-          Promise.all(recent.map((order) => getTicketsByOrder(order.id).catch(() => []))),
-          getMyTickets(),
-        ]);
-
+        const [apiOrders, mine] = await Promise.all([getMyOrdersSynced(), getMyTickets()]);
         if (cancelled) return;
-
-        setOrders(recent.map((order, index) => apiOrderToProfileOrder(order, ticketsByOrder[index].length)));
-        setTickets(mine.tickets.map(apiTicketToProfileTicket).slice(0, 5));
+        setOrders(apiOrders);
+        setTickets(mine.tickets.map(apiTicketToProfileTicket));
       } catch {
         if (!cancelled) {
           setError(t("Impossible de charger vos commandes et billets pour le moment."));
@@ -85,8 +70,13 @@ export default function ProfilPage() {
     };
   }, []);
 
+  const upcoming = tickets ? upcomingTickets(tickets) : [];
+  const nextTicket = upcoming[0] ?? null;
+  const visuals = useEventVisuals([nextTicket?.eventId]);
+  const showBuyerDashboard = !isAdmin && !isAgent;
+
   return (
-    <PageShell width="4xl">
+    <PageShell width="5xl">
       <Link
         href={isAgent ? "/scan" : "/"}
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-link-hover"
@@ -94,7 +84,37 @@ export default function ProfilPage() {
         {isAgent ? t("← Contrôle des billets") : t("← Accueil")}
       </Link>
 
-      <ProfileHeader />
+      <ProfileHeader>
+        {showBuyerDashboard ? (
+          <ProfileStats
+            stats={[
+              { label: msg("Billets à venir"), value: tickets ? upcoming.length : null, href: "/profil/billets" },
+              {
+                label: msg("Billets utilisés"),
+                value: tickets ? tickets.filter((ticket) => ticket.status === "used").length : null,
+                href: "/profil/billets",
+              },
+              { label: msg("Commandes"), value: orders ? orders.length : null, href: "/profil/commandes" },
+            ]}
+          />
+        ) : null}
+      </ProfileHeader>
+
+      {showBuyerDashboard ? (
+        <div className="mb-8 flex flex-col gap-6">
+          {tickets === null ? (
+            <div className="h-56 animate-pulse rounded-3xl bg-hairline-1" />
+          ) : (
+            <NextEventCard
+              ticket={nextTicket}
+              visual={nextTicket?.eventId ? visuals[nextTicket.eventId] : undefined}
+              otherCount={Math.max(upcoming.length - 1, 0)}
+            />
+          )}
+          <QuickLinks />
+        </div>
+      ) : null}
+
       <TwoFactorPromo className="mb-8" />
 
       {isAgent ? (
@@ -152,52 +172,6 @@ export default function ProfilPage() {
 
       <div className="flex flex-col gap-6">
         {error ? <Alert>{error}</Alert> : null}
-
-        {isAdmin || isAgent ? null : (
-          <>
-            <Panel
-              icon="🎫"
-              title={t("Mes billets")}
-              action={
-                <Link
-                  href="/profil/billets"
-                  className="text-sm font-medium text-link transition-colors hover:text-link-hover"
-                >
-                  {t("Tout voir →")}
-                </Link>
-              }
-            >
-              {tickets === null ? (
-                <p className="px-5 py-4 text-sm text-ink-5">{t("Chargement…")}</p>
-              ) : tickets.length === 0 ? (
-                <p className="px-5 py-4 text-sm text-ink-5">{t("Aucun billet pour l'instant.")}</p>
-              ) : (
-                tickets.map((ticket) => <TicketRow key={ticket.id} ticket={ticket} />)
-              )}
-            </Panel>
-
-            <Panel
-              icon="📦"
-              title={t("Mes commandes récentes")}
-              action={
-                <Link
-                  href="/profil/commandes"
-                  className="text-sm font-medium text-link transition-colors hover:text-link-hover"
-                >
-                  {t("Tout voir →")}
-                </Link>
-              }
-            >
-              {orders === null ? (
-                <p className="px-5 py-4 text-sm text-ink-5">{t("Chargement…")}</p>
-              ) : orders.length === 0 ? (
-                <p className="px-5 py-4 text-sm text-ink-5">{t("Aucune commande pour l'instant.")}</p>
-              ) : (
-                orders.map((order) => <OrderRow key={order.reference} order={order} />)
-              )}
-            </Panel>
-          </>
-        )}
 
         <SecurityPanel />
 

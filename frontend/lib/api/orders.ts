@@ -56,6 +56,7 @@ export interface ApiOrder {
   billing_last_name: string;
   billing_email: string;
   payment_method: ApiPaymentMethod;
+  event_id: string;
   event_name: string | null;
   event_start_at: string | null;
   event_venue_name: string | null;

@@ -4,7 +4,7 @@
 // n'affichait ni le nom de l'utilisateur ni aucun moyen de se déconnecter.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/lib/auth/logout";
 import { getStoredUser } from "@/lib/auth/session";
@@ -12,13 +12,15 @@ import type { AuthUser } from "@/lib/api/auth";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { PreviewSwitcher } from "@/components/admin/preview-switcher";
-import { isAdminRole, isPreviewActive } from "@/lib/auth/preview";
+import { effectiveRole, isAdminRole, isPreviewActive } from "@/lib/auth/preview";
+import { Navbar } from "@/components/layout/navbar";
 import { buttonClass } from "@/components/ui/button";
 import { LanguageSelect } from "@/components/layout/language-select";
 import { useT } from "@/lib/i18n/provider";
 
 export function AuthHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const t = useT();
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
 
@@ -33,6 +35,9 @@ export function AuthHeader() {
     setUser(null);
     router.push("/");
   }
+
+  // Un acheteur garde la navigation du site public (Événements, Revente, Mes billets…).
+  if (user && effectiveRole(user) === "BUYER") return <Navbar active={pathname} />;
 
   // Le logo mène à l'accueil, sauf pour un agent.
   const isAgent = user?.role === "AGENT";

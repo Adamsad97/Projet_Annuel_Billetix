@@ -63,7 +63,7 @@ export function ResaleCard({ listing }: { listing: ApiResaleListing }) {
           ) : (
             <Link
               href={`/revente/${listing.id}`}
-              className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
             >
               {t("Acheter")}
             </Link>

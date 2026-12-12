@@ -134,7 +134,7 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
             type="checkbox"
             checked={understood}
             onChange={(event) => setUnderstood(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
           />
           <span>
             {t("Je comprends que le transfert est")} <strong>{t("immédiat et définitif")}</strong>{" "}
@@ -147,7 +147,7 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
             type="button"
             onClick={confirm}
             disabled={!understood || submitting}
-            className="w-full rounded-full bg-blue-700 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? t("Transfert…") : t("Offrir le billet")}
           </button>
@@ -225,7 +225,7 @@ export function GiftForm({ ticket }: { ticket: TicketDetail }) {
 
       <button
         type="submit"
-        className="mt-5 w-full rounded-full bg-blue-700 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        className="mt-5 w-full rounded-full bg-brand py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
       >
         {t("Continuer")}
       </button>

@@ -7,7 +7,8 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { FilterPills } from "@/components/admin/filter-pills";
 import { SearchField } from "@/components/ui/search-field";
 import { GivenTicketRow } from "@/components/profile/given-ticket-row";
-import { TicketRow } from "@/components/profile/ticket-row";
+import { TicketCard } from "@/components/profile/ticket-card";
+import { useEventVisuals } from "@/lib/events/use-event-visuals";
 import { ResoldTicketRow } from "@/components/profile/resold-ticket-row";
 import { WithdrawnTicketRow } from "@/components/profile/withdrawn-ticket-row";
 import { getMyTickets, type ApiGivenTicket, type ApiResoldTicket, type ApiWithdrawnTicket } from "@/lib/api/tickets";
@@ -15,6 +16,7 @@ import { matchesSearch } from "@/lib/format/search";
 import { apiTicketToProfileTicket } from "@/lib/mappers/profile-mappers";
 import type { ProfileTicket, TicketStatus } from "@/lib/constants/profile";
 import { cardClass } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { t, msg } from "@/lib/i18n/translate";
 import { Pagination } from "@/components/ui/pagination";
 import { useClientPagination } from "@/lib/pagination/use-pagination";
@@ -64,11 +66,22 @@ export function TicketsExplorer() {
   const searchedWithdrawn = withdrawn.filter((item) => matchesSearch(search, item.event_name, item.ticket_reference));
   const searchedResold = resold.filter((item) => matchesSearch(search, item.event_name, item.ticket_reference));
 
+  // Billets valides d'abord (le plus proche en tête), puis les autres du plus récent au plus ancien.
   const filtered = useMemo(() => {
     if (status === "given" || status === "resold") return [];
-    if (status === "all") return searchedTickets;
-    return searchedTickets.filter((ticket) => ticket.status === (status as TicketStatus));
+    const matching =
+      status === "all"
+        ? searchedTickets
+        : searchedTickets.filter((ticket) => ticket.status === (status as TicketStatus));
+    const startOf = (ticket: ProfileTicket) => (ticket.startAt ? new Date(ticket.startAt).getTime() : 0);
+    return [...matching].sort((first, second) => {
+      const firstValid = first.status === "valid";
+      const secondValid = second.status === "valid";
+      if (firstValid !== secondValid) return firstValid ? -1 : 1;
+      return firstValid ? startOf(first) - startOf(second) : startOf(second) - startOf(first);
+    });
   }, [status, searchedTickets]);
+  const visuals = useEventVisuals(filtered.map((ticket) => ticket.eventId));
 
   const showGiven = status === "given" || status === "all";
   const showResold = status === "resold" || status === "all";
@@ -79,8 +92,12 @@ export function TicketsExplorer() {
 
   // Billets actifs, offerts, retirés et revendus : une seule suite de lignes, découpée en pages
   // de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si le filtre ou la recherche change.
-  const ticketRows: ReactElement[] = [
-    ...filtered.map((ticket) => <TicketRow key={`ticket-${ticket.id}`} ticket={ticket} />),
+  const ticketCards: ReactElement[] = filtered.map((ticket) => (
+    <li key={`ticket-${ticket.id}`}>
+      <TicketCard ticket={ticket} visual={ticket.eventId ? visuals[ticket.eventId] : undefined} />
+    </li>
+  ));
+  const historyRows: ReactElement[] = [
     ...(showGiven
       ? searchedGiven.map((item) => (
           <GivenTicketRow
@@ -95,7 +112,7 @@ export function TicketsExplorer() {
       : []),
     ...(showResold ? searchedResold.map((item) => <ResoldTicketRow key={`resold-${item.id}`} item={item} />) : []),
   ];
-  const { pageItems, page, pageCount, setPage } = useClientPagination(ticketRows, `${status}|${search}`);
+  const { pageItems, page, pageCount, setPage } = useClientPagination(ticketCards, `${status}|${search}`);
 
   const byStatus = (value: TicketStatus) => searchedTickets.filter((ticket) => ticket.status === value).length;
   const filterOptions = filters.map((filter) => ({
@@ -122,21 +139,39 @@ export function TicketsExplorer() {
         />
       </div>
 
-      <div className={cardClass("overflow-hidden")}>
-        {tickets === null ? (
+      {tickets === null ? (
+        <div className={cardClass()}>
           <p className="px-5 py-4 text-sm text-ink-5">{error ?? t("Chargement…")}</p>
-        ) : isEmpty ? (
-          <p className="px-5 py-4 text-sm text-ink-5">
-            {search.trim()
-              ? t("Aucun billet ne correspond à votre recherche.")
-              : t("Aucun billet dans cette catégorie.")}
-          </p>
-        ) : (
-          pageItems
-        )}
-      </div>
+        </div>
+      ) : isEmpty ? (
+        <div className={cardClass()}>
+          <EmptyState
+            icon="🎫"
+            title={
+              search.trim()
+                ? t("Aucun billet ne correspond à votre recherche.")
+                : t("Aucun billet dans cette catégorie.")
+            }
+            action={search.trim() ? undefined : { href: "/evenements", label: t("Trouver un événement") }}
+          />
+        </div>
+      ) : (
+        <>
+          {pageItems.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{pageItems}</ul>
+          ) : null}
+          <Pagination page={page} pageCount={pageCount} onChange={setPage} />
 
-      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
+          {historyRows.length > 0 ? (
+            <section className="mt-4">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-5">
+                {t("Transferts et reventes")}
+              </h2>
+              <div className={cardClass("overflow-hidden")}>{historyRows}</div>
+            </section>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
