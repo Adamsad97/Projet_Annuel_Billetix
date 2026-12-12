@@ -531,6 +531,27 @@ export class EventController {
     );
   }
 
+  /** Tendance quotidienne des ventes de l'organisateur connecté, limitée à ses propres événements. */
+  @Get("me/sales-trend")
+  @Roles("ORGANIZER", "ADMIN")
+  @ApiOperation({ summary: "Tendance ventes/billets/CA par jour sur les événements de l'organisateur" })
+  async mySalesTrend(@CurrentUser() user: JwtPayload, @Query("from") from?: string, @Query("to") to?: string) {
+    const events = (await firstValueFrom(
+      this.eventClient.send("event.list_by_organizer", { organizer_id: user.sub }),
+    )) as Array<{ id: string }>;
+    if (events.length === 0) return [];
+
+    const toDate = to ? new Date(to) : new Date();
+    const fromDate = from ? new Date(from) : new Date(toDate.getTime() - 29 * 24 * 60 * 60 * 1000);
+    return firstValueFrom(
+      this.orderClient.send("order.get_sales_trend", {
+        from: fromDate.toISOString(),
+        to: toDate.toISOString(),
+        event_ids: events.map((event) => event.id),
+      }),
+    );
+  }
+
   @Get("me/dashboard")
   // ADMIN : lecture seule pour le mode aperçu du back-office (il ne voit
   // que ses propres données de ce rôle, c'est-à-dire aucune).

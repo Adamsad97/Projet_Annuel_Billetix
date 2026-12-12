@@ -102,7 +102,7 @@ export class OrderController {
 
   @MessagePattern('order.get_sales_trend')
   getSalesTrend(@Payload() data: SalesTrendPayload) {
-    return this.orderService.getSalesTrend(new Date(data.from), new Date(data.to));
+    return this.orderService.getSalesTrend(new Date(data.from), new Date(data.to), data.event_ids);
   }
 
   @MessagePattern('order.get_recent_refund_count')

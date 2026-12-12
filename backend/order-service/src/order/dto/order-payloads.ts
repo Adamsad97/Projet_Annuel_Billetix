@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 /** Messages internes d'order-service, chaque identifiant vérifié ici. */
 export class IdPayload {
@@ -28,6 +28,8 @@ export class ReleaseReservationPayload {
 export class SalesTrendPayload {
   @IsDateString() from: string;
   @IsDateString() to: string;
+  /** Limite la tendance à ces événements (espace organisateur) ; absent = toute la plateforme (admin). */
+  @IsOptional() @IsArray() @IsString({ each: true }) event_ids?: string[];
 }
 
 export class RecentRefundsPayload {
