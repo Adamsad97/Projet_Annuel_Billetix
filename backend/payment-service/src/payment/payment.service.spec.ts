@@ -275,6 +275,69 @@ describe('PaymentService', () => {
     });
   });
 
+  describe('refund — part retenue par la plateforme (revente)', () => {
+    const paidPayment = {
+      id: 'pay-1',
+      order_id: 'order-1',
+      amount: 100,
+      provider: PaymentProvider.STRIPE,
+      provider_payment_id: 'pi_123',
+      status: PaymentStatus.PAID,
+      refunded_amount: null,
+      retained_amount: 0,
+    };
+
+    it('rembourse 75 % du billet revendu, retient le reste et réduit le reversement du prix entier', async () => {
+      refundQueryBuilder.getOne.mockResolvedValue({ ...paidPayment });
+
+      const result = await service.refund('order-1', 3000, 1000); // billet à 40 € : 30 € rendus, 10 € retenus
+
+      expect(stripeProvider.refund).toHaveBeenCalledWith('pi_123', 3000);
+      expect(result.refunded_amount).toBe(30);
+      expect(result.retained_amount).toBe(10);
+      expect(result.status).toBe(PaymentStatus.PARTIALLY_REFUNDED);
+      expect(payoutService.recalculateForRefund).toHaveBeenCalledWith('order-1', 40, 100);
+    });
+
+    it("un remboursement intégral ultérieur (annulation de l'événement) ne rend jamais la part retenue", async () => {
+      refundQueryBuilder.getOne.mockResolvedValue({
+        ...paidPayment,
+        status: PaymentStatus.PARTIALLY_REFUNDED,
+        refunded_amount: 30,
+        retained_amount: 10,
+      });
+
+      const result = await service.refund('order-1');
+
+      expect(stripeProvider.refund).toHaveBeenCalledWith('pi_123', 6000);
+      expect(result.refunded_amount).toBe(90);
+      expect(result.status).toBe(PaymentStatus.REFUNDED);
+    });
+
+    it("à 0 % remboursé, rien n'est demandé à Stripe et tout le prix est retenu", async () => {
+      refundQueryBuilder.getOne.mockResolvedValue({ ...paidPayment });
+
+      const result = await service.refund('order-1', 0, 4000);
+
+      expect(stripeProvider.refund).not.toHaveBeenCalled();
+      expect(result.retained_amount).toBe(40);
+      expect(payoutService.recalculateForRefund).toHaveBeenCalledWith('order-1', 40, 100);
+    });
+
+    it('refuse une demande sans aucun montant à rendre ni à retenir', async () => {
+      refundQueryBuilder.getOne.mockResolvedValue({ ...paidPayment });
+
+      await expect(service.refund('order-1', 0, 0)).rejects.toThrow(RpcException);
+    });
+
+    it('refuse un remboursement et une retenue qui dépassent ensemble le solde', async () => {
+      refundQueryBuilder.getOne.mockResolvedValue({ ...paidPayment, refunded_amount: 70 });
+
+      await expect(service.refund('order-1', 2500, 1000)).rejects.toThrow(RpcException);
+      expect(stripeProvider.refund).not.toHaveBeenCalled();
+    });
+  });
+
   describe('markFailed — échec de paiement (payment_intent.payment_failed)', () => {
     it('marque le paiement FAILED avec le motif fourni par Stripe', async () => {
       repo.findOne.mockResolvedValue({ id: 'pay-1', order_id: 'order-1', status: PaymentStatus.PENDING });
