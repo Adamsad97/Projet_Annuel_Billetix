@@ -4,6 +4,7 @@ const SIZES = {
   sm: "h-10 w-10 text-sm",
   md: "h-14 w-14 text-lg",
   lg: "h-16 w-16 text-xl",
+  xl: "h-24 w-24 text-3xl",
 } as const;
 
 export function initialsOf(firstName?: string | null, lastName?: string | null, fallback = "?"): string {
@@ -23,7 +24,7 @@ export function Avatar({
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-white ${SIZES[size]}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-amber-500 font-bold text-white shadow-md shadow-brand/25 ring-2 ring-white/10 ${SIZES[size]}`}
     >
       {initialsOf(firstName, lastName)}
     </div>

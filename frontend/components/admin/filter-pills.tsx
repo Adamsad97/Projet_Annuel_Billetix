@@ -22,7 +22,7 @@ export function FilterPills({
             onClick={() => onChange(option.id)}
             className={
               isActive
-                ? "rounded-full bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white"
+                ? "rounded-full bg-ink-1 px-3.5 py-1.5 text-sm font-semibold text-page shadow-sm"
                 : "rounded-full bg-hairline-1 px-3.5 py-1.5 text-sm font-medium text-ink-3 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2 hover:text-ink-1"
             }
           >

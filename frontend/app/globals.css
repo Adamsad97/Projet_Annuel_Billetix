@@ -28,6 +28,8 @@
 
   /* Couleur de marque du logo, identique en clair et en sombre. */
   --color-brand: #e8532b;
+  /* Survol des actions principales (marque assombrie). */
+  --color-brand-hover: #cf4220;
 
   /* États (saisie, indicateurs), plus foncés en clair pour rester lisibles. */
   --color-success: #34d399;
