@@ -16,12 +16,7 @@ export class TicketResaleService {
     private readonly platformConfig: PlatformConfigCache,
   ) {}
 
-  async requestResale(data: {
-    ticket_id: string;
-    buyer_id: string;
-    original_order_id: string;
-    resale_price: number;
-  }): Promise<TicketResale> {
+  async requestResale(data: { ticket_id: string; buyer_id: string }): Promise<TicketResale> {
     const ticket = await this.ticketService.getById(data.ticket_id);
 
     if (ticket.buyer_id !== data.buyer_id) {
@@ -32,13 +27,10 @@ export class TicketResaleService {
       throw new RpcException({ statusCode: 400, message: 'L\'événement est déjà passé' });
     }
 
-    // Prix de revente plafonné à la valeur faciale, vérifié côté serveur.
+    // Le nouvel acheteur paie toujours le prix initial du billet ; la part retenue ne touche que le vendeur.
     const faceValue = Number(ticket.unit_price_ttc);
-    if (!(data.resale_price > 0) || data.resale_price > faceValue) {
-      throw new RpcException({
-        statusCode: 400,
-        message: `Le prix de revente doit être compris entre 0,01 € et la valeur faciale du billet (${faceValue.toFixed(2)} €)`,
-      });
+    if (!(faceValue > 0)) {
+      throw new RpcException({ statusCode: 400, message: 'Un billet gratuit ne peut pas être revendu' });
     }
 
     // Vérifier qu'il n'y a pas déjà un listing actif pour ce billet
@@ -54,9 +46,10 @@ export class TicketResaleService {
     return this.repo.save(
       this.repo.create({
         ticket_id: data.ticket_id,
-        original_order_id: data.original_order_id,
+        // Commande remboursée au vendeur : celle du billet, jamais une commande fournie par le client.
+        original_order_id: ticket.order_id,
         original_buyer_id: data.buyer_id,
-        resale_price: data.resale_price,
+        resale_price: faceValue,
         event_id: ticket.event_id,
         event_start_at: ticket.event_start_at,
         ticket_category_id: ticket.ticket_category_id,

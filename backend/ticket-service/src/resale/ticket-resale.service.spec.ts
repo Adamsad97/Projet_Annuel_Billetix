@@ -58,10 +58,11 @@ describe('TicketResaleService — réservation atomique (anti double-achat)', ()
     service = module.get(TicketResaleService);
   });
 
-  describe('requestResale — plafonnement du prix (pas de revente à profit, cf. FAQ)', () => {
+  describe('requestResale — prix initial imposé, commande lue sur le billet', () => {
     const validTicket = {
       id: 'ticket-1',
       buyer_id: 'buyer-1',
+      order_id: 'order-du-billet',
       event_id: 'event-1',
       event_start_at: new Date(Date.now() + 86_400_000),
       ticket_category_id: 'cat-1',
@@ -70,62 +71,47 @@ describe('TicketResaleService — réservation atomique (anti double-achat)', ()
       unit_price_ttc: '50.00',
     };
 
-    it('rejette un prix de revente supérieur à la valeur faciale du billet', async () => {
+    it("met en vente au prix initial du billet et rattache le remboursement à la commande du billet", async () => {
       ticketService.getById.mockResolvedValue(validTicket);
       repo.findOne.mockResolvedValue(undefined);
 
-      await expect(
-        service.requestResale({
-          ticket_id: 'ticket-1',
-          buyer_id: 'buyer-1',
-          original_order_id: 'order-1',
-          resale_price: 60,
-        }),
-      ).rejects.toThrow(RpcException);
-      expect(ticketService.markForResale).not.toHaveBeenCalled();
+      await service.requestResale({ ticket_id: 'ticket-1', buyer_id: 'buyer-1' });
+
+      expect(ticketService.markForResale).toHaveBeenCalledWith('ticket-1');
+      expect(repo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ resale_price: 50, original_order_id: 'order-du-billet' }),
+      );
     });
 
-    it('rejette un prix de revente nul ou négatif', async () => {
-      ticketService.getById.mockResolvedValue(validTicket);
-      repo.findOne.mockResolvedValue(undefined);
-
-      await expect(
-        service.requestResale({
-          ticket_id: 'ticket-1',
-          buyer_id: 'buyer-1',
-          original_order_id: 'order-1',
-          resale_price: 0,
-        }),
-      ).rejects.toThrow(RpcException);
-    });
-
-    it('accepte un prix de revente égal ou inférieur à la valeur faciale', async () => {
+    it('ignore tout prix ou commande envoyés par le client', async () => {
       ticketService.getById.mockResolvedValue(validTicket);
       repo.findOne.mockResolvedValue(undefined);
 
       await service.requestResale({
         ticket_id: 'ticket-1',
         buyer_id: 'buyer-1',
-        original_order_id: 'order-1',
-        resale_price: 50,
-      });
+        resale_price: 1,
+        original_order_id: 'autre-commande',
+      } as unknown as { ticket_id: string; buyer_id: string });
 
-      expect(ticketService.markForResale).toHaveBeenCalledWith('ticket-1');
       expect(repo.save).toHaveBeenCalledWith(
-        expect.objectContaining({ resale_price: 50 }),
+        expect.objectContaining({ resale_price: 50, original_order_id: 'order-du-billet' }),
       );
+    });
+
+    it('refuse de revendre un billet gratuit', async () => {
+      ticketService.getById.mockResolvedValue({ ...validTicket, unit_price_ttc: '0.00' });
+      repo.findOne.mockResolvedValue(undefined);
+
+      await expect(service.requestResale({ ticket_id: 'ticket-1', buyer_id: 'buyer-1' })).rejects.toThrow(RpcException);
+      expect(ticketService.markForResale).not.toHaveBeenCalled();
     });
 
     it("rejette si le billet n'appartient pas à l'acheteur", async () => {
       ticketService.getById.mockResolvedValue(validTicket);
 
       await expect(
-        service.requestResale({
-          ticket_id: 'ticket-1',
-          buyer_id: 'un-autre-acheteur',
-          original_order_id: 'order-1',
-          resale_price: 20,
-        }),
+        service.requestResale({ ticket_id: 'ticket-1', buyer_id: 'un-autre-acheteur' }),
       ).rejects.toThrow(RpcException);
     });
   });
