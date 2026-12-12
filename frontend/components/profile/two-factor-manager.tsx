@@ -93,7 +93,7 @@ export function TwoFactorManager() {
       <div className={cardClass("p-6")}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold text-ink-1">{t("Authentification 2FA")}</h1>
+            <h2 className="text-lg font-bold text-ink-1">{t("Authentification 2FA")}</h2>
             <p className="mt-1 text-sm text-ink-5">{t("Via application TOTP (Google Authenticator)")}</p>
           </div>
           <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
@@ -118,7 +118,7 @@ export function TwoFactorManager() {
   if (step === "disabling") {
     return (
       <div className={cardClass("p-6")}>
-        <h1 className="text-lg font-bold text-ink-1">{t("Désactiver la 2FA")}</h1>
+        <h2 className="text-lg font-bold text-ink-1">{t("Désactiver la 2FA")}</h2>
         <p className="mt-1 text-sm text-ink-5">
           {t("Saisissez un code de votre application TOTP (ou un code de secours) pour confirmer.")}
         </p>
@@ -164,7 +164,7 @@ export function TwoFactorManager() {
         <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-2xl">
           ✓
         </div>
-        <h1 className="text-center text-lg font-bold text-ink-1">{t("2FA activée")}</h1>
+        <h2 className="text-center text-lg font-bold text-ink-1">{t("2FA activée")}</h2>
         <p className="mt-1 text-center text-sm text-amber-300">
           {t("⚠️ Notez ces codes de secours maintenant — ils ne seront plus jamais réaffichés.")}
         </p>
@@ -189,7 +189,7 @@ export function TwoFactorManager() {
   if (step === "setup" && setupData) {
     return (
       <div className={cardClass("p-6")}>
-        <h1 className="text-lg font-bold text-ink-1">{t("Activer la 2FA")}</h1>
+        <h2 className="text-lg font-bold text-ink-1">{t("Activer la 2FA")}</h2>
         <p className="mt-1 text-sm text-ink-5">
           {t("Scannez ce code avec Google Authenticator ou une app TOTP équivalente.")}
         </p>
@@ -231,14 +231,39 @@ export function TwoFactorManager() {
 
   // step === "off"
   return (
-    <div className={cardClass("p-6 text-center")}>
-      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-2xl">
-        ⚠️
+    <div className={cardClass("relative overflow-hidden p-7 text-center")}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-brand/20 blur-3xl"
+      />
+      <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-amber-500 text-3xl shadow-lg shadow-brand/30">
+        🛡️
       </div>
-      <h1 className="text-lg font-bold text-ink-1">{t("2FA désactivée")}</h1>
-      <p className="mt-1 text-sm text-ink-5">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-400 ring-1 ring-inset ring-amber-500/30">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+        {t("Désactivée")}
+      </span>
+      <h2 className="mt-3 text-xl font-bold text-ink-1">{t("Protégez votre compte en 1 minute")}</h2>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-ink-5">
         {t("Votre compte est moins protégé sans authentification à deux facteurs.")}
       </p>
+      <ul className="mx-auto mt-5 flex max-w-sm flex-col gap-2.5 text-left text-sm text-ink-3">
+        {[
+          t("Un code de votre application d'authentification à chaque connexion"),
+          t("Vos billets restent inaccessibles même si votre mot de passe fuite"),
+          t("Désactivable à tout moment depuis cette page"),
+        ].map((benefit) => (
+          <li key={benefit} className="flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs text-emerald-400"
+            >
+              ✓
+            </span>
+            {benefit}
+          </li>
+        ))}
+      </ul>
       {error ? <p className="mt-3 text-xs text-red-300">{error}</p> : null}
       <button
         type="button"
@@ -246,7 +271,7 @@ export function TwoFactorManager() {
         disabled={submitting}
         className={buttonClass(
           "primary",
-          "mt-4 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+          "mt-6 w-full rounded-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
         )}
       >
         {submitting ? t("Chargement…") : t("Activer la 2FA")}

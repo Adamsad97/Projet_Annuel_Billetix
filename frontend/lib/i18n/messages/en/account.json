@@ -304,5 +304,11 @@
   "Billet précédent": "Previous ticket",
   "Billet suivant": "Next ticket",
   "Billet {position} sur {total}": "Ticket {position} of {total}",
-  "Billet {position}": "Ticket {position}"
+  "Billet {position}": "Ticket {position}",
+  "Un code à usage unique protège l'accès à votre compte et à vos billets.": "A one-time code protects access to your account and your tickets.",
+  "Désactivée": "Disabled",
+  "Protégez votre compte en 1 minute": "Protect your account in 1 minute",
+  "Un code de votre application d'authentification à chaque connexion": "A code from your authenticator app at each sign-in",
+  "Vos billets restent inaccessibles même si votre mot de passe fuite": "Your tickets stay out of reach even if your password leaks",
+  "Désactivable à tout moment depuis cette page": "Can be turned off at any time from this page"
 }

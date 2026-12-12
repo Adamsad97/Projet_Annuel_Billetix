@@ -9,7 +9,7 @@ export default async function EditProfilePage() {
     <PageShell width="md">
       <BackLink href="/profil">{t("Profil")}</BackLink>
 
-      <h1 className="mb-6 text-xl font-bold text-ink-1">{t("Modifier mon profil")}</h1>
+      <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-ink-1">{t("Modifier mon profil")}</h1>
 
       <EditProfileForm />
     </PageShell>
