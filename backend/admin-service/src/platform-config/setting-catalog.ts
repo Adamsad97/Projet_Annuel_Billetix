@@ -94,6 +94,11 @@ export const SETTING_SECTIONS: SettingSection[] = [
     super_admin_only: true,
     keys: ['platform_legal_name', 'platform_siret', 'platform_vat_number', 'platform_address', 'platform_iban', 'platform_bic'],
   },
+  {
+    id: 'display',
+    super_admin_only: false,
+    keys: ['list_page_size'],
+  },
 ];
 
 const SECTION_BY_KEY = new Map(
@@ -110,10 +115,17 @@ export function sectionOf(key: string): { id: string; super_admin_only: boolean 
 export const IP_RETENTION_MIN_DAYS = 30;
 export const IP_RETENTION_MAX_DAYS = 365;
 
+/** Éléments par page des listes : au moins un, et pas au point de retrouver un affichage sans fin. */
+export const LIST_PAGE_SIZE_MIN = 1;
+export const LIST_PAGE_SIZE_MAX = 50;
+
 export function numericBoundsError(key: string, value: number): string | null {
   if (value < 0) return 'la valeur ne peut pas être négative';
   if (key.endsWith('_percent') && value > 100) return 'pourcentage attendu entre 0 et 100';
   if (key === 'magic_link_ttl_minutes' && value > 60) return 'un lien de connexion ne doit pas rester valable plus de 60 minutes';
+  if (key === 'list_page_size' && (!Number.isInteger(value) || value < LIST_PAGE_SIZE_MIN || value > LIST_PAGE_SIZE_MAX)) {
+    return `nombre entier entre ${LIST_PAGE_SIZE_MIN} et ${LIST_PAGE_SIZE_MAX} attendu`;
+  }
   if (key === 'ip_retention_days') {
     if (!Number.isInteger(value) || value < IP_RETENTION_MIN_DAYS) return `nombre entier de jours attendu, ${IP_RETENTION_MIN_DAYS} au minimum (enquête sur un incident)`;
     if (value > IP_RETENTION_MAX_DAYS) return `${IP_RETENTION_MAX_DAYS} jours au maximum : la CNIL recommande de 6 mois à 1 an`;
