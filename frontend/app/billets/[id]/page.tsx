@@ -6,6 +6,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { TicketVisual } from "@/components/tickets/ticket-visual";
+import { SiblingTicketsNav } from "@/components/tickets/sibling-tickets-nav";
 import { ResaleManagePanel } from "@/components/tickets/resale-manage-panel";
 import { getTicket } from "@/lib/api/tickets";
 import { downloadInvoice, getOrder } from "@/lib/api/orders";
@@ -27,13 +28,17 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [ticket, setTicket] = useState<TicketDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  // Événement du billet : navigation entre les billets détenus pour ce même événement.
+  const [eventId, setEventId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     function load() {
       getTicket(id)
         .then((apiTicket) => {
-          if (!cancelled) setTicket(apiTicketToDetail(apiTicket));
+          if (cancelled) return;
+          setTicket(apiTicketToDetail(apiTicket));
+          setEventId(apiTicket.event_id);
         })
         .catch((err) => {
           if (cancelled) return;
@@ -96,6 +101,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
               })}
             </p>
           ) : null}
+          {eventId ? <SiblingTicketsNav ticketId={id} eventId={eventId} /> : null}
           <TicketVisual ticket={ticket} />
 
           <div className="mt-6 flex flex-col gap-3">

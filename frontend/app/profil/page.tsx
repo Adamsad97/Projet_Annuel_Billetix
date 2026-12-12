@@ -108,7 +108,8 @@ export default function ProfilPage() {
             <NextEventCard
               ticket={nextTicket}
               visual={nextTicket?.eventId ? visuals[nextTicket.eventId] : undefined}
-              otherCount={Math.max(upcoming.length - 1, 0)}
+              otherCount={new Set(upcoming.map((ticket) => ticket.eventId)).size - 1}
+              ticketCount={upcoming.filter((ticket) => ticket.eventId === nextTicket?.eventId).length}
             />
           )}
           <QuickLinks />

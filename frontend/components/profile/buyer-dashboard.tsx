@@ -56,10 +56,14 @@ export function NextEventCard({
   ticket,
   visual,
   otherCount,
+  ticketCount = 1,
 }: {
   ticket: ProfileTicket | null;
   visual?: EventVisual;
+  /** Autres événements à venir (lien vers « Mes billets »). */
   otherCount: number;
+  /** Billets détenus pour cet événement. */
+  ticketCount?: number;
 }) {
   if (!ticket) {
     return (
@@ -123,7 +127,7 @@ export function NextEventCard({
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link href={`/billets/${ticket.id}`} className={buttonClass("primary", "rounded-full px-5 py-2.5 text-sm")}>
-              {t("Voir mon billet")}
+              {ticketCount > 1 ? t("Voir mes {count} billets", { count: ticketCount }) : t("Voir mon billet")}
             </Link>
             {otherCount > 0 ? (
               <Link
@@ -131,8 +135,8 @@ export function NextEventCard({
                 className="rounded-full px-4 py-2.5 text-sm font-medium text-white/80 ring-1 ring-inset ring-white/25 transition-colors hover:bg-white/10 hover:text-white"
               >
                 {otherCount > 1
-                  ? t("+ {count} autres billets à venir", { count: otherCount })
-                  : t("+ {count} autre billet à venir", { count: otherCount })}
+                  ? t("+ {count} autres événements à venir", { count: otherCount })
+                  : t("+ {count} autre événement à venir", { count: otherCount })}
               </Link>
             ) : null}
           </div>
