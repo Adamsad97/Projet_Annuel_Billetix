@@ -18,6 +18,7 @@ import { PaymentModule } from "./payment/payment.module";
 import { TicketModule } from "./ticket/ticket.module";
 import { UserModule } from "./user/user.module";
 import { HealthModule } from "./health/health.module";
+import { PlatformModule } from "./platform/platform.module";
 import { JwtGuard } from "./common/guards/jwt.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
 import { validateEnvironment } from "./common/config/env.validation";
@@ -63,6 +64,7 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
     AdminModule,
     UploadModule,
     HealthModule,
+    PlatformModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
