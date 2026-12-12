@@ -183,6 +183,11 @@ export const FIELDS: Record<string, FieldMeta> = {
     help: msg("0 désactive le don de billets"),
   },
   ticket_transfer_cutoff_hours: { label: msg("Fermeture des transferts"), unit: msg("heures avant l'événement") },
+  resale_seller_refund_percent: {
+    label: msg("Remboursement du vendeur d'un billet revendu"),
+    unit: msg("% du prix de revente"),
+    help: msg("La plateforme conserve le reste pour dissuader les reventes"),
+  },
   resale_reservation_minutes: {
     label: msg("Réservation d'un billet en revente"),
     unit: msg("minutes"),

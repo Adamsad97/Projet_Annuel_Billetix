@@ -1,8 +1,11 @@
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { fetchPublicSettings, readBoundedNumber } from "@/lib/api/platform-settings";
 import { getT } from "@/lib/i18n/server";
 
 export default async function CguPage() {
   const t = await getT();
+  // Part rendue au vendeur, réglée par l'admin : la page affiche toujours la valeur en vigueur.
+  const sellerRefundPercent = readBoundedNumber((await fetchPublicSettings())?.resale_seller_refund_percent, 0, 100);
   return (
     <LegalPage
       title={t("Conditions générales d'utilisation")}
@@ -46,6 +49,16 @@ export default async function CguPage() {
           {t(
             "La revente de billets entre utilisateurs est autorisée exclusivement via la marketplace BilleTix, au prix facial d'origine. Toute revente à profit est interdite.",
           )}
+        </p>
+        <p>
+          {sellerRefundPercent === null
+            ? t(
+                "Un billet revendu n'est pas remboursé en intégralité : une fois le billet vendu, le vendeur est remboursé d'une part du prix de revente fixée par BilleTix, et BilleTix conserve le reste afin de dissuader les reventes. Le montant exact est affiché avant toute mise en revente.",
+              )
+            : t(
+                "Un billet revendu n'est pas remboursé en intégralité : une fois le billet vendu, le vendeur est remboursé de {percent} % du prix de revente, et BilleTix conserve le reste afin de dissuader les reventes. Le montant exact est affiché avant toute mise en revente.",
+                { percent: sellerRefundPercent },
+              )}
         </p>
       </LegalSection>
 

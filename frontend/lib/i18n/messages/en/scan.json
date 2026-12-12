@@ -43,5 +43,10 @@
   "Événement indisponible": "Event unavailable",
   "L'administration a retiré l'événement : les entrées sont bloquées.": "The administration has removed the event: entries are blocked.",
   "Événement pas encore publié": "Event not published yet",
-  "Aucun billet n'est encore vendu : rien à contrôler pour l'instant.": "No tickets sold yet: nothing to check for now."
+  "Aucun billet n'est encore vendu : rien à contrôler pour l'instant.": "No tickets sold yet: nothing to check for now.",
+  "Il apparaît maintenant sur la marketplace.": "It now appears on the marketplace.",
+  "Il apparaît maintenant sur la marketplace, réservé {minutes} minutes à chaque acheteur intéressé.": "It now appears on the marketplace, held for {minutes} minutes for each interested buyer.",
+  "Vous serez remboursé de": "You will be refunded",
+  "Seuls {percent} % du prix de revente vous sont remboursés une fois le billet vendu : BilleTix conserve le reste pour limiter les reventes.": "Only {percent}% of the resale price is refunded to you once the ticket is sold: BilleTix keeps the rest to limit resales.",
+  "En savoir plus": "Learn more"
 }

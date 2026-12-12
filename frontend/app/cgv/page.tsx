@@ -80,7 +80,7 @@ export default async function CgvPage() {
       <LegalSection title={t("8. Revente et transfert")}>
         <p>
           {t(
-            "Un billet peut être revendu uniquement sur la bourse de revente BilleTix, à un prix ne dépassant pas sa valeur faciale, ou transféré gratuitement à un proche jusqu'à un délai avant l'événement. Le billet d'origine est alors annulé et un nouveau QR code est émis.",
+            "Un billet peut être revendu uniquement sur la bourse de revente BilleTix, à un prix ne dépassant pas sa valeur faciale, ou transféré gratuitement à un proche jusqu'à un délai avant l'événement. Le billet d'origine est alors annulé et un nouveau QR code est émis. Un billet revendu n'est remboursé au vendeur qu'en partie, selon les conditions générales d'utilisation.",
           )}
         </p>
       </LegalSection>

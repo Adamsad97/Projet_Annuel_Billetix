@@ -1,20 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { apiGet } from "@/lib/api/client";
+import { loadPublicSettings } from "@/lib/api/platform-settings";
 import { clampPage, DEFAULT_PAGE_SIZE, normalizePageSize, pageCountOf, paginate } from "./paginate";
 
-// Une seule lecture du réglage par onglet, partagée par toutes les listes de la page.
-let pageSizeRequest: Promise<number> | null = null;
-
+// Une seule lecture des réglages par onglet, partagée par toutes les listes de la page.
 function loadPageSize(): Promise<number> {
-  pageSizeRequest ??= apiGet<{ list_page_size?: unknown }>("/platform/settings")
-    .then((publicSettings) => normalizePageSize(publicSettings?.list_page_size))
-    .catch(() => {
-      pageSizeRequest = null; // nouvel essai au prochain affichage
-      return DEFAULT_PAGE_SIZE;
-    });
-  return pageSizeRequest;
+  return loadPublicSettings().then((publicSettings) => normalizePageSize(publicSettings?.list_page_size));
 }
 
 /** Éléments par page réglés par l'admin (list_page_size), 5 tant qu'ils ne sont pas chargés. */

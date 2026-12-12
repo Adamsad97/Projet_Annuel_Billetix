@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadPublicSettings, readBoundedNumber } from "@/lib/api/platform-settings";
 import { requestResale } from "@/lib/api/tickets";
 import { ApiError } from "@/lib/api/http-error";
 import type { TicketDetail } from "@/lib/constants/ticket-detail";
@@ -9,11 +10,46 @@ import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
+interface ResaleSettings {
+  sellerRefundPercent: number | null;
+  reservationMinutes: number | null;
+}
+
+/** Part remboursée au vendeur et durée de réservation, réglées par l'admin ; null tant qu'inconnues. */
+function useResaleSettings(): ResaleSettings {
+  const [resaleSettings, setResaleSettings] = useState<ResaleSettings>({
+    sellerRefundPercent: null,
+    reservationMinutes: null,
+  });
+  useEffect(() => {
+    let isMounted = true;
+    loadPublicSettings().then((publicSettings) => {
+      if (!isMounted) return;
+      setResaleSettings({
+        sellerRefundPercent: readBoundedNumber(publicSettings?.resale_seller_refund_percent, 0, 100),
+        reservationMinutes: readBoundedNumber(publicSettings?.resale_reservation_minutes, 1, 1440),
+      });
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  return resaleSettings;
+}
+
+/** Même arrondi que la passerelle : au centime inférieur. */
+function sellerRefundFor(resalePrice: number, sellerRefundPercent: number): number {
+  return Math.floor((Math.round(resalePrice * 100) * sellerRefundPercent) / 100) / 100;
+}
+
 export function ResellForm({ ticket }: { ticket: TicketDetail }) {
   const [price, setPrice] = useState(ticket.unitPriceTtc.toFixed(2));
   const [listed, setListed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { sellerRefundPercent, reservationMinutes } = useResaleSettings();
+  const typedPrice = Number(price);
+  const isPriceValid = Number.isFinite(typedPrice) && typedPrice > 0 && typedPrice <= ticket.unitPriceTtc;
 
   if (listed) {
     return (
@@ -23,7 +59,11 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
         </div>
         <h2 className="text-lg font-bold text-ink-1">{t("Billet mis en revente")}</h2>
         <p className="mt-1 text-sm text-ink-4">
-          {t("Il apparaît maintenant sur la marketplace, réservé 10 minutes à chaque acheteur intéressé.")}
+          {reservationMinutes === null
+            ? t("Il apparaît maintenant sur la marketplace.")
+            : t("Il apparaît maintenant sur la marketplace, réservé {minutes} minutes à chaque acheteur intéressé.", {
+                minutes: reservationMinutes,
+              })}
         </p>
         <Link
           href="/revente"
@@ -87,6 +127,26 @@ export function ResellForm({ ticket }: { ticket: TicketDetail }) {
           value: ticket.unitPriceTtc.toFixed(2),
         })}
       </p>
+
+      {sellerRefundPercent !== null && sellerRefundPercent < 100 ? (
+        <div className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-ink-3">{t("Vous serez remboursé de")}</span>
+            <span className="text-lg font-bold tabular-nums text-ink-1">
+              {isPriceValid ? `${sellerRefundFor(typedPrice, sellerRefundPercent).toFixed(2)} €` : "—"}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-ink-5">
+            {t(
+              "Seuls {percent} % du prix de revente vous sont remboursés une fois le billet vendu : BilleTix conserve le reste pour limiter les reventes.",
+              { percent: sellerRefundPercent },
+            )}{" "}
+            <Link href="/cgu#5-revente" className="text-link hover:text-link-hover">
+              {t("En savoir plus")}
+            </Link>
+          </p>
+        </div>
+      ) : null}
 
       {error ? (
         <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-red-300">{error}</p>
