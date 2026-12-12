@@ -3,19 +3,10 @@ import { RpcException } from '@nestjs/microservices';
 import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
 import { DataSource, In, Repository } from 'typeorm';
-import { Event, EventStatus } from '../event.entity';
+import { Event } from '../event.entity';
 import { EventService } from '../event.service';
 import { CancellationMessage, CancellationMessageAuthor } from './cancellation-message.entity';
 import { CancellationRequest, CancellationRequestStatus, ChangeRequestKind } from './cancellation-request.entity';
-
-// Statuts dans lesquels l'événement peut encore être annulé.
-const CANCELLABLE: EventStatus[] = [
-  EventStatus.DRAFT,
-  EventStatus.PENDING_VALIDATION,
-  EventStatus.PUBLISHED,
-  EventStatus.SUSPENDED,
-  EventStatus.POSTPONED,
-];
 
 const MESSAGE_MAX_LENGTH = 2000;
 
@@ -69,8 +60,9 @@ export class CancellationService {
     if (kind === ChangeRequestKind.POSTPONEMENT) {
       this.eventService.assertPostponable(event);
       newDates = this.eventService.parseNewDates(event, options.new_start_date, options.new_end_date);
-    } else if (!CANCELLABLE.includes(event.status)) {
-      throw new RpcException({ statusCode: 400, message: 'Cet événement ne peut plus être annulé.' });
+    } else {
+      // Ni annulé, ni terminé, ni déjà commencé : même règle que l'annulation par l'admin.
+      this.eventService.assertCancellable(event);
     }
     const text = this.cleanText(reason, 'Le motif');
     const pending = await this.requests.findOne({
@@ -232,7 +224,9 @@ export class CancellationService {
               ? { start: new Date(request.new_start_date), end: new Date(request.new_end_date) }
               : null,
           )
-        : await this.eventService.cancel(request.event_id, adminId, { reason: request.reason }, true);
+        : await this.eventService.cancel(request.event_id, adminId, { reason: request.reason }, true, {
+            decidedRequestId: request.id,
+          });
     await this.dataSource.transaction(async (manager) => {
       if (note) {
         await manager.save(

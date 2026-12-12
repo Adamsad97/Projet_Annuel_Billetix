@@ -14,6 +14,17 @@ import { AdminActionDto } from './dto/admin-action.dto';
 import { CreateEventDto } from './dto/create-event.dto';
 import { Event, EventStatus } from './event.entity';
 import { firstFreeSlug, slugify } from './slug';
+import { CancellationMessage, CancellationMessageAuthor } from './cancellation/cancellation-message.entity';
+import { CancellationRequest, CancellationRequestStatus, ChangeRequestKind } from './cancellation/cancellation-request.entity';
+
+/** Statuts dans lesquels un événement peut encore être annulé (s'il n'a pas commencé). */
+export const CANCELLABLE_STATUSES: EventStatus[] = [
+  EventStatus.DRAFT,
+  EventStatus.PENDING_VALIDATION,
+  EventStatus.PUBLISHED,
+  EventStatus.SUSPENDED,
+  EventStatus.POSTPONED,
+];
 
 // Seuls champs modifiables après soumission : les autres sont recopiés dans les commandes et billets.
 const COSMETIC_FIELDS: Array<keyof CreateEventDto> = [
@@ -980,7 +991,34 @@ export class EventService implements OnApplicationBootstrap {
   }
 
   /** Annulation définitive réservée aux admins (remboursements déclenchés par la passerelle). */
-  async cancel(id: string, actorId: string, dto: AdminActionDto, isAdmin: boolean): Promise<Event> {
+  /**
+   * Annulation (ou demande d'annulation) possible : événement ni annulé, ni terminé, ni archivé, et pas
+   * encore commencé. Un événement reporté sans nouvelle date n'a pas eu lieu : il reste annulable même
+   * si sa date d'origine est passée.
+   */
+  assertCancellable(event: Event): void {
+    if (event.status === EventStatus.CANCELLED) {
+      throw new RpcException({ statusCode: 400, message: 'Cet événement est déjà annulé.' });
+    }
+    if (!CANCELLABLE_STATUSES.includes(event.status)) {
+      throw new RpcException({ statusCode: 400, message: 'Cet événement est terminé : il ne peut plus être annulé.' });
+    }
+    if (event.status !== EventStatus.POSTPONED && new Date(event.start_date).getTime() <= Date.now()) {
+      throw new RpcException({ statusCode: 400, message: 'Cet événement a déjà commencé : il ne peut plus être annulé.' });
+    }
+  }
+
+  /**
+   * @param options.decidedRequestId demande d'annulation acceptée qui déclenche cette annulation :
+   * l'appelant la clôture lui-même ; les autres demandes en attente sont clôturées ici.
+   */
+  async cancel(
+    id: string,
+    actorId: string,
+    dto: AdminActionDto,
+    isAdmin: boolean,
+    options: { decidedRequestId?: string } = {},
+  ): Promise<Event> {
     const event = await this.getById(id);
     if (!isAdmin) {
       throw new RpcException({
@@ -988,14 +1026,37 @@ export class EventService implements OnApplicationBootstrap {
         message: "L'annulation d'un événement doit être approuvée par un administrateur : faites une demande d'annulation.",
       });
     }
-    if (event.status === EventStatus.CANCELLED) {
-      throw new RpcException({ statusCode: 400, message: 'Cet événement est déjà annulé.' });
-    }
+    this.assertCancellable(event);
     event.status = EventStatus.CANCELLED;
     event.cancelled_at = new Date();
     event.cancelled_by = actorId;
     event.cancellation_reason = dto.reason ?? null;
-    await this.repo.save(event);
+
+    // Une demande restée « en attente » sur un événement annulé s'afficherait toujours « à traiter ».
+    await this.repo.manager.transaction(async (manager) => {
+      await manager.save(event);
+      const pending = await manager.find(CancellationRequest, {
+        where: { event_id: id, status: CancellationRequestStatus.PENDING },
+      });
+      for (const request of pending.filter((item) => item.id !== options.decidedRequestId)) {
+        const isCancellation = request.kind === ChangeRequestKind.CANCELLATION;
+        await manager.save(
+          manager.create(CancellationMessage, {
+            request_id: request.id,
+            author_id: actorId,
+            author_role: CancellationMessageAuthor.ADMIN,
+            message: isCancellation
+              ? "L'événement a été annulé par un administrateur : cette demande est close."
+              : "L'événement a été annulé : cette demande de report est close.",
+          }),
+        );
+        await manager.update(CancellationRequest, request.id, {
+          status: isCancellation ? CancellationRequestStatus.APPROVED : CancellationRequestStatus.REJECTED,
+          decided_at: new Date(),
+          decided_by: actorId,
+        });
+      }
+    });
 
     // Note : la notification d'annulation aux acheteurs (avec remboursement) est
     // gérée par l'API Gateway (cascade par commande, cf. refundAllOrdersForEvent).

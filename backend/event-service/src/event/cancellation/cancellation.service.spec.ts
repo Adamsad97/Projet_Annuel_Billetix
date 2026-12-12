@@ -15,6 +15,7 @@ describe('CancellationService — demandes d\'annulation', () => {
     cancel: jest.Mock;
     postpone: jest.Mock;
     assertPostponable: jest.Mock;
+    assertCancellable: jest.Mock;
     parseNewDates: jest.Mock;
   };
   let service: CancellationService;
@@ -44,6 +45,7 @@ describe('CancellationService — demandes d\'annulation', () => {
       cancel: jest.fn(async () => ({ id: EVENT_ID, status: EventStatus.CANCELLED })),
       postpone: jest.fn(async () => ({ id: EVENT_ID, status: EventStatus.POSTPONED })),
       assertPostponable: jest.fn(),
+      assertCancellable: jest.fn(),
       parseNewDates: jest.fn(() => null),
     };
     update = jest.fn();
@@ -77,6 +79,17 @@ describe('CancellationService — demandes d\'annulation', () => {
     });
   });
 
+  it("refuse la demande d'annulation d'un événement commencé ou annulé (règle d'EventService)", async () => {
+    eventService.getById.mockResolvedValue({ id: EVENT_ID, organizer_id: 'organizer-1', status: EventStatus.CANCELLED });
+    eventService.assertCancellable.mockImplementation(() => {
+      throw new RpcException({ statusCode: 400, message: 'Cet événement est déjà annulé.' });
+    });
+    await expect(service.request(EVENT_ID, 'organizer-1', 'Motif')).rejects.toMatchObject({
+      error: expect.objectContaining({ statusCode: 400 }),
+    });
+    expect(requests.save).not.toHaveBeenCalled();
+  });
+
   it('crée la demande sans annuler l\'événement', async () => {
     eventService.getById.mockResolvedValue({ id: EVENT_ID, organizer_id: 'organizer-1', status: EventStatus.PUBLISHED });
     requests.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(pending());
@@ -104,7 +117,9 @@ describe('CancellationService — demandes d\'annulation', () => {
     requests.findOne.mockResolvedValue(pending());
     eventService.getById.mockResolvedValue({ id: EVENT_ID, status: EventStatus.PUBLISHED, start_date: new Date('2030-01-01') });
     await service.approve(REQUEST_ID, 'admin-1', undefined);
-    expect(eventService.cancel).toHaveBeenCalledWith(EVENT_ID, 'admin-1', { reason: 'Artiste malade' }, true);
+    expect(eventService.cancel).toHaveBeenCalledWith(EVENT_ID, 'admin-1', { reason: 'Artiste malade' }, true, {
+      decidedRequestId: REQUEST_ID,
+    });
     expect(update).toHaveBeenCalledWith(
       expect.anything(),
       REQUEST_ID,
