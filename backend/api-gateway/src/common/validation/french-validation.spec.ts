@@ -49,4 +49,11 @@ describe("Validation en français", () => {
     const ok = await pipe.transform({ limit: "20", offset: "40" }, { type: "query", metatype: PaginationQueryDto });
     expect(ok).toEqual({ limit: 20, offset: 40 });
   });
+
+  it("signale un champ absent par un seul message, jamais « trop long » ni « doit être un texte »", async () => {
+    const result = await messages(ReserveStockDto, {});
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.join(" ")).not.toMatch(/trop long|doit être un texte/);
+    expect(result.every((message) => /obligatoire/.test(message))).toBe(true);
+  });
 });
