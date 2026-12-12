@@ -229,7 +229,7 @@ export default function AdminValidationDetailPage({ params }: { params: Promise<
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-bold text-ink-1">{event.title}</h1>
+                  <h1 className="text-2xl font-extrabold tracking-tight text-ink-1">{event.title}</h1>
                   {event.is_non_profit ? (
                     <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
                       {t("Non lucratif")}
@@ -473,7 +473,7 @@ export default function AdminValidationDetailPage({ params }: { params: Promise<
                 type="button"
                 onClick={handleRequestInfo}
                 disabled={busy || !infoMessage.trim()}
-                className="mt-3 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="mt-3 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 {t("Envoyer la demande")}
               </button>

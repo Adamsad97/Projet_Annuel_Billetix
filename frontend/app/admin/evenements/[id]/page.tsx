@@ -128,7 +128,7 @@ export default function AdminEventDetailPage({ params }: { params: Promise<{ id:
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-ink-1">{event.title}</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{event.title}</h1>
             <Badge tone={badge.className} size="md">
               {t(badge.label)}
             </Badge>

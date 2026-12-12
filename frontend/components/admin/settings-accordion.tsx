@@ -226,7 +226,7 @@ function SectionPanel({
                 type="button"
                 onClick={save}
                 disabled={saving || changedKeys.length === 0}
-                className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving
                   ? t("Enregistrement…")

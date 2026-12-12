@@ -209,7 +209,7 @@ export default function AdminCategoriesPage() {
   return (
     <AdminShell active="/admin/categories">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Catégories")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Catégories")}</h1>
         <p className="mt-1 text-sm text-ink-5">
           {t(
             "Ces listes alimentent les listes déroulantes du formulaire de création d'événement côté organisateur : catégories, noms de billets et taux de TVA. Désactivez une entrée plutôt que de la supprimer si elle est déjà utilisée.",
@@ -222,7 +222,7 @@ export default function AdminCategoriesPage() {
 
         <form onSubmit={handleCreateCategory} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-accent/80">{t("Emoji")}</span>
+            <span className="text-xs font-medium text-ink-3">{t("Emoji")}</span>
             <input
               value={newEmoji}
               onChange={(event) => setNewEmoji(event.target.value)}
@@ -232,7 +232,7 @@ export default function AdminCategoriesPage() {
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-accent/80">{t("Code *")}</span>
+            <span className="text-xs font-medium text-ink-3">{t("Code *")}</span>
             <input
               required
               value={newCode}
@@ -244,7 +244,7 @@ export default function AdminCategoriesPage() {
             />
           </label>
           <label className="flex flex-1 flex-col gap-1.5">
-            <span className="text-xs font-medium text-accent/80">{t("Libellé *")}</span>
+            <span className="text-xs font-medium text-ink-3">{t("Libellé *")}</span>
             <input
               required
               value={newLabel}
@@ -308,7 +308,7 @@ export default function AdminCategoriesPage() {
 
         <form onSubmit={handleCreateTierType} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-accent/80">{t("Emoji")}</span>
+            <span className="text-xs font-medium text-ink-3">{t("Emoji")}</span>
             <input
               value={newTierEmoji}
               onChange={(event) => setNewTierEmoji(event.target.value)}
@@ -318,7 +318,7 @@ export default function AdminCategoriesPage() {
             />
           </label>
           <label className="flex flex-1 flex-col gap-1.5">
-            <span className="text-xs font-medium text-accent/80">{t("Nom *")}</span>
+            <span className="text-xs font-medium text-ink-3">{t("Nom *")}</span>
             <input
               required
               value={newTierLabel}

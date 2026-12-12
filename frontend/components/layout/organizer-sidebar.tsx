@@ -2,47 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { NavIcon } from "@/components/ui/nav-icon";
 import { msg, t } from "@/lib/i18n/translate";
-
-const iconProps = {
-  width: 18,
-  height: 18,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  "aria-hidden": true,
-};
-
-const ICONS: Record<string, ReactNode> = {
-  events: (
-    <svg {...iconProps}>
-      <rect x="3" y="4.5" width="18" height="16" rx="2.5" />
-      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
-    </svg>
-  ),
-  finances: (
-    <svg {...iconProps}>
-      <path d="M4 19V10M10 19V5M16 19v-6M22 19H2" />
-    </svg>
-  ),
-  payments: (
-    <svg {...iconProps}>
-      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-      <path d="M2.5 10h19M6.5 15h4" />
-    </svg>
-  ),
-  profile: (
-    <svg {...iconProps}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-    </svg>
-  ),
-};
 
 // La fiche d'un événement et la création relèvent de « Mes événements ».
 const ORGANIZER_LINKS = [
@@ -91,7 +53,7 @@ export function OrganizerSidebar() {
           aria-current={active ? "page" : undefined}
           className={`${base} ${active ? "bg-brand/10 text-brand" : "text-ink-4 hover:bg-hairline-1 hover:text-ink-1"}`}
         >
-          {ICONS[link.icon]}
+          <NavIcon name={link.icon} />
           {t(link.label)}
         </Link>
       );

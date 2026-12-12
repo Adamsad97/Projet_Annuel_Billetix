@@ -17,7 +17,7 @@ export function SearchInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-full border border-hairline-2 bg-hairline-1 py-2 pl-9 pr-4 text-sm text-ink-1 placeholder:text-ink-6 focus:border-blue-500 focus:outline-none"
+        className="w-full rounded-full border border-hairline-2 bg-hairline-1 py-2 pl-9 pr-4 text-sm text-ink-1 placeholder:text-ink-6 focus:border-brand focus:outline-none"
       />
     </div>
   );

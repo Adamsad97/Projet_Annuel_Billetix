@@ -67,7 +67,7 @@ export function DisputeDecisionDialog({
   const option = (value: Choice, label: string, hint: string) => (
     <label
       className={`cursor-pointer rounded-xl border px-3.5 py-3 text-sm transition-colors ${
-        choice === value ? "border-blue-500 bg-blue-600/10" : "border-hairline-2 hover:border-hairline-4"
+        choice === value ? "border-brand bg-brand/10" : "border-hairline-2 hover:border-hairline-4"
       }`}
     >
       <input
@@ -121,7 +121,7 @@ export function DisputeDecisionDialog({
                 <label
                   key={value}
                   className={`cursor-pointer rounded-full border px-3.5 py-1.5 ${
-                    refund === value ? "border-blue-500 bg-blue-600/10 text-ink-1" : "border-hairline-2 text-ink-3"
+                    refund === value ? "border-brand bg-brand/10 text-ink-1" : "border-hairline-2 text-ink-3"
                   } ${value !== "none" && refundable <= 0 ? "pointer-events-none opacity-40" : ""}`}
                 >
                   <input

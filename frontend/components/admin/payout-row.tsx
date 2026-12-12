@@ -19,7 +19,7 @@ export const payoutStatusBadge: Record<ApiPayoutStatus, { label: string; classNa
   },
   TO_TRANSFER: {
     label: msg("🏦 À virer"),
-    className: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
+    className: "bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30",
   },
   COMPLETED: {
     label: msg("✓ Versé"),
@@ -61,7 +61,7 @@ export function PayoutRow({
           ) : null}
           {settlement.badge ? <Badge tone={settlement.badge.className}>{t(settlement.badge.label)}</Badge> : null}
           {awaitingEarlyApproval ? (
-            <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">
+            <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-400 ring-1 ring-inset ring-sky-500/30">
               {t("Demande anticipée")}
             </span>
           ) : null}

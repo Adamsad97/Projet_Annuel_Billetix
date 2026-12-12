@@ -535,7 +535,7 @@ export function ScanConsole() {
       <style>{`@keyframes btx-scanline { 0%, 100% { top: 12%; } 50% { top: 84%; } }`}</style>
 
       {/* En-tête : événement contrôlé */}
-      <section className="relative isolate overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-zinc-950 text-white shadow-xl">
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element -- fond décoratif, affiche hébergée sur MinIO
           <img
@@ -547,18 +547,18 @@ export function ScanConsole() {
         ) : null}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950/60 via-slate-950/80 to-blue-950/90"
+          className="absolute inset-0 -z-10 bg-gradient-to-br from-zinc-950/60 via-zinc-950/80 to-zinc-950/95"
         />
 
         <div className="flex items-center justify-between gap-3 px-5 pt-4">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">{tr("Contrôle d'accès")}</p>
           <div className="flex items-center gap-2">
             {isAgent ? (
-              // Mobile : l'en-tête du site masque le menu agent, accès au compte ici.
+              // Accès au compte de l'agent (l'en-tête du site ne porte pas de menu).
               <Link
                 href="/profil"
                 aria-label={tr("Mon compte")}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 sm:hidden"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20"
               >
                 <svg
                   width="15"
@@ -684,7 +684,7 @@ export function ScanConsole() {
                       setShowSchedule(false);
                     }}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors disabled:cursor-default ${
-                      active ? "bg-blue-500/5" : canChoose ? "hover:bg-hairline-1" : ""
+                      active ? "bg-brand/5" : canChoose ? "hover:bg-hairline-1" : ""
                     }`}
                   >
                     <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-hairline-2">
@@ -709,9 +709,9 @@ export function ScanConsole() {
                         {dateTime.format(new Date(e.start_date))} · {e.venue}
                       </p>
                       {active && status.key === "ONGOING" ? (
-                        <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Contrôle en cours")}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-brand">{tr("Contrôle en cours")}</p>
                       ) : active && status.key === "UPCOMING" ? (
-                        <p className="mt-0.5 text-xs font-semibold text-blue-600">{tr("Prochain contrôle")}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-brand">{tr("Prochain contrôle")}</p>
                       ) : null}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
@@ -822,9 +822,9 @@ export function ScanConsole() {
               <button
                 type="button"
                 onClick={() => setCameraOn(true)}
-                className="group flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900 text-white shadow-xl transition-transform active:scale-[0.99]"
+                className="group flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-3xl bg-zinc-900 text-white shadow-xl transition-transform active:scale-[0.99]"
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-900/50 transition-transform group-hover:scale-105">
+                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand shadow-lg shadow-brand/40 transition-transform group-hover:scale-105">
                   <svg
                     width="34"
                     height="34"
@@ -847,7 +847,7 @@ export function ScanConsole() {
             {cameraOn && !paused ? (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[20%] h-0.5 rounded-full bg-blue-400 shadow-[0_0_12px_3px_rgba(96,165,250,0.8)]"
+                className="pointer-events-none absolute inset-x-[20%] h-0.5 rounded-full bg-brand shadow-[0_0_12px_3px_rgba(232,83,43,0.8)]"
                 style={{ animation: "btx-scanline 2.4s ease-in-out infinite" }}
               />
             ) : null}
@@ -1065,7 +1065,7 @@ export function ScanConsole() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"
                       aria-hidden="true"
                     >
                       <svg

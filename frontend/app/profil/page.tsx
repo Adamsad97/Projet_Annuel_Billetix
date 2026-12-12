@@ -119,10 +119,10 @@ export default function ProfilPage() {
       <TwoFactorPromo className="mb-8" />
 
       {isAgent ? (
-        <div className="mb-8 overflow-hidden rounded-2xl bg-slate-950 text-white shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-blue-700/40 to-transparent px-5 py-5">
+        <div className="mb-8 overflow-hidden rounded-2xl bg-zinc-950 text-white shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-brand/30 to-transparent px-5 py-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600" aria-hidden="true">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand" aria-hidden="true">
                 <svg
                   width="22"
                   height="22"

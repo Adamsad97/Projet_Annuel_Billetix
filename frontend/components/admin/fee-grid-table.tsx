@@ -84,8 +84,12 @@ export function FeeGridTable() {
               <span aria-hidden="true">{provider.emoji}</span>
               {t(provider.label)}
             </span>
-            <span className="text-sm text-accent">{formatPercent(settings[`${provider.id}_fee_percent`])}</span>
-            <span className="text-sm text-accent">{formatEuro(settings[`${provider.id}_fee_fixed_eur`])}</span>
+            <span className="text-sm font-medium text-ink-1">
+              {formatPercent(settings[`${provider.id}_fee_percent`])}
+            </span>
+            <span className="text-sm font-medium text-ink-1">
+              {formatEuro(settings[`${provider.id}_fee_fixed_eur`])}
+            </span>
           </div>
         ))}
       </div>

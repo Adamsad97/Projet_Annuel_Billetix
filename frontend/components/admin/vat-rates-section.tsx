@@ -114,7 +114,7 @@ export function VatRatesSection() {
 
       <form onSubmit={handleCreate} className={cardClass("mb-4 flex flex-wrap items-end gap-3 p-4")}>
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-accent/80">{t("Taux (%) *")}</span>
+          <span className="text-xs font-medium text-ink-3">{t("Taux (%) *")}</span>
           <input
             required
             inputMode="decimal"
@@ -125,7 +125,7 @@ export function VatRatesSection() {
           />
         </label>
         <label className="flex min-w-48 flex-1 flex-col gap-1.5">
-          <span className="text-xs font-medium text-accent/80">{t("Libellé *")}</span>
+          <span className="text-xs font-medium text-ink-3">{t("Libellé *")}</span>
           <input
             required
             minLength={2}
@@ -189,9 +189,7 @@ export function VatRatesSection() {
                     {t(vatRate.label)}
                   </span>
                   {vatRate.is_default ? (
-                    <Badge tone="bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30">
-                      {t("Par défaut")}
-                    </Badge>
+                    <Badge tone="bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30">{t("Par défaut")}</Badge>
                   ) : null}
                   {!vatRate.is_active ? (
                     <Badge tone="bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Désactivé")}</Badge>

@@ -154,7 +154,9 @@ export default function AdminCreateEventForOrganizerPage() {
       <BackLink href="/admin/evenements">{t("Événements")}</BackLink>
 
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Créer un événement pour un organisateur")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">
+          {t("Créer un événement pour un organisateur")}
+        </h1>
         <p className="mt-1 text-sm text-ink-5">
           {t("Pour un organisateur venu directement au bureau — l'événement sera créé sous son compte.")}
         </p>
@@ -163,7 +165,7 @@ export default function AdminCreateEventForOrganizerPage() {
       {!selected ? (
         <div className="mx-auto flex max-w-md flex-col gap-3">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Organisateur (nom ou email) *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Organisateur (nom ou email) *")}</span>
             <input
               type="text"
               value={query}
@@ -304,8 +306,8 @@ export default function AdminCreateEventForOrganizerPage() {
         </div>
       ) : (
         <>
-          <div className="mx-auto mb-6 flex max-w-2xl items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/5 px-5 py-3">
-            <p className="text-sm text-accent">
+          <div className="mx-auto mb-6 flex max-w-2xl items-center justify-between rounded-2xl border border-sky-500/20 bg-sky-500/5 px-5 py-3">
+            <p className="text-sm text-ink-2">
               {t("Pour")}{" "}
               <span className="font-semibold">
                 {selected.first_name} {selected.last_name}

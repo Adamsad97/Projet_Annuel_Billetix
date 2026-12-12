@@ -10,7 +10,7 @@ export default async function AdminEventsPage() {
     <AdminShell active="/admin/evenements">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-1">{t("Événements")}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Événements")}</h1>
           <p className="mt-1 text-sm text-ink-5">
             {t("Vue d'ensemble de tous les événements de la plateforme, tous statuts confondus.")}
           </p>

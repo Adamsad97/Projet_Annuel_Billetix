@@ -7,7 +7,7 @@ export default async function AdminValidationPage() {
   return (
     <AdminShell active="/admin/validation">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Validation des événements")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Validation des événements")}</h1>
         <p className="mt-1 text-sm text-ink-5">
           {t("Examinez les événements soumis avant leur publication sur le site.")}
         </p>

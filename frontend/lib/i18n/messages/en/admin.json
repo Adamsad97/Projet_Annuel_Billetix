@@ -845,5 +845,6 @@
   "Remboursement du vendeur d'un billet revendu": "Seller refund for a resold ticket",
   "% du prix de revente": "% of the resale price",
   "La plateforme conserve le reste pour dissuader les reventes": "The platform keeps the rest to discourage resales",
-  "Toutes les annonces de revente : vendeur, acheteur, prix (toujours le prix initial), dates et statut.": "All resale listings: seller, buyer, price (always the original price), dates and status."
+  "Toutes les annonces de revente : vendeur, acheteur, prix (toujours le prix initial), dates et statut.": "All resale listings: seller, buyer, price (always the original price), dates and status.",
+  "Menu d'administration": "Administration menu"
 }

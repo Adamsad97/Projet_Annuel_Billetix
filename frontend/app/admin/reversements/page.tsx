@@ -38,7 +38,7 @@ export default function AdminPayoutsPage() {
           id: "to-transfer",
           label: t("À virer ({to_transfer_count})", { to_transfer_count: stats.to_transfer_count }),
           value: currency.format(stats.to_transfer_total),
-          valueClassName: "text-blue-400",
+          valueClassName: "text-sky-400",
         },
         {
           id: "paid",
@@ -58,7 +58,7 @@ export default function AdminPayoutsPage() {
   return (
     <AdminShell active="/admin/reversements">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Reversements")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Reversements")}</h1>
         <p className="mt-1 text-sm text-ink-5">
           {t(
             "Suivi des versements aux organisateurs — un reversement anticipé est bloqué avant J+2 après la fin de l'événement (CDC 7.2).",

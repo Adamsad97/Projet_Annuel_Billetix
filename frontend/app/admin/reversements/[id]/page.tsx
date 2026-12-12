@@ -153,7 +153,7 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
         <>
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-xl font-bold text-ink-1">
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink-1">
                 {payout.event_name} — {payout.organizer_name}
               </h1>
               <p className="text-sm text-ink-5">
@@ -166,7 +166,7 @@ export default function AdminPayoutDetailPage({ params }: { params: Promise<{ id
                 {t(payoutStatusBadge[payout.status].label)}
               </Badge>
               {payout.requested_early_at && !payout.early_request_approved_by ? (
-                <span className="ml-2 inline-block rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-blue-500/30">
+                <span className="ml-2 inline-block rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-400 ring-1 ring-inset ring-sky-500/30">
                   {t("Demande de reversement anticipé en attente")}
                 </span>
               ) : null}

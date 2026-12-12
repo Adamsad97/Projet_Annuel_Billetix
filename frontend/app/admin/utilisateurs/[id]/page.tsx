@@ -57,7 +57,7 @@ const orderStatusLabel: Record<ApiOrder["status"], string> = {
 const roleStyles: Record<ApiUserRole, string> = {
   BUYER: "bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30",
   ORGANIZER: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
-  ADMIN: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
+  ADMIN: "bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30",
   AGENT: "bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30",
   SUPER_ADMIN: "bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-500/30",
 };
@@ -374,7 +374,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             <div className="flex items-center gap-4">
               <Avatar firstName={user.first_name} lastName={user.last_name} size="md" />
               <div>
-                <h1 className="text-xl font-bold text-ink-1">
+                <h1 className="text-2xl font-extrabold tracking-tight text-ink-1">
                   {user.first_name} {user.last_name}
                 </h1>
                 <p className="text-sm text-ink-5">
@@ -419,7 +419,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={busy}
                   value={user.role}
                   onChange={(e) => handleChangeRole(e.target.value as ApiUserRole)}
-                  className="rounded-full border border-hairline-3 bg-card px-4 py-2 text-sm font-medium text-ink-2 focus:border-blue-500 focus:outline-none disabled:opacity-50"
+                  className="rounded-full border border-hairline-3 bg-card px-4 py-2 text-sm font-medium text-ink-2 focus:border-brand focus:outline-none disabled:opacity-50"
                 >
                   <option value="BUYER">{t("Acheteur")}</option>
                   <option value="ORGANIZER">{t("Organisateur")}</option>

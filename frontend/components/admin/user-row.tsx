@@ -10,7 +10,7 @@ import { localizedDate } from "@/lib/i18n/intl";
 const roleStyles: Record<ApiUserRole, string> = {
   BUYER: "bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30",
   ORGANIZER: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
-  ADMIN: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
+  ADMIN: "bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30",
   AGENT: "bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/30",
   SUPER_ADMIN: "bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-500/30",
 };

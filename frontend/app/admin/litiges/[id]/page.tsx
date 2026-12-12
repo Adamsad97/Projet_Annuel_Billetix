@@ -133,7 +133,9 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold text-ink-1">{t(disputeReasonLabels[d.reason] ?? d.reason)}</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">
+                  {t(disputeReasonLabels[d.reason] ?? d.reason)}
+                </h1>
                 <Badge tone={disputeStatusBadge[d.status].className} size="md">
                   {t(disputeStatusBadge[d.status].label)}
                 </Badge>

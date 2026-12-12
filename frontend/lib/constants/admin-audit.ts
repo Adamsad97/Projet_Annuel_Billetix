@@ -29,8 +29,8 @@ export const entityTypeFilters: { id: string; label: string }[] = [
 ];
 
 export const entityTypeBadgeStyles: Record<AuditEntityType, string> = {
-  USER: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/30",
-  EVENT: "bg-blue-500/15 text-accent ring-1 ring-inset ring-blue-500/30",
+  USER: "bg-violet-500/15 text-violet-400 ring-1 ring-inset ring-violet-500/30",
+  EVENT: "bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30",
   ORDER: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
   TICKET: "bg-sky-500/15 text-sky-300 ring-1 ring-inset ring-sky-500/30",
   PAYMENT: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",

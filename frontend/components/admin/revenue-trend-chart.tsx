@@ -67,7 +67,7 @@ export function RevenueTrendChart() {
               onClick={() => setMetric(entry.id)}
               className={
                 entry.id === metric
-                  ? "rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                  ? "rounded-full bg-ink-1 px-3 py-1.5 text-xs font-semibold text-page"
                   : "rounded-full bg-hairline-1 px-3 py-1.5 text-xs font-medium text-ink-4 hover:bg-hairline-2 hover:text-ink-2"
               }
             >
@@ -117,7 +117,7 @@ export function RevenueTrendChart() {
                 <span className="text-[11px] font-medium text-ink-4">{activeMetric.format(value)}</span>
                 <div
                   title={`${dayFormatter.format(new Date(point.day))} — ${activeMetric.format(value)}`}
-                  className="w-full rounded-t-md bg-blue-600 transition-opacity hover:opacity-80"
+                  className="w-full rounded-t-md bg-gradient-to-t from-brand to-amber-500 transition-opacity hover:opacity-80"
                   style={{ height: `${heightPercent}%`, minHeight: value > 0 ? 4 : 0 }}
                 />
                 <span className="text-[11px] text-ink-5">{dayFormatter.format(new Date(point.day))}</span>

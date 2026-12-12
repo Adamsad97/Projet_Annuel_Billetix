@@ -115,7 +115,7 @@ export function NewsletterComposer() {
 
       <form onSubmit={handleSubmit} className={cardClass("flex flex-col gap-4 p-6")}>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Sujet")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Sujet")}</span>
           <input
             type="text"
             required
@@ -127,7 +127,7 @@ export function NewsletterComposer() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Contenu")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Contenu")}</span>
           <textarea
             required
             rows={10}

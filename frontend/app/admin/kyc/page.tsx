@@ -34,7 +34,7 @@ export default function AdminKycPage() {
   return (
     <AdminShell active="/admin/kyc">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Vérifications d'identité")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Vérifications d'identité")}</h1>
         <p className="mt-1 text-sm text-ink-5">
           {t(
             "Pièces d'identité envoyées par les organisateurs. Tant qu'elle n'est pas validée, un organisateur ne reçoit aucun reversement.",

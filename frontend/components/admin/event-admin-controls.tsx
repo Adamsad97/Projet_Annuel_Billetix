@@ -180,7 +180,7 @@ export function EventAdminControls({ event, onChanged }: { event: ApiAdminEvent;
         </div>
       ) : null}
       {event.featured_at ? (
-        <div className="mb-4 rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-4 text-sm text-ink-2">
+        <div className="mb-4 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-5 py-4 text-sm text-ink-2">
           <p className="font-semibold text-ink-1">{t("★ À la une de l'accueil")}</p>
           <p className="mt-1">{t("Cet événement fait partie de la sélection « À la une » montrée aux visiteurs.")}</p>
         </div>

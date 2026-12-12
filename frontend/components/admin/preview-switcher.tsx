@@ -20,7 +20,7 @@ export function PreviewSwitcher({ current, compact = false }: { current?: Previe
           startPreview(role);
           router.push(previewHome(role));
         }}
-        className={`cursor-pointer appearance-none rounded-full border border-hairline-3 bg-card py-2 pl-3 pr-8 text-sm font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1 focus:border-blue-500 focus:outline-none ${compact ? "max-w-[9rem]" : ""}`}
+        className={`cursor-pointer appearance-none rounded-full border border-hairline-3 bg-card py-2 pl-3 pr-8 text-sm font-medium text-ink-2 transition-colors hover:border-hairline-5 hover:text-ink-1 focus:border-brand focus:outline-none ${compact ? "max-w-[9rem]" : ""}`}
       >
         <option value="" disabled>
           {t("👁 Voir en tant que…")}

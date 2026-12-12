@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell active="/admin">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Dashboard administrateur")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Dashboard administrateur")}</h1>
       </div>
 
       {error ? <Alert className="mb-6">{error}</Alert> : null}
