@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -68,8 +69,20 @@ export function StripePaymentForm({ orderId, amountLabel }: { orderId: string; a
           "mt-6 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
         )}
       >
-        {loading ? t("Traitement…") : `Payer ${amountLabel} →`}
+        {loading ? t("Traitement…") : t("Payer {amountLabel} →", { amountLabel })}
       </button>
+
+      <p className="mt-3 text-center text-xs text-ink-4">
+        {t("En payant, vous acceptez nos")}{" "}
+        <Link
+          href="/cgv"
+          target="_blank"
+          className="text-link underline-offset-2 hover:text-link-hover hover:underline"
+        >
+          {t("conditions générales de vente")}
+        </Link>
+        .
+      </p>
 
       <p className="mt-3 text-center text-xs text-ink-5">
         {t("🔒 Paiement sécurisé — Stripe TLS 1.3 — Conforme PCI-DSS")}

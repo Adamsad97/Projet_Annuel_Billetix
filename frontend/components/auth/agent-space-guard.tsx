@@ -17,7 +17,9 @@ const AGENT_PAGES = [
   "/aide",
   "/contact",
   "/cgu",
+  "/cgv",
   "/confidentialite",
+  "/cookies",
   "/mentions-legales",
 ];
 

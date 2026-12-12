@@ -27,7 +27,7 @@ export default async function ConfidentialitePage() {
             "Conformément au Règlement Général sur la Protection des Données, vous disposez d'un droit d'accès, de rectification, d'effacement et de portabilité de vos données. Vous pouvez exercer ces droits depuis votre",
           )}{" "}
           <a href="/profil" className="text-link hover:text-link-hover">
-            profil
+            {t("profil")}
           </a>{" "}
           {t("ou en nous contactant.")}
         </p>

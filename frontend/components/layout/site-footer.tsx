@@ -25,8 +25,10 @@ const columns = [
     title: msg("Informations légales"),
     links: [
       { href: "/cgu", label: msg("Conditions d'utilisation") },
+      { href: "/cgv", label: msg("Conditions de vente") },
       { href: "/mentions-legales", label: msg("Mentions légales") },
       { href: "/confidentialite", label: msg("Politique de confidentialité") },
+      { href: "/cookies", label: msg("Politique cookies") },
     ],
   },
 ];

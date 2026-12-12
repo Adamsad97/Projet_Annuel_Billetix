@@ -8,7 +8,9 @@ export const PUBLIC_PATHS = [
   "/connexion",
   "/inscription",
   "/cgu",
+  "/cgv",
   "/confidentialite",
+  "/cookies",
   "/mentions-legales",
 ] as const;
 
