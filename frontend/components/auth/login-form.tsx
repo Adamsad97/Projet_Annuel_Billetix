@@ -156,7 +156,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
       <div className={cardClass("w-full max-w-md p-8")}>
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-ink-1">{t("Code de vérification")}</h1>
-          <p className="mt-1 text-sm text-accent/70">
+          <p className="mt-1 text-sm text-ink-4">
             {t("Entrez le code affiché dans votre application d'authentification ({method}).", {
               method: pendingCredentials.method,
             })}
@@ -208,7 +208,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
         <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
           {t("Bienvenue")} <span>👋</span>
         </h1>
-        <p className="mt-1 text-sm text-accent/70">{t("Connectez-vous à votre compte BilleTix")}</p>
+        <p className="mt-1 text-sm text-ink-4">{t("Connectez-vous à votre compte BilleTix")}</p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -288,7 +288,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
           <form onSubmit={handleMagicLinkSubmit} className="flex flex-col gap-4">
             <p className="text-sm text-ink-4">{t("Recevez par email un lien qui vous connecte sans mot de passe.")}</p>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Adresse email")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Adresse email")}</span>
               <input
                 type="email"
                 name="email"
@@ -328,7 +328,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" hidden={mode === "magic"}>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Adresse email")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Adresse email")}</span>
           <input
             type="email"
             name="email"
@@ -339,7 +339,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Mot de passe")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Mot de passe")}</span>
           <PasswordInput
             name="password"
             required
@@ -355,7 +355,7 @@ export function LoginForm({ sessionMessage, next }: { sessionMessage?: string; n
               type="checkbox"
               checked={rememberMe}
               onChange={(event) => setRememberMe(event.target.checked)}
-              className="h-4 w-4 rounded border-hairline-4 bg-hairline-1 accent-blue-600"
+              className="h-4 w-4 rounded border-hairline-4 bg-hairline-1 accent-brand"
             />
             {t("Se souvenir de moi")}
           </label>

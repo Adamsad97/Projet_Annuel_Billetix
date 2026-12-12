@@ -87,7 +87,7 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
       <div className={cardClass("w-full max-w-md p-8")}>
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-ink-1">{t("Code de vérification")}</h1>
-          <p className="mt-1 text-sm text-accent/70">
+          <p className="mt-1 text-sm text-ink-4">
             {t("Entrez le code affiché dans votre application d'authentification ({method}).", {
               method: pending2fa.method,
             })}
@@ -139,7 +139,7 @@ export function MagicLinkLogin({ token }: { token: string | null }) {
           type="checkbox"
           checked={rememberMe}
           onChange={(event) => setRememberMe(event.target.checked)}
-          className="h-4 w-4 rounded border-hairline-4 bg-hairline-1 accent-blue-600"
+          className="h-4 w-4 rounded border-hairline-4 bg-hairline-1 accent-brand"
         />
         {t("Se souvenir de moi")}
       </label>

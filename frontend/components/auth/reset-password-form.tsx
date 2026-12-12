@@ -68,7 +68,7 @@ export function ResetPasswordForm({
           ✓
         </div>
         <h1 className="text-2xl font-bold text-ink-1">{t("Mot de passe mis à jour")}</h1>
-        <p className="mt-2 text-sm text-accent/70">
+        <p className="mt-2 text-sm text-ink-4">
           {t("Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.")}
         </p>
         <Link
@@ -90,9 +90,7 @@ export function ResetPasswordForm({
         <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
           {expiredAfterDays ? t("Votre mot de passe a expiré") : t("Nouveau mot de passe")} <span>🔑</span>
         </h1>
-        <p className="mt-1 text-sm text-accent/70">
-          {t("Choisissez un nouveau mot de passe pour votre compte BilleTix.")}
-        </p>
+        <p className="mt-1 text-sm text-ink-4">{t("Choisissez un nouveau mot de passe pour votre compte BilleTix.")}</p>
       </div>
 
       {expiredAfterDays ? (
@@ -121,7 +119,7 @@ export function ResetPasswordForm({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Nouveau mot de passe")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Nouveau mot de passe")}</span>
           <PasswordInput
             name="password"
             required
@@ -134,7 +132,7 @@ export function ResetPasswordForm({
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Confirmer le mot de passe")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Confirmer le mot de passe")}</span>
           <PasswordInput
             name="confirmPassword"
             required

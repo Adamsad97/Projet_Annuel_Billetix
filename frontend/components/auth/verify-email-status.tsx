@@ -49,7 +49,7 @@ export function VerifyEmailStatus({ token }: { token: string | null }) {
           ✕
         </div>
         <h1 className="text-2xl font-bold text-ink-1">{t("Vérification impossible")}</h1>
-        <p className="mt-2 text-sm text-accent/70">{message}</p>
+        <p className="mt-2 text-sm text-ink-4">{message}</p>
         <p className="mt-4 text-xs text-ink-5">
           {t("Lien expiré ?")}{" "}
           <Link href="/contact" className="font-medium text-link hover:text-link-hover">
@@ -66,7 +66,7 @@ export function VerifyEmailStatus({ token }: { token: string | null }) {
         ✓
       </div>
       <h1 className="text-2xl font-bold text-ink-1">{t("Adresse email vérifiée")}</h1>
-      <p className="mt-2 text-sm text-accent/70">
+      <p className="mt-2 text-sm text-ink-4">
         {t(
           "Votre compte BilleTix est maintenant actif. Vous pouvez vous connecter et profiter de tous les événements.",
         )}

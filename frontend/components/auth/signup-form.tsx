@@ -102,7 +102,7 @@ export function SignupForm() {
           ✓
         </div>
         <h1 className="text-xl font-bold text-ink-1">{t("Compte créé !")}</h1>
-        <p className="mt-2 text-sm text-accent/70">
+        <p className="mt-2 text-sm text-ink-4">
           {t(
             "Cliquez sur le lien reçu par email pour activer votre compte, puis connectez-vous — l'accès n'est possible qu'une fois l'adresse vérifiée.",
           )}
@@ -123,7 +123,7 @@ export function SignupForm() {
         <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
           {t("Créer un compte")} <span>✨</span>
         </h1>
-        <p className="mt-1 text-sm text-accent/70">{t("Retrouvez vos billets et vos commandes au même endroit.")}</p>
+        <p className="mt-1 text-sm text-ink-4">{t("Retrouvez vos billets et vos commandes au même endroit.")}</p>
       </div>
 
       <p className="mb-2 text-sm text-ink-4">{t("Je veux…")}</p>
@@ -138,12 +138,12 @@ export function SignupForm() {
               onClick={() => setAccountType(type.id)}
               className={
                 isActive
-                  ? "flex flex-col items-center gap-1.5 rounded-xl border border-blue-500 bg-blue-500/10 px-3 py-4 text-center"
+                  ? "flex flex-col items-center gap-1.5 rounded-xl border border-brand bg-brand/10 px-3 py-4 text-center ring-1 ring-brand/40"
                   : "flex flex-col items-center gap-1.5 rounded-xl border border-hairline-2 bg-hairline-1 px-3 py-4 text-center transition-colors hover:border-hairline-4"
               }
             >
               <span className="text-xl">{type.icon}</span>
-              <span className={isActive ? "text-sm font-semibold text-accent" : "text-sm font-semibold text-ink-2"}>
+              <span className={isActive ? "text-sm font-semibold text-brand" : "text-sm font-semibold text-ink-2"}>
                 {t(type.label)}
               </span>
               <span className="text-xs text-ink-5">{t(type.description)}</span>
@@ -180,7 +180,7 @@ export function SignupForm() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Prénom")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Prénom")}</span>
             <input
               type="text"
               name="firstName"
@@ -192,7 +192,7 @@ export function SignupForm() {
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Nom")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Nom")}</span>
             <input
               type="text"
               name="lastName"
@@ -206,7 +206,7 @@ export function SignupForm() {
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Date de naissance")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Date de naissance")}</span>
           <input
             type="date"
             name="birthDate"
@@ -231,12 +231,18 @@ export function SignupForm() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Email")}</span>
-          <input type="email" name="email" required placeholder="diawara@email.com" className={fieldClass("px-4 py-3")} />
+          <span className="text-sm font-medium text-ink-3">{t("Email")}</span>
+          <input
+            type="email"
+            name="email"
+            required
+            placeholder="diawara@email.com"
+            className={fieldClass("px-4 py-3")}
+          />
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Mot de passe")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Mot de passe")}</span>
           <PasswordInput
             name="password"
             required
@@ -249,7 +255,7 @@ export function SignupForm() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Confirmer le mot de passe")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Confirmer le mot de passe")}</span>
           <PasswordInput
             name="confirmPassword"
             required

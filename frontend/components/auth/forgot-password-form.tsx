@@ -39,7 +39,7 @@ export function ForgotPasswordForm() {
           ✓
         </div>
         <h1 className="text-2xl font-bold text-ink-1">{t("Email envoyé")}</h1>
-        <p className="mt-2 text-sm text-accent/70">
+        <p className="mt-2 text-sm text-ink-4">
           {t("Si un compte existe pour")} <span className="text-ink-1">{email}</span>
           {t(", un lien de réinitialisation vient de lui être envoyé.")}
         </p>
@@ -74,16 +74,14 @@ export function ForgotPasswordForm() {
         <h1 className="flex items-center justify-center gap-2 text-2xl font-bold text-ink-1">
           {t("Mot de passe oublié")} <span>🔑</span>
         </h1>
-        <p className="mt-1 text-sm text-accent/70">
-          {t("Entrez votre email pour recevoir un lien de réinitialisation")}
-        </p>
+        <p className="mt-1 text-sm text-ink-4">{t("Entrez votre email pour recevoir un lien de réinitialisation")}</p>
       </div>
 
       {error ? <FormError>{error}</FormError> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-accent/80">{t("Adresse email")}</span>
+          <span className="text-sm font-medium text-ink-3">{t("Adresse email")}</span>
           <input
             type="email"
             required
