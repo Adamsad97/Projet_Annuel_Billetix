@@ -45,7 +45,11 @@ const storedItems = [
 export default async function CookiesPage() {
   const t = await getT();
   return (
-    <LegalPage title={t("Politique cookies")} updatedLabel={t("12 décembre 2026")}>
+    <LegalPage
+      title={t("Politique cookies")}
+      updatedLabel={t("12 décembre 2026")}
+      intro={t("La liste complète de ce que BilleTix enregistre dans votre navigateur, et pourquoi.")}
+    >
       <LegalSection title={t("Notre engagement")}>
         <p className="rounded-xl bg-success/10 px-4 py-3 font-medium text-ink-2 ring-1 ring-inset ring-success/30">
           {t(

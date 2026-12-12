@@ -4,7 +4,11 @@ import { getT } from "@/lib/i18n/server";
 export default async function CguPage() {
   const t = await getT();
   return (
-    <LegalPage title={t("Conditions générales d'utilisation")} updatedLabel={t("1 juillet 2026")}>
+    <LegalPage
+      title={t("Conditions générales d'utilisation")}
+      updatedLabel={t("1 juillet 2026")}
+      intro={t("Les règles d'usage de BilleTix, pour les acheteurs comme pour les organisateurs.")}
+    >
       <LegalSection title={t("1. Objet")}>
         <p>
           {t(

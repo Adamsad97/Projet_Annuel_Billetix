@@ -4,7 +4,11 @@ import { getT } from "@/lib/i18n/server";
 export default async function MentionsLegalesPage() {
   const t = await getT();
   return (
-    <LegalPage title={t("Mentions légales")} updatedLabel={t("1 juillet 2026")}>
+    <LegalPage
+      title={t("Mentions légales")}
+      updatedLabel={t("1 juillet 2026")}
+      intro={t("Les informations légales relatives à l'édition et à l'hébergement du site.")}
+    >
       <LegalSection title={t("Hébergement")}>
         <p>
           {t(

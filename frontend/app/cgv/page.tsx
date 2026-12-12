@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CgvPage() {
   const t = await getT();
   return (
-    <LegalPage title={t("Conditions générales de vente")} updatedLabel={t("12 décembre 2026")}>
+    <LegalPage
+      title={t("Conditions générales de vente")}
+      updatedLabel={t("12 décembre 2026")}
+      intro={t("Ce qui s'applique quand vous achetez un billet : prix, paiement, annulation et revente.")}
+    >
       <LegalSection title={t("1. Champ d'application")}>
         <p>
           {t(

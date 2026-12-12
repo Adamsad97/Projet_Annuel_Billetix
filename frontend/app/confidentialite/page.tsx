@@ -4,7 +4,11 @@ import { getT } from "@/lib/i18n/server";
 export default async function ConfidentialitePage() {
   const t = await getT();
   return (
-    <LegalPage title={t("Politique de confidentialité")} updatedLabel={t("1 juillet 2026")}>
+    <LegalPage
+      title={t("Politique de confidentialité")}
+      updatedLabel={t("1 juillet 2026")}
+      intro={t("Quelles données nous collectons, pourquoi, et comment vous en gardez la maîtrise.")}
+    >
       <LegalSection title={t("Données collectées")}>
         <p>
           {t(
