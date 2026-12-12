@@ -21,17 +21,10 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { ClientProxy } from "@nestjs/microservices";
 import { Request } from "express";
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { firstValueFrom } from "rxjs";
-import {
-  CurrentUser,
-  JwtPayload,
-} from "../common/decorators/current-user.decorator";
+import { clientIp } from "../common/access-log";
+import { CurrentUser, JwtPayload } from "../common/decorators/current-user.decorator";
 import { Public } from "../common/decorators/public.decorator";
 import { Roles } from "../common/decorators/roles.decorator";
 import { CreateCategoryDto } from "./dto/create-category.dto";
@@ -45,7 +38,13 @@ import { EventPostponementService, type PostponedEvent } from "./event-postponem
 import { ChangeRequestDto, ChangeRequestKind, RescheduleEventDto } from "./dto/postponement.dto";
 import { Order, OrderStatus } from "./types/order-snapshot.type";
 import { MessageDto, OptionalReasonDto, ReasonDto } from "../common/dto/common.dto";
-import { CreatePromoCodeDto, CreateTicketCategoryDto, UpdateTicketCategoryDto, RespondToInfoRequestDto, ValidatePromoCodeDto } from "./dto/event-actions.dto";
+import {
+  CreatePromoCodeDto,
+  CreateTicketCategoryDto,
+  UpdateTicketCategoryDto,
+  RespondToInfoRequestDto,
+  ValidatePromoCodeDto,
+} from "./dto/event-actions.dto";
 import { UuidPipe } from "../common/pipes/uuid.pipe";
 import { EventOwner } from "../common/guards/event-owner.guard";
 import { findScheduleConflict, type ScheduledEvent } from "../ticket/agent-schedule";
@@ -126,11 +125,24 @@ export class EventController {
   @ApiQuery({ name: "lat", required: false, description: "Latitude du point de recherche (avec lng et radius_km)" })
   @ApiQuery({ name: "lng", required: false, description: "Longitude du point de recherche (avec lat et radius_km)" })
   @ApiQuery({ name: "radius_km", required: false, description: "Rayon de recherche en km (avec lat et lng)" })
-  @ApiQuery({ name: "min_distance_km", required: false, description: "Événements au-delà de cette distance en km (avec lat et lng)" })
-  @ApiQuery({ name: "featured", required: false, description: "true : seulement les événements mis « À la une » par un admin" })
+  @ApiQuery({
+    name: "min_distance_km",
+    required: false,
+    description: "Événements au-delà de cette distance en km (avec lat et lng)",
+  })
+  @ApiQuery({
+    name: "featured",
+    required: false,
+    description: "true : seulement les événements mis « À la une » par un admin",
+  })
   @ApiQuery({ name: "date_from", required: false, description: "Début de période (ISO 8601)" })
   @ApiQuery({ name: "date_to", required: false, description: "Fin de période (ISO 8601)" })
-  @ApiQuery({ name: "sort", required: false, enum: ["date", "recent", "price_asc", "price_desc"], description: "Tri : date de l'événement, nouveautés ou prix" })
+  @ApiQuery({
+    name: "sort",
+    required: false,
+    enum: ["date", "recent", "price_asc", "price_desc"],
+    description: "Tri : date de l'événement, nouveautés ou prix",
+  })
   listPublished(@Query() query: PublicFilterQuery) {
     return firstValueFrom(
       this.eventClient.send("event.list_published", {
@@ -203,12 +215,21 @@ export class EventController {
   @Delete("categories/:categoryId")
   @Roles("ADMIN")
   @ApiOperation({ summary: "Supprimer une catégorie d'événement inutilisée (ADMIN)" })
-  async deleteEventCategory(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("categoryId", UuidPipe) categoryId: string) {
+  async deleteEventCategory(
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+    @Param("categoryId", UuidPipe) categoryId: string,
+  ) {
     const existing = await firstValueFrom(this.eventClient.send<ReferenceItem[]>("event.category.list_all", {}))
       .then((list) => list.find((item) => item.id === categoryId))
       .catch(() => undefined);
     const result = await firstValueFrom(this.eventClient.send("event.category.delete", { id: categoryId }));
-    this.auditReference(user, req, categoryId, `Catégorie d'événement supprimée${existing ? ` : ${describe(existing)}` : ""}`);
+    this.auditReference(
+      user,
+      req,
+      categoryId,
+      `Catégorie d'événement supprimée${existing ? ` : ${describe(existing)}` : ""}`,
+    );
     return result;
   }
 
@@ -244,7 +265,9 @@ export class EventController {
     @Param("vatRateId", UuidPipe) vatRateId: string,
     @Body() dto: UpdateVatRateDto,
   ) {
-    const updated = await firstValueFrom(this.eventClient.send<VatRateItem>("event.vat_rate.update", { id: vatRateId, dto }));
+    const updated = await firstValueFrom(
+      this.eventClient.send<VatRateItem>("event.vat_rate.update", { id: vatRateId, dto }),
+    );
     this.auditVatRate(user, req, vatRateId, `Taux de TVA modifié : ${describeVat(updated)}`);
     return updated;
   }
@@ -252,7 +275,11 @@ export class EventController {
   @Delete("vat-rates/:vatRateId")
   @Roles("ADMIN")
   @ApiOperation({ summary: "Supprimer un taux de TVA (ADMIN) — les événements gardent leur taux" })
-  async deleteVatRate(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("vatRateId", UuidPipe) vatRateId: string) {
+  async deleteVatRate(
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+    @Param("vatRateId", UuidPipe) vatRateId: string,
+  ) {
     const existing = await firstValueFrom(this.eventClient.send<VatRateItem[]>("event.vat_rate.list_all", {}))
       .then((list) => list.find((item) => item.id === vatRateId))
       .catch(() => undefined);
@@ -278,7 +305,11 @@ export class EventController {
   @Post("ticket-tier-types")
   @Roles("ADMIN")
   @ApiOperation({ summary: "Créer un nom de catégorie de billet (ADMIN)" })
-  async createTicketTierType(@CurrentUser() user: JwtPayload, @Req() req: Request, @Body() dto: CreateTicketTierTypeDto) {
+  async createTicketTierType(
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+    @Body() dto: CreateTicketTierTypeDto,
+  ) {
     const created = await firstValueFrom(this.eventClient.send<ReferenceItem>("event.ticket_tier_type.create", dto));
     this.auditReference(user, req, created.id, `Nom de billet créé : ${describe(created)}`);
     return created;
@@ -303,7 +334,11 @@ export class EventController {
   @Delete("ticket-tier-types/:typeId")
   @Roles("ADMIN")
   @ApiOperation({ summary: "Supprimer un nom de catégorie de billet inutilisé (ADMIN)" })
-  async deleteTicketTierType(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("typeId", UuidPipe) typeId: string) {
+  async deleteTicketTierType(
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+    @Param("typeId", UuidPipe) typeId: string,
+  ) {
     const existing = await firstValueFrom(this.eventClient.send<ReferenceItem[]>("event.ticket_tier_type.list_all", {}))
       .then((list) => list.find((item) => item.id === typeId))
       .catch(() => undefined);
@@ -323,7 +358,7 @@ export class EventController {
         performed_by_email: user.email,
         reason,
         metadata: null,
-        ip_address: ((req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip ?? "").trim(),
+        ip_address: clientIp(req),
       })
       .subscribe({ error: () => undefined });
   }
@@ -339,7 +374,7 @@ export class EventController {
         performed_by_email: user.email,
         reason,
         metadata: null,
-        ip_address: ((req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip ?? "").trim(),
+        ip_address: clientIp(req),
       })
       .subscribe({ error: () => undefined });
   }
@@ -371,7 +406,9 @@ export class EventController {
 
   @Public()
   @Get(":id")
-  @ApiOperation({ summary: "Détail d'un événement (un événement masqué n'est visible que par son organisateur et les admins)" })
+  @ApiOperation({
+    summary: "Détail d'un événement (un événement masqué n'est visible que par son organisateur et les admins)",
+  })
   async getById(@Param("id", UuidPipe) id: string, @Req() req: Request) {
     const event = (await firstValueFrom(this.eventClient.send("event.get", { id }))) as VisibleEvent;
     return this.assertVisible(event, req);
@@ -392,7 +429,8 @@ export class EventController {
   private assertVisible(event: VisibleEvent, req: Request): VisibleEvent {
     if (event.is_hidden) {
       const viewer = this.optionalViewer(req);
-      const allowed = viewer && (viewer.role === "ADMIN" || viewer.role === "SUPER_ADMIN" || viewer.sub === event.organizer_id);
+      const allowed =
+        viewer && (viewer.role === "ADMIN" || viewer.role === "SUPER_ADMIN" || viewer.sub === event.organizer_id);
       if (!allowed) throw new NotFoundException("Événement introuvable");
     }
     return event;
@@ -413,9 +451,7 @@ export class EventController {
   @Get(":id/categories")
   @ApiOperation({ summary: "Catégories de billets d'un événement" })
   getCategories(@Param("id", UuidPipe) id: string) {
-    return firstValueFrom(
-      this.eventClient.send("event.get_categories", { event_id: id }),
-    );
+    return firstValueFrom(this.eventClient.send("event.get_categories", { event_id: id }));
   }
 
   // --- Routes organisateur ---
@@ -445,7 +481,9 @@ export class EventController {
         await firstValueFrom(this.ticketClient.send<string[]>("ticket.get_agent_events", { user_id: agent.user_id }))
       ).filter((otherId) => otherId !== eventId);
       if (assignedIds.length === 0) continue;
-      const others = await firstValueFrom(this.eventClient.send<ScheduledEvent[]>("event.get_by_ids", { ids: assignedIds }));
+      const others = await firstValueFrom(
+        this.eventClient.send<ScheduledEvent[]>("event.get_by_ids", { ids: assignedIds }),
+      );
       const conflict = findScheduleConflict(target, others);
       if (conflict) conflicts.push({ user_id: agent.user_id, event: conflict });
     }
@@ -477,9 +515,7 @@ export class EventController {
   @ApiOperation({ summary: "Créer un événement (ORGANIZER)" })
   create(@CurrentUser() user: JwtPayload, @Body() dto: CreateEventDto) {
     this.checkNonProfitDocument(dto.non_profit_document_url, user.sub);
-    return firstValueFrom(
-      this.eventClient.send("event.create", { organizer_id: user.sub, dto }),
-    );
+    return firstValueFrom(this.eventClient.send("event.create", { organizer_id: user.sub, dto }));
   }
 
   @Get("me/events")
@@ -500,8 +536,7 @@ export class EventController {
   // que ses propres données de ce rôle, c'est-à-dire aucune).
   @Roles("ORGANIZER", "ADMIN")
   @ApiOperation({
-    summary:
-      "Tableau de bord organisateur — vue globale (tous événements confondus)",
+    summary: "Tableau de bord organisateur — vue globale (tous événements confondus)",
   })
   async myDashboard(@CurrentUser() user: JwtPayload) {
     const events = (await firstValueFrom(
@@ -530,9 +565,12 @@ export class EventController {
     const eventsSummary = await Promise.all(
       events.map(async (event) => {
         const [fillStats, revenue] = await Promise.all([
-          firstValueFrom(
-            this.eventClient.send("event.get_fill_stats", { event_id: event.id }),
-          ).catch(() => ({ total_quota: 0, remaining: 0, sold: 0, fill_rate: 0 })),
+          firstValueFrom(this.eventClient.send("event.get_fill_stats", { event_id: event.id })).catch(() => ({
+            total_quota: 0,
+            remaining: 0,
+            sold: 0,
+            fill_rate: 0,
+          })),
           firstValueFrom(
             this.orderClient.send("order.get_revenue_by_event", {
               event_id: event.id,
@@ -578,13 +616,10 @@ export class EventController {
     return {
       totals: {
         events_count: events.length,
-        upcoming_events_count: events.filter(
-          (event) => new Date(event.start_date) > now,
-        ).length,
+        upcoming_events_count: events.filter((event) => new Date(event.start_date) > now).length,
         revenue_ttc: totals.revenue_ttc,
         tickets_sold: totals.tickets_sold,
-        pending_balance: (balance as { pending_balance: number })
-          .pending_balance,
+        pending_balance: (balance as { pending_balance: number }).pending_balance,
         total_earned: (balance as { total_earned: number }).total_earned,
       },
       events: eventsSummary,
@@ -597,24 +632,16 @@ export class EventController {
   @ApiOperation({
     summary: "Tableau de bord détaillé d'un événement (ORGANIZER)",
   })
-  async eventDashboard(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-  ) {
-    const event = (await firstValueFrom(
-      this.eventClient.send("event.get", { id }),
-    )) as { organizer_id: string; [key: string]: unknown };
+  async eventDashboard(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string) {
+    const event = (await firstValueFrom(this.eventClient.send("event.get", { id }))) as {
+      organizer_id: string;
+      [key: string]: unknown;
+    };
 
     const [fillStats, revenue, ticketStats] = await Promise.all([
-      firstValueFrom(
-        this.eventClient.send("event.get_fill_stats", { event_id: id }),
-      ),
-      firstValueFrom(
-        this.orderClient.send("order.get_revenue_by_event", { event_id: id }),
-      ),
-      firstValueFrom(
-        this.ticketClient.send("ticket.get_stats_by_event", { event_id: id }),
-      ),
+      firstValueFrom(this.eventClient.send("event.get_fill_stats", { event_id: id })),
+      firstValueFrom(this.orderClient.send("order.get_revenue_by_event", { event_id: id })),
+      firstValueFrom(this.ticketClient.send("ticket.get_stats_by_event", { event_id: id })),
     ]);
 
     return { event, fill_stats: fillStats, revenue, tickets: ticketStats };
@@ -632,11 +659,7 @@ export class EventController {
   @HttpCode(HttpStatus.OK)
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Modifier un événement (ORGANIZER)" })
-  async update(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: UpdateEventDto,
-  ) {
+  async update(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: UpdateEventDto) {
     this.checkNonProfitDocument(dto.non_profit_document_url, user.sub);
     await this.assertAgentsStillAvailable(id, user.sub, dto);
     const updatedEvent = (await firstValueFrom(
@@ -648,30 +671,25 @@ export class EventController {
     )) as { id: string; title: string; status: string };
 
     // CDC §9 : détenteurs prévenus d'une modification d'un événement publié, sans bloquer la réponse.
-    const publicChanges = Object.keys(dto).filter((key) => key !== "non_profit_document_url" && key !== "is_non_profit");
+    const publicChanges = Object.keys(dto).filter(
+      (key) => key !== "non_profit_document_url" && key !== "is_non_profit",
+    );
     if (updatedEvent.status === "PUBLISHED" && publicChanges.length > 0) {
       this.notifyBuyersOfEventUpdate(updatedEvent).catch((err) =>
-        this.logger.error(
-          `Erreur notification modification event ${id}: ${err?.message}`,
-        ),
+        this.logger.error(`Erreur notification modification event ${id}: ${err?.message}`),
       );
     }
 
     return updatedEvent;
   }
 
-  private async notifyBuyersOfEventUpdate(event: {
-    id: string;
-    title: string;
-  }): Promise<void> {
+  private async notifyBuyersOfEventUpdate(event: { id: string; title: string }): Promise<void> {
     const orders = (await firstValueFrom(
       this.orderClient.send("order.list_by_event", { event_id: event.id }),
     )) as Order[];
 
     const activeOrders = orders.filter(
-      (order) =>
-        order.status === OrderStatus.CONFIRMED ||
-        order.status === OrderStatus.TICKETS_SENT,
+      (order) => order.status === OrderStatus.CONFIRMED || order.status === OrderStatus.TICKETS_SENT,
     );
 
     // Un envoi par acheteur unique (pas par commande) — un même acheteur
@@ -722,15 +740,15 @@ export class EventController {
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Consulter les demandes de complément d'information de l'admin (ORGANIZER)" })
   getValidationRequests(@Param("id", UuidPipe) id: string) {
-    return firstValueFrom(
-      this.eventClient.send("event.get_validation_requests", { event_id: id }),
-    );
+    return firstValueFrom(this.eventClient.send("event.get_validation_requests", { event_id: id }));
   }
 
   @Post("validation-requests/:requestId/respond")
   @HttpCode(HttpStatus.OK)
   @Roles("ORGANIZER")
-  @ApiOperation({ summary: "Répondre à une demande de complément d'information (ORGANIZER, relance le délai de traitement)" })
+  @ApiOperation({
+    summary: "Répondre à une demande de complément d'information (ORGANIZER, relance le délai de traitement)",
+  })
   respondToValidationRequest(
     @CurrentUser() user: JwtPayload,
     @Param("requestId", UuidPipe) requestId: string,
@@ -779,17 +797,15 @@ export class EventController {
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Supprimer une catégorie de billet d'un brouillon (ORGANIZER)" })
   deleteTicketCategory(@CurrentUser() user: JwtPayload, @Param("categoryId", UuidPipe) categoryId: string) {
-    return firstValueFrom(this.eventClient.send("event.deactivate_category", { id: categoryId, organizer_id: user.sub }));
+    return firstValueFrom(
+      this.eventClient.send("event.deactivate_category", { id: categoryId, organizer_id: user.sub }),
+    );
   }
 
   @Post(":id/promo-codes")
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Créer un code promo (ORGANIZER)" })
-  createPromoCode(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: CreatePromoCodeDto,
-  ) {
+  createPromoCode(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: CreatePromoCodeDto) {
     return firstValueFrom(
       this.eventClient.send("event.create_promo_code", {
         dto: { ...dto, event_id: id },
@@ -804,19 +820,14 @@ export class EventController {
     summary: "Lister les codes promo d'un événement (ORGANIZER/ADMIN)",
   })
   listPromoCodes(@Param("id", UuidPipe) id: string) {
-    return firstValueFrom(
-      this.eventClient.send("event.get_promo_codes", { event_id: id }),
-    );
+    return firstValueFrom(this.eventClient.send("event.get_promo_codes", { event_id: id }));
   }
 
   @Delete(":id/promo-codes/:codeId")
   @HttpCode(HttpStatus.OK)
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Désactiver un code promo (ORGANIZER)" })
-  deactivatePromoCode(
-    @CurrentUser() user: JwtPayload,
-    @Param("codeId", UuidPipe) codeId: string,
-  ) {
+  deactivatePromoCode(@CurrentUser() user: JwtPayload, @Param("codeId", UuidPipe) codeId: string) {
     return firstValueFrom(
       this.eventClient.send("event.deactivate_promo_code", {
         id: codeId,
@@ -845,11 +856,7 @@ export class EventController {
     summary:
       "Annuler un événement et rembourser tous les acheteurs (ADMIN). Un organisateur passe par une demande d'annulation.",
   })
-  async cancel(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: OptionalReasonDto,
-  ) {
+  async cancel(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: OptionalReasonDto) {
     if (user.role === "ORGANIZER") {
       throw new ForbiddenException(
         "L'annulation d'un événement doit être approuvée par un administrateur : faites une demande d'annulation.",
@@ -906,7 +913,9 @@ export class EventController {
           }),
         ),
         firstValueFrom(
-          this.authClient.send<{ first_name: string; last_name: string } | null>("auth.get_user", { id: request.organizer_id }),
+          this.authClient.send<{ first_name: string; last_name: string } | null>("auth.get_user", {
+            id: request.organizer_id,
+          }),
         ).catch(() => null),
         this.adminRecipients.list(),
       ]);
@@ -996,37 +1005,23 @@ export class EventController {
   @Roles("ADMIN")
   @ApiOperation({ summary: "Valider un événement (ADMIN)" })
   validate(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string) {
-    return firstValueFrom(
-      this.eventClient.send("event.validate", { id, admin_id: user.sub }),
-    );
+    return firstValueFrom(this.eventClient.send("event.validate", { id, admin_id: user.sub }));
   }
 
   @Post(":id/reject")
   @HttpCode(HttpStatus.OK)
   @Roles("ADMIN")
   @ApiOperation({ summary: "Rejeter un événement (ADMIN)" })
-  reject(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: OptionalReasonDto,
-  ) {
-    return firstValueFrom(
-      this.eventClient.send("event.reject", { id, admin_id: user.sub, dto }),
-    );
+  reject(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: OptionalReasonDto) {
+    return firstValueFrom(this.eventClient.send("event.reject", { id, admin_id: user.sub, dto }));
   }
 
   @Post(":id/suspend")
   @HttpCode(HttpStatus.OK)
   @Roles("ADMIN")
   @ApiOperation({ summary: "Suspendre un événement (ADMIN)" })
-  suspend(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: ReasonDto,
-  ) {
-    return firstValueFrom(
-      this.eventClient.send("event.suspend", { id, admin_id: user.sub, dto }),
-    );
+  suspend(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: ReasonDto) {
+    return firstValueFrom(this.eventClient.send("event.suspend", { id, admin_id: user.sub, dto }));
   }
 
   @Post(":id/request-info")
@@ -1034,11 +1029,7 @@ export class EventController {
   @ApiOperation({
     summary: "Demander des informations complémentaires (ADMIN)",
   })
-  requestInfo(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: MessageDto,
-  ) {
+  requestInfo(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string, @Body() dto: MessageDto) {
     return firstValueFrom(
       this.eventClient.send("event.request_info", {
         id,

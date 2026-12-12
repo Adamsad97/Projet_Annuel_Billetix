@@ -16,10 +16,8 @@ import { ClientProxy } from "@nestjs/microservices";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
 import { firstValueFrom } from "rxjs";
-import {
-  CurrentUser,
-  JwtPayload,
-} from "../common/decorators/current-user.decorator";
+import { clientIp } from "../common/access-log";
+import { CurrentUser, JwtPayload } from "../common/decorators/current-user.decorator";
 import { Roles } from "../common/decorators/roles.decorator";
 import { CancelledEventSnapshot, EventRefundService } from "../event/event-refund.service";
 import { EventPostponementService, type PostponedEvent } from "../event/event-postponement.service";
@@ -33,7 +31,16 @@ import {
   AdminPayoutsQueryDto,
   AdminUsersQueryDto,
   CancellationRequestsQueryDto,
-  ChangeRoleDto, CreateCategoryForOrganizerDto, CreateEventForOrganizerDto, ForceRefundDto, OrganizerRefDto, ResolveDisputeDto, SendNewsletterDto, UpdateSettingDto, VerifyNonProfitDto } from "./dto/admin-actions.dto";
+  ChangeRoleDto,
+  CreateCategoryForOrganizerDto,
+  CreateEventForOrganizerDto,
+  ForceRefundDto,
+  OrganizerRefDto,
+  ResolveDisputeDto,
+  SendNewsletterDto,
+  UpdateSettingDto,
+  VerifyNonProfitDto,
+} from "./dto/admin-actions.dto";
 import { UuidPipe } from "../common/pipes/uuid.pipe";
 import { SetEventVatRateDto } from "../event/dto/vat-rate.dto";
 import { CreditNoteIssuer } from "../credit-notes/credit-note-issuer.service";
@@ -84,9 +91,7 @@ export class AdminController {
   ) {}
 
   private ip(req: Request): string {
-    return (
-      (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip ?? ""
-    );
+    return clientIp(req) ?? "";
   }
 
   /** Transferts de billets : qui, à qui, quand, depuis quelle IP ; filtrables par référence, email ou événement. */
@@ -140,14 +145,17 @@ export class AdminController {
     @Req() req: Request,
   ) {
     const { ticket, transfer } = await firstValueFrom(
-      this.ticketClient.send<{ ticket: { id: string; reference: string }; transfer: RevertedTransfer }>("ticket.revert_transfer", {
-        transfer_id: id,
-        admin_id: user.sub,
-        admin_email: user.email,
-        reason: dto.reason,
-        source: dto.source,
-        request_id: dto.request_id,
-      }),
+      this.ticketClient.send<{ ticket: { id: string; reference: string }; transfer: RevertedTransfer }>(
+        "ticket.revert_transfer",
+        {
+          transfer_id: id,
+          admin_id: user.sub,
+          admin_email: user.email,
+          reason: dto.reason,
+          source: dto.source,
+          request_id: dto.request_id,
+        },
+      ),
     );
 
     this.audit(user, req, "TICKET_TRANSFER_REVERTED", "TICKET", ticket.id, transfer.revert_reason ?? undefined, {
@@ -234,13 +242,16 @@ export class AdminController {
         ).catch(() => ({ data: [] }))
       : { data: [] };
     const result = await firstValueFrom(
-      this.ticketClient.send<{ data: AdminResale[]; total: number; page: number; limit: number }>("ticket.list_resales_admin", {
-        status: status || undefined,
-        q: query,
-        user_ids: matchingAccounts.data.map((account) => account.id),
-        page: page ? Number(page) : undefined,
-        limit: limit ? Number(limit) : undefined,
-      }),
+      this.ticketClient.send<{ data: AdminResale[]; total: number; page: number; limit: number }>(
+        "ticket.list_resales_admin",
+        {
+          status: status || undefined,
+          q: query,
+          user_ids: matchingAccounts.data.map((account) => account.id),
+          page: page ? Number(page) : undefined,
+          limit: limit ? Number(limit) : undefined,
+        },
+      ),
     );
     return { ...result, data: await this.withAccounts(result.data) };
   }
@@ -249,13 +260,17 @@ export class AdminController {
   @Get("users/:id/resales")
   @ApiOperation({ summary: "Reventes d'un compte (vendeur ou acheteur)" })
   async getUserResales(@Param("id", UuidPipe) id: string) {
-    const resales = await firstValueFrom(this.ticketClient.send<AdminResale[]>("ticket.resales_by_user", { user_id: id }));
+    const resales = await firstValueFrom(
+      this.ticketClient.send<AdminResale[]>("ticket.resales_by_user", { user_id: id }),
+    );
     return this.withAccounts(resales);
   }
 
   /** Ajoute nom et email du vendeur et de l'acheteur (auth-service). */
   private async withAccounts(resales: AdminResale[]) {
-    const ids = [...new Set(resales.flatMap((resale) => [resale.original_buyer_id, resale.new_buyer_id]).filter(Boolean))] as string[];
+    const ids = [
+      ...new Set(resales.flatMap((resale) => [resale.original_buyer_id, resale.new_buyer_id]).filter(Boolean)),
+    ] as string[];
     const accounts = ids.length
       ? await firstValueFrom(
           this.authClient.send<Array<{ id: string; email: string; first_name: string; last_name: string }>>(
@@ -286,11 +301,7 @@ export class AdminController {
     );
   }
 
-  private notifyOrganizer(
-    organizerId: string,
-    pattern: string,
-    extra: Record<string, unknown>,
-  ): void {
+  private notifyOrganizer(organizerId: string, pattern: string, extra: Record<string, unknown>): void {
     firstValueFrom(this.authClient.send("auth.get_user", { id: organizerId }))
       .then((organizerUser: { email: string; first_name: string }) => {
         this.notifClient.emit(pattern, {
@@ -338,44 +349,34 @@ export class AdminController {
 
   @Get("dashboard")
   @ApiOperation({
-    summary:
-      "Tableau de bord KPIs plateforme (ventes, litiges, reversements, tendance, alertes)",
+    summary: "Tableau de bord KPIs plateforme (ventes, litiges, reversements, tendance, alertes)",
   })
   async getDashboard() {
-    const [
-      revenue,
-      openDisputes,
-      platformBalance,
-      eventsByStatus,
-      userStats,
-      recentRefundCount,
-      platformConfig,
-    ] = await Promise.all([
-      firstValueFrom(
-        this.orderClient.send("order.get_platform_revenue", {}),
-      ).catch(() => ({ orders_count: 0, revenue_ht: 0, revenue_ttc: 0, total_commission: 0 })),
-      firstValueFrom(
-        this.paymentClient.send("payment.get_open_dispute_count", {}),
-      ).catch(() => 0),
-      firstValueFrom(
-        this.paymentClient.send("payment.get_platform_balance", {}),
-      ).catch(() => ({ pending_balance: 0, total_paid_out: 0 })),
-      firstValueFrom(
-        this.eventClient.send("event.get_count_by_status", {}),
-      ).catch(() => ({})),
-      firstValueFrom(this.authClient.send("auth.get_user_stats", {})).catch(
-        () => ({ by_role: {}, suspended_count: 0, total: 0 }),
-      ),
-      firstValueFrom(
-        this.orderClient.send("order.get_recent_refund_count", { hours: 24 }),
-      ).catch(() => 0),
-      firstValueFrom(
-        this.adminClient.send("admin.get_platform_config", {}),
-      ).catch(() => ({
-        dispute_alert_threshold: 5,
-        refund_alert_threshold_24h: 10,
-      })),
-    ]);
+    const [revenue, openDisputes, platformBalance, eventsByStatus, userStats, recentRefundCount, platformConfig] =
+      await Promise.all([
+        firstValueFrom(this.orderClient.send("order.get_platform_revenue", {})).catch(() => ({
+          orders_count: 0,
+          revenue_ht: 0,
+          revenue_ttc: 0,
+          total_commission: 0,
+        })),
+        firstValueFrom(this.paymentClient.send("payment.get_open_dispute_count", {})).catch(() => 0),
+        firstValueFrom(this.paymentClient.send("payment.get_platform_balance", {})).catch(() => ({
+          pending_balance: 0,
+          total_paid_out: 0,
+        })),
+        firstValueFrom(this.eventClient.send("event.get_count_by_status", {})).catch(() => ({})),
+        firstValueFrom(this.authClient.send("auth.get_user_stats", {})).catch(() => ({
+          by_role: {},
+          suspended_count: 0,
+          total: 0,
+        })),
+        firstValueFrom(this.orderClient.send("order.get_recent_refund_count", { hours: 24 })).catch(() => 0),
+        firstValueFrom(this.adminClient.send("admin.get_platform_config", {})).catch(() => ({
+          dispute_alert_threshold: 5,
+          refund_alert_threshold_24h: 10,
+        })),
+      ]);
 
     const alerts: Array<{
       type: string;
@@ -383,9 +384,7 @@ export class AdminController {
       message: string;
     }> = [];
 
-    const disputeThreshold = (
-      platformConfig as { dispute_alert_threshold: number }
-    ).dispute_alert_threshold;
+    const disputeThreshold = (platformConfig as { dispute_alert_threshold: number }).dispute_alert_threshold;
     if ((openDisputes as number) >= disputeThreshold) {
       alerts.push({
         type: "dispute_spike",
@@ -394,9 +393,7 @@ export class AdminController {
       });
     }
 
-    const refundThreshold = (
-      platformConfig as { refund_alert_threshold_24h: number }
-    ).refund_alert_threshold_24h;
+    const refundThreshold = (platformConfig as { refund_alert_threshold_24h: number }).refund_alert_threshold_24h;
     if ((recentRefundCount as number) >= refundThreshold) {
       alerts.push({
         type: "mass_refunds",
@@ -409,10 +406,8 @@ export class AdminController {
       kpis: {
         ...(revenue as Record<string, unknown>),
         open_disputes: openDisputes,
-        pending_payout_balance: (platformBalance as { pending_balance: number })
-          .pending_balance,
-        total_paid_out: (platformBalance as { total_paid_out: number })
-          .total_paid_out,
+        pending_payout_balance: (platformBalance as { pending_balance: number }).pending_balance,
+        total_paid_out: (platformBalance as { total_paid_out: number }).total_paid_out,
         events_by_status: eventsByStatus,
         users: userStats,
       },
@@ -460,8 +455,7 @@ export class AdminController {
 
   @Get("users")
   @ApiOperation({
-    summary:
-      "Recherche/liste globale des utilisateurs (email, nom, rôle, statut)",
+    summary: "Recherche/liste globale des utilisateurs (email, nom, rôle, statut)",
   })
   searchUsers(@Query() query: AdminUsersQueryDto) {
     return firstValueFrom(
@@ -482,15 +476,11 @@ export class AdminController {
   @Get("users/:id")
   @ApiOperation({ summary: "Détail d'un utilisateur (+ profil organisateur si applicable)" })
   async getUserDetail(@Param("id", UuidPipe) id: string) {
-    const user = (await firstValueFrom(
-      this.authClient.send("auth.get_user", { id }),
-    )) as { role: string };
+    const user = (await firstValueFrom(this.authClient.send("auth.get_user", { id }))) as { role: string };
 
     const organizerProfile =
       user.role === "ORGANIZER"
-        ? await firstValueFrom(
-            this.userClient.send("user.get_organizer_profile", { user_id: id }),
-          ).catch(() => null)
+        ? await firstValueFrom(this.userClient.send("user.get_organizer_profile", { user_id: id })).catch(() => null)
         : null;
 
     return { user, organizer_profile: organizerProfile };
@@ -509,9 +499,7 @@ export class AdminController {
   @Get("users/:id/orders")
   @ApiOperation({ summary: "Commandes passées par cet acheteur" })
   getUserOrders(@Param("id", UuidPipe) id: string) {
-    return firstValueFrom(
-      this.orderClient.send("order.list_by_buyer", { buyer_id: id }),
-    );
+    return firstValueFrom(this.orderClient.send("order.list_by_buyer", { buyer_id: id }));
   }
 
   @Post("users/:id/suspend")
@@ -543,11 +531,7 @@ export class AdminController {
   @Post("users/:id/unsuspend")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Lever la suspension d'un compte" })
-  async unsuspendUser(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
+  async unsuspendUser(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
     const result = (await firstValueFrom(
       this.authClient.send("auth.unsuspend_user", {
         id,
@@ -566,14 +550,9 @@ export class AdminController {
   @Post("users/:id/unlock")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      "Débloquer manuellement un compte verrouillé par échecs de connexion répétés (à la demande du titulaire)",
+    summary: "Débloquer manuellement un compte verrouillé par échecs de connexion répétés (à la demande du titulaire)",
   })
-  async unlockAccount(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
+  async unlockAccount(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
     const result = (await firstValueFrom(
       this.authClient.send("auth.unlock_account", {
         id,
@@ -624,14 +603,9 @@ export class AdminController {
   @Post("users/:id/activate")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      "Activer manuellement un compte dont l'email n'a jamais été vérifié (à la demande du titulaire)",
+    summary: "Activer manuellement un compte dont l'email n'a jamais été vérifié (à la demande du titulaire)",
   })
-  async activateAccount(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
+  async activateAccount(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
     const result = (await firstValueFrom(
       this.authClient.send("auth.activate_account", {
         id,
@@ -684,18 +658,24 @@ export class AdminController {
     const result = await firstValueFrom(
       this.eventClient.send("event.create", { organizer_id: body.organizer_id, dto: body.dto }),
     );
-    this.audit(user, req, "CUSTOM", "EVENT", (result as { id: string }).id, `Événement créé par l'admin pour l'organisateur ${body.organizer_id} (accueil physique)`);
+    this.audit(
+      user,
+      req,
+      "CUSTOM",
+      "EVENT",
+      (result as { id: string }).id,
+      `Événement créé par l'admin pour l'organisateur ${body.organizer_id} (accueil physique)`,
+    );
     this.notifyOrganizerOfEvent(result as { id: string; title: string; organizer_id: string }, "CREATED_FOR_YOU");
     return result;
   }
 
   @Post("events/:id/categories")
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: "Ajouter une catégorie de billet à un événement créé pour un organisateur (accueil physique)" })
-  createCategoryForOrganizer(
-    @Param("id", UuidPipe) id: string,
-    @Body() body: CreateCategoryForOrganizerDto,
-  ) {
+  @ApiOperation({
+    summary: "Ajouter une catégorie de billet à un événement créé pour un organisateur (accueil physique)",
+  })
+  createCategoryForOrganizer(@Param("id", UuidPipe) id: string, @Body() body: CreateCategoryForOrganizerDto) {
     return firstValueFrom(
       this.eventClient.send("event.create_category", {
         dto: { ...body.dto, event_id: id },
@@ -715,25 +695,34 @@ export class AdminController {
 
   /** Liste admin réelle de tous les événements, tous statuts. */
   /** Enrichissement (organisateur, catégorie, remplissage) par lot pour la liste et la fiche détail. */
-  private async enrichAdminEvents<
-    T extends { id: string; organizer_id: string; category: string },
-  >(events: T[]): Promise<
-    Array<T & { organizer_name: string; category_label: string; category_emoji: string | null; sold: number; total_quota: number }>
+  private async enrichAdminEvents<T extends { id: string; organizer_id: string; category: string }>(
+    events: T[],
+  ): Promise<
+    Array<
+      T & {
+        organizer_name: string;
+        category_label: string;
+        category_emoji: string | null;
+        sold: number;
+        total_quota: number;
+      }
+    >
   > {
     const organizerIds = [...new Set(events.map((event) => event.organizer_id))];
     const [organizers, categories, fillStatsList] = await Promise.all([
-      firstValueFrom(
-        this.authClient.send("auth.get_users_by_ids", { ids: organizerIds }),
-      ).catch(() => []) as Promise<Array<{ id: string; first_name: string; last_name: string; email: string }>>,
-      firstValueFrom(this.eventClient.send("event.category.list_all", {})).catch(
-        () => [],
-      ) as Promise<Array<{ code: string; label: string; emoji: string | null }>>,
+      firstValueFrom(this.authClient.send("auth.get_users_by_ids", { ids: organizerIds })).catch(() => []) as Promise<
+        Array<{ id: string; first_name: string; last_name: string; email: string }>
+      >,
+      firstValueFrom(this.eventClient.send("event.category.list_all", {})).catch(() => []) as Promise<
+        Array<{ code: string; label: string; emoji: string | null }>
+      >,
       // Un aller-retour par événement, le volume admin restant modeste.
       Promise.all(
         events.map((event) =>
-          firstValueFrom(this.eventClient.send("event.get_fill_stats", { event_id: event.id })).catch(
-            () => ({ total_quota: 0, sold: 0 }),
-          ),
+          firstValueFrom(this.eventClient.send("event.get_fill_stats", { event_id: event.id })).catch(() => ({
+            total_quota: 0,
+            sold: 0,
+          })),
         ),
       ) as Promise<Array<{ total_quota: number; sold: number }>>,
     ]);
@@ -764,9 +753,9 @@ export class AdminController {
     // auth-service, on transmet leurs identifiants à event-service.
     const search = query.q?.trim();
     const organizers = search
-      ? ((await firstValueFrom(this.authClient.send("auth.list_users", { q: search, limit: 100 })).catch(
-          () => ({ data: [] }),
-        )) as { data: Array<{ id: string }> })
+      ? ((await firstValueFrom(this.authClient.send("auth.list_users", { q: search, limit: 100 })).catch(() => ({
+          data: [],
+        }))) as { data: Array<{ id: string }> })
       : { data: [] };
 
     const result = (await firstValueFrom(
@@ -780,16 +769,20 @@ export class AdminController {
         limit: query.limit,
         offset: query.offset,
       }),
-    )) as { data: Array<{ id: string; organizer_id: string; category: string; [key: string]: unknown }>; total: number };
+    )) as {
+      data: Array<{ id: string; organizer_id: string; category: string; [key: string]: unknown }>;
+      total: number;
+    };
     return { data: await this.enrichAdminEvents(result.data), total: result.total };
   }
 
   @Get("events/pending")
   @ApiOperation({ summary: "Événements en attente de modération" })
   async getPendingEvents() {
-    const events = (await firstValueFrom(
-      this.eventClient.send("event.list_pending", {}),
-    )) as Array<{ organizer_id: string; [key: string]: unknown }>;
+    const events = (await firstValueFrom(this.eventClient.send("event.list_pending", {}))) as Array<{
+      organizer_id: string;
+      [key: string]: unknown;
+    }>;
 
     // Enrichi ici (nom/email organisateur) plutôt qu'un aller-retour par
     // ligne côté frontend — même pattern que myPayouts (payment.controller.ts).
@@ -821,24 +814,53 @@ export class AdminController {
     const soft = <T>(pattern: string, client: ClientProxy, payload: unknown, fallback: T): Promise<T> =>
       firstValueFrom(client.send(pattern, payload)).catch(() => fallback) as Promise<T>;
 
-    const [organizer, fillStats, revenue, ticketStats, ticketCategories, payouts, attendees, validationRequests, history] =
-      await Promise.all([
-        soft<Record<string, unknown> | null>("auth.get_user", this.authClient, { id: event.organizer_id }, null),
-        soft("event.get_fill_stats", this.eventClient, { event_id: id }, { total_quota: 0, remaining: 0, sold: 0, fill_rate: 0, categories: [] }),
-        soft("order.get_revenue_by_event", this.orderClient, { event_id: id }, {
+    const [
+      organizer,
+      fillStats,
+      revenue,
+      ticketStats,
+      ticketCategories,
+      payouts,
+      attendees,
+      validationRequests,
+      history,
+    ] = await Promise.all([
+      soft<Record<string, unknown> | null>("auth.get_user", this.authClient, { id: event.organizer_id }, null),
+      soft(
+        "event.get_fill_stats",
+        this.eventClient,
+        { event_id: id },
+        { total_quota: 0, remaining: 0, sold: 0, fill_rate: 0, categories: [] },
+      ),
+      soft(
+        "order.get_revenue_by_event",
+        this.orderClient,
+        { event_id: id },
+        {
           orders_count: 0,
           revenue_ht: 0,
           revenue_ttc: 0,
           total_commission: 0,
           net_organizer_amount: 0,
-        }),
-        soft("ticket.get_stats_by_event", this.ticketClient, { event_id: id }, { total: 0, used: 0, active: 0, cancelled: 0, for_resale: 0 }),
-        soft("event.get_categories", this.eventClient, { event_id: id }, []),
-        soft<Array<{ event_id: string }>>("payment.get_payouts_by_organizer", this.paymentClient, { organizer_id: event.organizer_id }, []),
-        soft("ticket.get_by_event", this.ticketClient, { event_id: id }, []),
-        soft("event.get_validation_requests", this.eventClient, { event_id: id }, []),
-        soft<{ logs: unknown[] }>("admin.get_logs", this.adminClient, { entity_id: id, limit: 100 }, { logs: [] }),
-      ]);
+        },
+      ),
+      soft(
+        "ticket.get_stats_by_event",
+        this.ticketClient,
+        { event_id: id },
+        { total: 0, used: 0, active: 0, cancelled: 0, for_resale: 0 },
+      ),
+      soft("event.get_categories", this.eventClient, { event_id: id }, []),
+      soft<Array<{ event_id: string }>>(
+        "payment.get_payouts_by_organizer",
+        this.paymentClient,
+        { organizer_id: event.organizer_id },
+        [],
+      ),
+      soft("ticket.get_by_event", this.ticketClient, { event_id: id }, []),
+      soft("event.get_validation_requests", this.eventClient, { event_id: id }, []),
+      soft<{ logs: unknown[] }>("admin.get_logs", this.adminClient, { entity_id: id, limit: 100 }, { logs: [] }),
+    ]);
 
     const contact = organizer
       ? {
@@ -880,14 +902,8 @@ export class AdminController {
   @Post("events/:id/approve")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Approuver un événement" })
-  async approveEvent(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
-    const result = await firstValueFrom(
-      this.eventClient.send("event.validate", { id, admin_id: user.sub }),
-    );
+  async approveEvent(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
+    const result = await firstValueFrom(this.eventClient.send("event.validate", { id, admin_id: user.sub }));
     this.audit(user, req, "EVENT_APPROVED", "EVENT", id);
     // Notification organisateur envoyée par event-service (validate()) — pas de doublon ici.
     return result;
@@ -896,7 +912,7 @@ export class AdminController {
   /** CDC §3.2 : vérification admin du justificatif « but non lucratif », avant l'approbation de l'événement. */
   @Post("events/:id/verify-non-profit")
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Vérifier le justificatif \"à but non lucratif\" d'un événement" })
+  @ApiOperation({ summary: 'Vérifier le justificatif "à but non lucratif" d\'un événement' })
   async verifyEventNonProfit(
     @CurrentUser() user: JwtPayload,
     @Req() req: Request,
@@ -911,13 +927,7 @@ export class AdminController {
         reason: dto.approved ? undefined : dto.reason,
       }),
     );
-    this.audit(
-      user,
-      req,
-      dto.approved ? "EVENT_NON_PROFIT_VERIFIED" : "EVENT_NON_PROFIT_REJECTED",
-      "EVENT",
-      id,
-    );
+    this.audit(user, req, dto.approved ? "EVENT_NON_PROFIT_VERIFIED" : "EVENT_NON_PROFIT_REJECTED", "EVENT", id);
     this.notifyOrganizerOfEvent(
       result as { id: string; title: string; organizer_id: string },
       dto.approved ? "NON_PROFIT_VERIFIED" : "NON_PROFIT_REJECTED",
@@ -1054,7 +1064,14 @@ export class AdminController {
       }),
     );
     const percent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(Number(result.vat_rate) * 100);
-    this.audit(user, req, "CUSTOM", "EVENT", id, `Taux de TVA corrigé : ${percent} %${result.vat_rate_label ? ` — ${result.vat_rate_label}` : ""}`);
+    this.audit(
+      user,
+      req,
+      "CUSTOM",
+      "EVENT",
+      id,
+      `Taux de TVA corrigé : ${percent} %${result.vat_rate_label ? ` — ${result.vat_rate_label}` : ""}`,
+    );
     return result;
   }
 
@@ -1098,13 +1115,14 @@ export class AdminController {
   ): void {
     if (!event?.id) return;
     (async () => {
-      const full = event.title && event.organizer_id
-        ? (event as { id: string; title: string; organizer_id: string })
-        : ((await firstValueFrom(this.eventClient.send("event.get", { id: event.id }))) as {
-            id: string;
-            title: string;
-            organizer_id: string;
-          });
+      const full =
+        event.title && event.organizer_id
+          ? (event as { id: string; title: string; organizer_id: string })
+          : ((await firstValueFrom(this.eventClient.send("event.get", { id: event.id }))) as {
+              id: string;
+              title: string;
+              organizer_id: string;
+            });
       const organizer = (await firstValueFrom(this.authClient.send("auth.get_user", { id: full.organizer_id }))) as {
         email?: string;
         first_name?: string;
@@ -1126,9 +1144,9 @@ export class AdminController {
   /** Ajoute le nom et l'email de l'organisateur à chaque demande. */
   private async enrichCancellationRequests<T extends { organizer_id: string }>(requests: T[]) {
     const ids = [...new Set(requests.map((request) => request.organizer_id))];
-    const organizers = (ids.length
-      ? await firstValueFrom(this.authClient.send("auth.get_users_by_ids", { ids })).catch(() => [])
-      : []) as Array<{ id: string; first_name: string; last_name: string; email: string }>;
+    const organizers = (
+      ids.length ? await firstValueFrom(this.authClient.send("auth.get_users_by_ids", { ids })).catch(() => []) : []
+    ) as Array<{ id: string; first_name: string; last_name: string; email: string }>;
     const byId = new Map(organizers.map((organizer) => [organizer.id, organizer]));
     return requests.map((request) => {
       const organizer = byId.get(request.organizer_id);
@@ -1236,7 +1254,10 @@ export class AdminController {
   ) {
     const result = (await firstValueFrom(
       this.eventClient.send("event.cancellation.approve", { id, admin_id: user.sub, message: dto?.message }),
-    )) as { request: { organizer_id: string; reason: string; kind?: string }; event: CancelledEventSnapshot & PostponedEvent };
+    )) as {
+      request: { organizer_id: string; reason: string; kind?: string };
+      event: CancelledEventSnapshot & PostponedEvent;
+    };
     const organizerEvent = result.event as unknown as { id: string; title: string; organizer_id: string };
     if (result.request.kind === "POSTPONEMENT") {
       this.postponement.announceInBackground(result.event, "POSTPONED");
@@ -1244,7 +1265,14 @@ export class AdminController {
       this.notifyOrganizerOfEvent(organizerEvent, "POSTPONEMENT_APPROVED", dto?.message);
     } else {
       this.eventRefund.refundInBackground(result.event, result.request.reason);
-      this.audit(user, req, "EVENT_CANCELED", "EVENT", result.event.id, `Demande de l'organisateur acceptée : ${result.request.reason}`);
+      this.audit(
+        user,
+        req,
+        "EVENT_CANCELED",
+        "EVENT",
+        result.event.id,
+        `Demande de l'organisateur acceptée : ${result.request.reason}`,
+      );
       this.notifyOrganizerOfEvent(organizerEvent, "CANCELLATION_APPROVED", dto?.message);
     }
     const [enriched] = await this.enrichCancellationRequests([result.request]);
@@ -1327,10 +1355,10 @@ export class AdminController {
     const search = query.q?.trim();
     let searchIds: { organizer_ids?: string[]; event_ids?: string[] } = {};
     if (search) {
-      const [organizers, events] = await Promise.all([
+      const [organizers, events] = (await Promise.all([
         firstValueFrom(this.authClient.send("auth.list_users", { q: search, limit: 100 })).catch(() => ({ data: [] })),
         firstValueFrom(this.eventClient.send("event.list_all", { q: search, limit: 100 })).catch(() => ({ data: [] })),
-      ]) as [{ data: Array<{ id: string }> }, { data: Array<{ id: string }> }];
+      ])) as [{ data: Array<{ id: string }> }, { data: Array<{ id: string }> }];
       searchIds = {
         organizer_ids: organizers.data.map((user) => user.id),
         event_ids: events.data.map((event) => event.id),
@@ -1358,15 +1386,20 @@ export class AdminController {
   @Get("payouts/:id")
   @ApiOperation({ summary: "Détail d'un reversement" })
   async getPayoutDetail(@Param("id", UuidPipe) id: string) {
-    const payout = (await firstValueFrom(
-      this.paymentClient.send("payment.get_payout", { id }),
-    )) as { organizer_id: string; event_id: string };
+    const payout = (await firstValueFrom(this.paymentClient.send("payment.get_payout", { id }))) as {
+      organizer_id: string;
+      event_id: string;
+    };
 
     const [enriched] = await this.enrichPayouts([payout]);
 
-    const account = await firstValueFrom(
+    const account = (await firstValueFrom(
       this.userClient.send("user.get_payout_account", { user_id: payout.organizer_id }),
-    ).catch(() => null) as { bank_owner_name: string | null; iban_masked: string | null; payout_method: string } | null;
+    ).catch(() => null)) as {
+      bank_owner_name: string | null;
+      iban_masked: string | null;
+      payout_method: string;
+    } | null;
 
     return {
       ...enriched,
@@ -1399,14 +1432,8 @@ export class AdminController {
   @Post("payouts/:id/unblock")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Débloquer manuellement un reversement bloqué" })
-  async unblockPayout(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
-    const result = await firstValueFrom(
-      this.paymentClient.send("payment.unblock_payout", { id }),
-    );
+  async unblockPayout(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
+    const result = await firstValueFrom(this.paymentClient.send("payment.unblock_payout", { id }));
     this.audit(user, req, "PAYOUT_UNBLOCKED", "PAYOUT", id);
     return result;
   }
@@ -1415,14 +1442,8 @@ export class AdminController {
   @Post("payouts/:id/process")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Déclencher manuellement le virement d'un reversement" })
-  async processPayout(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
-    const payout = await firstValueFrom(
-      this.paymentClient.send("payment.get_payout", { id }),
-    );
+  async processPayout(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
+    const payout = await firstValueFrom(this.paymentClient.send("payment.get_payout", { id }));
 
     const profile = await firstValueFrom(
       this.userClient.send("user.get_payout_account", {
@@ -1450,9 +1471,7 @@ export class AdminController {
       return prepared;
     }
     if (!profile.stripe_connect_account_id || !profile.stripe_connect_onboarded) {
-      throw new BadRequestException(
-        "Compte Stripe Connect non configuré pour cet organisateur",
-      );
+      throw new BadRequestException("Compte Stripe Connect non configuré pour cet organisateur");
     }
 
     const result = await firstValueFrom(
@@ -1468,11 +1487,7 @@ export class AdminController {
   @Post("payouts/:id/approve-early")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Approuver un reversement anticipé" })
-  async approveEarlyPayout(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
+  async approveEarlyPayout(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
     const result = await firstValueFrom(
       this.paymentClient.send("payment.approve_early_payout", {
         id,
@@ -1567,11 +1582,7 @@ export class AdminController {
   @Post("kyc/:userId/approve")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Approuver le KYC d'un organisateur" })
-  async approveKyc(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("userId", UuidPipe) userId: string,
-  ) {
+  async approveKyc(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("userId", UuidPipe) userId: string) {
     const result = await firstValueFrom(
       this.userClient.send("user.update_kyc", {
         user_id: userId,
@@ -1613,9 +1624,7 @@ export class AdminController {
   })
   getPlatformConfig(@CurrentUser() user: JwtPayload) {
     // Les sections sensibles ne sont renvoyées qu'au super admin.
-    return firstValueFrom(
-      this.adminClient.send("admin.list_platform_settings", { actor_role: user.role }),
-    );
+    return firstValueFrom(this.adminClient.send("admin.list_platform_settings", { actor_role: user.role }));
   }
 
   @Patch("config/:key")
@@ -1634,15 +1643,11 @@ export class AdminController {
         actor_role: user.role,
       }),
     );
-    this.audit(
-      user,
-      req,
-      "PLATFORM_SETTING_UPDATED",
-      "SETTING",
+    this.audit(user, req, "PLATFORM_SETTING_UPDATED", "SETTING", key, undefined, {
       key,
-      undefined,
-      { key, previous_value: result.previous_value, value: result.value },
-    );
+      previous_value: result.previous_value,
+      value: result.value,
+    });
     return result;
   }
 
@@ -1651,27 +1656,19 @@ export class AdminController {
   @Get("newsletter/recipients-count")
   @ApiOperation({ summary: "Nombre d'acheteurs abonnés à la newsletter" })
   async getNewsletterRecipientsCount() {
-    const userIds = (await firstValueFrom(
-      this.userClient.send("user.list_newsletter_subscribers", {}),
-    )) as string[];
+    const userIds = (await firstValueFrom(this.userClient.send("user.list_newsletter_subscribers", {}))) as string[];
     return { count: userIds.length };
   }
 
   @Post("newsletter/send")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Envoyer une newsletter à tous les abonnés" })
-  async sendNewsletter(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Body() dto: SendNewsletterDto,
-  ) {
+  async sendNewsletter(@CurrentUser() user: JwtPayload, @Req() req: Request, @Body() dto: SendNewsletterDto) {
     if (!dto.subject?.trim() || !dto.body?.trim()) {
       throw new BadRequestException("Le sujet et le contenu sont obligatoires.");
     }
 
-    const userIds = (await firstValueFrom(
-      this.userClient.send("user.list_newsletter_subscribers", {}),
-    )) as string[];
+    const userIds = (await firstValueFrom(this.userClient.send("user.list_newsletter_subscribers", {}))) as string[];
 
     if (userIds.length === 0) {
       return { sent: 0 };
@@ -1703,14 +1700,8 @@ export class AdminController {
   @Post("orders/:id/resend-tickets")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Renvoyer l'email des billets d'une commande, au nom du support" })
-  async resendOrderTickets(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Param("id", UuidPipe) id: string,
-  ) {
-    const { order } = (await firstValueFrom(
-      this.orderClient.send("order.get", { id }),
-    )) as {
+  async resendOrderTickets(@CurrentUser() user: JwtPayload, @Req() req: Request, @Param("id", UuidPipe) id: string) {
+    const { order } = (await firstValueFrom(this.orderClient.send("order.get", { id }))) as {
       order: {
         buyer_email: string;
         buyer_first_name: string;
@@ -1722,14 +1713,10 @@ export class AdminController {
     };
 
     if (!["CONFIRMED", "TICKETS_SENT"].includes(order.status)) {
-      throw new BadRequestException(
-        "Aucun billet disponible pour cette commande dans son état actuel",
-      );
+      throw new BadRequestException("Aucun billet disponible pour cette commande dans son état actuel");
     }
 
-    const tickets = (await firstValueFrom(
-      this.ticketClient.send("ticket.get_by_order", { order_id: id }),
-    )) as Array<{
+    const tickets = (await firstValueFrom(this.ticketClient.send("ticket.get_by_order", { order_id: id }))) as Array<{
       reference: string;
       ticket_category_name: string;
       seat_info: string | null;
@@ -1770,5 +1757,4 @@ export class AdminController {
     });
     return result;
   }
-
 }

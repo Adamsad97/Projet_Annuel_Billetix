@@ -15,6 +15,7 @@ import { ClientProxy } from "@nestjs/microservices";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
 import { firstValueFrom } from "rxjs";
+import { clientIp } from "../common/access-log";
 import { CurrentUser, JwtPayload } from "../common/decorators/current-user.decorator";
 import { Roles } from "../common/decorators/roles.decorator";
 import { ReasonDto } from "../common/dto/common.dto";
@@ -100,9 +101,9 @@ export class BankTransfersController {
           ).catch(() => [])
         : Promise.resolve([]),
       eventIds.length
-        ? firstValueFrom(this.eventClient.send<Array<{ id: string; title: string }>>("event.get_by_ids", { ids: eventIds })).catch(
-            () => [],
-          )
+        ? firstValueFrom(
+            this.eventClient.send<Array<{ id: string; title: string }>>("event.get_by_ids", { ids: eventIds }),
+          ).catch(() => [])
         : Promise.resolve([]),
     ]);
     return {
@@ -112,7 +113,14 @@ export class BankTransfersController {
     };
   }
 
-  private audit(user: JwtPayload, req: Request, action: string, entityId: string | null, reason?: string, metadata?: object) {
+  private audit(
+    user: JwtPayload,
+    req: Request,
+    action: string,
+    entityId: string | null,
+    reason?: string,
+    metadata?: object,
+  ) {
     this.adminClient
       .send("admin.log_action", {
         action,
@@ -122,7 +130,7 @@ export class BankTransfersController {
         performed_by_email: user.email,
         reason: reason ?? null,
         metadata: metadata ?? null,
-        ip_address: ((req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip ?? "").trim(),
+        ip_address: clientIp(req),
       })
       .subscribe({ error: () => undefined });
   }
@@ -185,7 +193,9 @@ export class BankTransfersController {
         ibans.set(
           payout.organizer_id,
           await firstValueFrom(
-            this.userClient.send<{ iban: string; bank_owner_name: string }>("user.get_iban", { user_id: payout.organizer_id }),
+            this.userClient.send<{ iban: string; bank_owner_name: string }>("user.get_iban", {
+              user_id: payout.organizer_id,
+            }),
           ).catch(() => null),
         );
       }
@@ -219,8 +229,20 @@ export class BankTransfersController {
       credits,
     });
     const total = round2(credits.reduce((sum, credit) => sum + credit.amount, 0));
-    this.audit(user, req, "PAYOUTS_SEPA_EXPORTED", null, undefined, { message_id: messageId, payout_ids: included, total });
-    return { filename: `virements-${stamp}.xml`, message_id: messageId, xml, count: credits.length, total, included, skipped };
+    this.audit(user, req, "PAYOUTS_SEPA_EXPORTED", null, undefined, {
+      message_id: messageId,
+      payout_ids: included,
+      total,
+    });
+    return {
+      filename: `virements-${stamp}.xml`,
+      message_id: messageId,
+      xml,
+      count: credits.length,
+      total,
+      included,
+      skipped,
+    };
   }
 
   @Post("confirm")
