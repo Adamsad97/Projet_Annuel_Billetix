@@ -12,4 +12,11 @@ export class ResaleListedDto {
 
   @IsString()
   resalePrice: string;
+
+  /** Ce que le vendeur recevra une fois le billet vendu, et la part en pourcentage. */
+  @IsString()
+  refundAmount: string;
+
+  @IsString()
+  refundPercent: string;
 }

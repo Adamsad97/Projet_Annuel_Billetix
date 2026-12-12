@@ -24,10 +24,17 @@
       <p>Bonjour {{firstName}},</p>
       <p>Votre billet pour <strong>{{eventName}}</strong> vient d'être mis en vente sur la marketplace BilleTix.</p>
       <div class="amount-box">
-        <div class="amount">{{resalePrice}} €</div>
-        <div class="amount-label">Prix de revente affiché aux acheteurs</div>
+        <div class="amount">{{refundAmount}} €</div>
+        <div class="amount-label">Montant qui vous sera remboursé une fois le billet vendu</div>
       </div>
-      <p>Votre billet reste bloqué (non scannable) tant qu'il est en vente. Vous pouvez retirer l'annonce à tout moment si vous changez d'avis — vous serez prévenu(e) par email dès qu'il sera vendu.</p>
+      <p><strong>Règles appliquées à votre revente :</strong></p>
+      <ul style="padding-left:20px;line-height:1.6;">
+        <li>Le billet est proposé au prix initial de <strong>{{resalePrice}} €</strong> : le nouvel acheteur paie ce prix, ni plus ni moins.</li>
+        <li>Une fois le billet vendu, <strong>{{refundPercent}} %</strong> de ce prix vous sont remboursés, soit <strong>{{refundAmount}} €</strong>, sur votre moyen de paiement d'origine. BilleTix conserve le reste afin de limiter les reventes.</li>
+        <li>Votre billet est bloqué (non scannable) tant qu'il est en vente ; vous pouvez retirer l'annonce à tout moment.</li>
+        <li>Une fois vendu, il est transféré au nouvel acheteur avec un nouveau QR code : l'ancien ne fonctionne plus.</li>
+      </ul>
+      <p>Vous serez prévenu(e) par email dès que votre billet sera vendu.</p>
       <a href="{{ticketsUrl}}" class="btn">Gérer mon annonce</a>
     </div>
     <div class="footer">© {{year}} BilleTix — Tous droits réservés</div>
