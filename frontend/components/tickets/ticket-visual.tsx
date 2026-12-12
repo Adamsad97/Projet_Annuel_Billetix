@@ -55,7 +55,11 @@ export function TicketVisual({ ticket }: { ticket: TicketDetail }) {
             <QrPlaceholder seed={ticket.reference} />
           </div>
         ) : null}
-        <p className="text-center text-xs uppercase tracking-wide text-ink-5">
+        <p
+          className={`text-center text-xs uppercase tracking-wide ${
+            ticket.status === "used" ? "font-semibold text-emerald-500" : "text-ink-5"
+          }`}
+        >
           {ticket.status === "valid"
             ? t("Présentez ce code à l'entrée · usage unique")
             : ticket.status === "for_resale"
