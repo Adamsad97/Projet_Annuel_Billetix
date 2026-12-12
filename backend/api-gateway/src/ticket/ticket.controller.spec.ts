@@ -115,7 +115,8 @@ describe("TicketController — notification de revente (préférences niveau 2)"
     expect(notifClient.emit).not.toHaveBeenCalled();
   });
 
-  it("confirme au vendeur que la mise en vente a bien été prise en compte", async () => {
+  it("confirme la mise en vente au vendeur et lui annonce le montant qu'il recevra", async () => {
+    adminClient.send.mockReturnValue(of({ resale_seller_refund_percent: 75 }));
     await (controller as any).notifyResaleListed("seller-1", {
       ticket_id: "ticket-1",
       resale_price: 15,
@@ -131,6 +132,8 @@ describe("TicketController — notification de revente (préférences niveau 2)"
         firstName: "Vendeur",
         eventName: "Concert Test",
         resalePrice: "15.00",
+        refundAmount: "11.25",
+        refundPercent: "75",
       }),
     );
   });

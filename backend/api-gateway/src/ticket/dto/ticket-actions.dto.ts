@@ -8,27 +8,15 @@ import {
   IsDateString,
   IsEmail,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
-  Min,
   ValidateNested,
 } from "class-validator";
 
 // Nombre maximal de scans envoyés en une fois après une coupure réseau.
 const OFFLINE_BATCH_MAX = 5_000;
-
-export class RequestResaleDto {
-  @ApiProperty() @IsUUID("all", { message: "Commande d'origine invalide." }) original_order_id: string;
-
-  @ApiProperty({ example: 25 })
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  resale_price: number;
-}
 
 export class OrderRefDto {
   @ApiProperty() @IsUUID("all", { message: "Commande invalide." }) order_id: string;

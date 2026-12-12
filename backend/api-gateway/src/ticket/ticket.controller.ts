@@ -34,7 +34,7 @@ import { RequestTransferRevertDto } from "./dto/transfer-revert.dto";
 import { ScanResult } from "./scan-result.enum";
 import { ReasonDto } from "../common/dto/common.dto";
 import { AssignAgentDto,
-  AssignAgentsBulkDto, OrderRefDto, RequestResaleDto, ScanTicketDto, SyncOfflineScansDto } from "./dto/ticket-actions.dto";
+  AssignAgentsBulkDto, OrderRefDto, ScanTicketDto, SyncOfflineScansDto } from "./dto/ticket-actions.dto";
 import { BillingDto } from "../order/dto/order.dto";
 import { UuidPipe } from "../common/pipes/uuid.pipe";
 import { EventOwner } from "../common/guards/event-owner.guard";
@@ -532,22 +532,14 @@ export class TicketController {
 
   @Post(":id/request-resale")
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: "Remettre un billet en vente" })
-  async requestResale(
-    @CurrentUser() user: JwtPayload,
-    @Param("id", UuidPipe) id: string,
-    @Body() dto: RequestResaleDto,
-  ) {
+  @ApiOperation({ summary: "Remettre un billet en vente, toujours au prix initial du billet" })
+  async requestResale(@CurrentUser() user: JwtPayload, @Param("id", UuidPipe) id: string) {
+    // Prix et commande remboursée sont lus sur le billet par ticket-service : rien n'est repris du client.
     const resale = await firstValueFrom(
-      this.ticketClient.send<{ id: string; ticket_id: string; resale_price: number }>(
-        "ticket.request_resale",
-        {
-          ticket_id: id,
-          buyer_id: user.sub,
-          original_order_id: dto.original_order_id,
-          resale_price: dto.resale_price,
-        },
-      ),
+      this.ticketClient.send<{ id: string; ticket_id: string; resale_price: number }>("ticket.request_resale", {
+        ticket_id: id,
+        buyer_id: user.sub,
+      }),
     );
 
     // Confirme la mise en vente au vendeur, sans jamais la faire échouer.
@@ -833,21 +825,29 @@ export class TicketController {
   ): Promise<void> {
     if (!(await this.wantsResaleUpdates(sellerId))) return;
 
-    const [seller, ticket] = await Promise.all([
+    const [seller, ticket, platformConfig] = await Promise.all([
       firstValueFrom(
         this.authClient.send("auth.get_user", { id: sellerId }),
       ) as Promise<{ email: string; first_name: string } | null>,
       firstValueFrom(
         this.ticketClient.send("ticket.get", { id: resale.ticket_id }),
       ) as Promise<{ event_name: string }>,
+      firstValueFrom(
+        this.adminClient.send<{ resale_seller_refund_percent: number }>("admin.get_platform_config", {}),
+      ),
     ]);
     if (!seller?.email) return;
 
+    // Le vendeur sait dès la mise en vente ce qu'il recevra une fois le billet vendu.
+    const sellerRefundPercent = platformConfig.resale_seller_refund_percent;
+    const sellerRefundCents = sellerRefundCentsFor(Math.round(Number(resale.resale_price) * 100), sellerRefundPercent);
     this.notifClient.emit("notification.resale_listed", {
       email: seller.email,
       firstName: seller.first_name,
       eventName: ticket.event_name,
       resalePrice: Number(resale.resale_price).toFixed(2),
+      refundAmount: (sellerRefundCents / 100).toFixed(2),
+      refundPercent: String(sellerRefundPercent),
     });
   }
 

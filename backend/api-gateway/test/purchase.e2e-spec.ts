@@ -322,12 +322,13 @@ describe("Parcours organisateur → achat → contrôle d'entrée (fonctionnel)"
         expect(sellerRefundPercent).toBeGreaterThanOrEqual(0);
         expect(sellerRefundPercent).toBeLessThanOrEqual(100);
 
-        const listed = await post(
-          `/tickets/${ticketIds[1]}/request-resale`,
-          { original_order_id: orderId, resale_price: priceTtc },
-          buyer.token,
-        );
+        // Un prix choisi par le vendeur est ignoré : le nouvel acheteur paie toujours le prix initial.
+        const listed = await post(`/tickets/${ticketIds[1]}/request-resale`, { resale_price: 1 }, buyer.token);
         expect({ status: listed.status, body: listed.body }).toMatchObject({ status: 201 });
+        expect(Number(listed.body.resale_price)).toBeCloseTo(priceTtc, 2);
+        const sellerRefund = Math.floor((Math.round(priceTtc * 100) * sellerRefundPercent) / 100) / 100;
+        const listedMail = await waitForMessage(buyer.email, "Votre billet est en vente");
+        expect(listedMail).toContain(`${sellerRefund.toFixed(2)} €`);
 
         secondBuyer = await createVerifiedAccount("acheteur-revente");
         const purchase = await post(
@@ -358,7 +359,6 @@ describe("Parcours organisateur → achat → contrôle d'entrée (fonctionnel)"
         expect((await get(`/tickets/${ticketIds[1]}`, secondBuyer.token)).status).toBe(200);
         expect([403, 404]).toContain((await get(`/tickets/${ticketIds[1]}`, buyer.token)).status);
 
-        const sellerRefund = Math.floor(Math.round(priceTtc * 100) * sellerRefundPercent / 100) / 100;
         const soldMail = await waitForMessage(buyer.email, "Votre billet est vendu");
         expect(soldMail).toContain(`${sellerRefund.toFixed(2)} €`);
       });
