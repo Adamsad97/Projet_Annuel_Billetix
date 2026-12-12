@@ -35,6 +35,7 @@ export interface PlatformConfig {
   event_archive_delay_days: number;
   order_abandon_timeout_minutes: number;
   resale_reservation_minutes: number;
+  resale_seller_refund_percent: number;
   dispute_payout_block_max_days: number;
   payout_early_request_min_days_after_event: number;
   account_lockout_threshold: number;
@@ -101,6 +102,7 @@ export const DEFAULTS: Array<Omit<PlatformSetting, 'updated_at'>> = [
   { key: 'event_validation_deadline_hours',value: '48',            type: 'number',  description: 'Délai maximum de traitement (heures ouvrées) d\'un événement soumis à validation' },
   { key: 'event_archive_delay_days',       value: '30',            type: 'number',  description: 'Délai après la fin d\'un événement (Terminé) avant son archivage automatique (jours)' },
   { key: 'order_abandon_timeout_minutes',  value: '30',            type: 'number',  description: 'Délai après lequel une commande non payée est annulée et son stock libéré (minutes)' },
+  { key: 'resale_seller_refund_percent',   value: '75',            type: 'number',  description: 'Part du prix de revente remboursée au vendeur (%) ; le reste est conservé par la plateforme pour dissuader les reventes' },
   { key: 'resale_reservation_minutes',     value: '15',            type: 'number',  description: 'Durée de réservation d\'une offre de revente pendant le paiement de l\'acheteur (minutes)' },
   { key: 'dispute_payout_block_max_days',  value: '30',            type: 'number',  description: 'Durée maximale de blocage d\'un reversement suite à un litige, avant déblocage automatique (jours)' },
   { key: 'payout_early_request_min_days_after_event', value: '2',  type: 'number',  description: 'Délai minimum après la fin de l\'événement avant qu\'un organisateur puisse demander un reversement anticipé (jours)' },
@@ -179,6 +181,7 @@ export class PlatformConfigService implements OnModuleInit {
       event_archive_delay_days:       parseInt(map.event_archive_delay_days ?? '30'),
       order_abandon_timeout_minutes:  parseInt(map.order_abandon_timeout_minutes ?? '30'),
       resale_reservation_minutes:    parseInt(map.resale_reservation_minutes ?? '15'),
+      resale_seller_refund_percent:  parseFloat(map.resale_seller_refund_percent ?? '75'),
       dispute_payout_block_max_days: parseInt(map.dispute_payout_block_max_days ?? '30'),
       payout_early_request_min_days_after_event: parseInt(map.payout_early_request_min_days_after_event ?? '2'),
       account_lockout_threshold:      parseInt(map.account_lockout_threshold ?? '5'),

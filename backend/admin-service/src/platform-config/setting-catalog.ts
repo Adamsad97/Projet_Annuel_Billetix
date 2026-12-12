@@ -35,6 +35,7 @@ export const SETTING_SECTIONS: SettingSection[] = [
       'ticket_transfer_max_per_ticket',
       'ticket_transfer_cutoff_hours',
       'resale_reservation_minutes',
+      'resale_seller_refund_percent',
       'agent_invitation_hours',
     ],
   },
