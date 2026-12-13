@@ -6,6 +6,9 @@ export const PUBLIC_SETTING_KEYS = [
   "list_page_size",
   "resale_seller_refund_percent",
   "resale_reservation_minutes",
+  "maintenance_mode",
+  "maintenance_message",
+  "maintenance_end_at",
 ] as const;
 
 export type PublicSettings = Partial<Record<(typeof PUBLIC_SETTING_KEYS)[number], unknown>>;

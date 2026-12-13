@@ -21,6 +21,7 @@ import { HealthModule } from "./health/health.module";
 import { PlatformModule } from "./platform/platform.module";
 import { JwtGuard } from "./common/guards/jwt.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
+import { MaintenanceGuard } from "./maintenance/maintenance.guard";
 import { validateEnvironment } from "./common/config/env.validation";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
@@ -70,6 +71,8 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    // Après JwtGuard : sur une route protégée, le rôle de l'utilisateur est déjà connu.
+    { provide: APP_GUARD, useClass: MaintenanceGuard },
     // Journal en premier : il mesure aussi les requêtes coupées par le délai.
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor },

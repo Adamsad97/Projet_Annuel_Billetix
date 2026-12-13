@@ -13,7 +13,8 @@ export class PlatformController {
   /** Réglages d'affichage publics (ex. éléments par page) : liste blanche, aucune donnée sensible. */
   @Public()
   @Get("settings")
-  @Header("Cache-Control", "public, max-age=60")
+  // Court : l'activation ou la levée de la maintenance doit atteindre les visiteurs rapidement.
+  @Header("Cache-Control", "public, max-age=15")
   @ApiOperation({ summary: "Réglages d'affichage publics de la plateforme" })
   async getPublicSettings(): Promise<PublicSettings> {
     const platformConfig = (await firstValueFrom(this.adminClient.send("admin.get_platform_config", {}))) as Record<
