@@ -3,12 +3,6 @@
 
 import { getApiBaseUrl } from "./base-url";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
-import {
-  fictionalPeriodCounts,
-  fictionalTickets,
-  findFictionalEvent,
-  searchFictionalEvents,
-} from "@/lib/demo/catalogue";
 import { ApiError, extractErrorMessage } from "./http-error";
 import type { ApiTicket } from "./tickets";
 import { t, msg } from "@/lib/i18n/translate";
@@ -157,11 +151,10 @@ async function getJson<T>(path: string): Promise<T> {
 
 /** Nombre d'événements par période nommée (filtre Date), en une requête. */
 /** Nombre d'événements par période du filtre Date, en une requête. */
-export async function countEventsByPeriod(
+export function countEventsByPeriod(
   periods: Array<{ key: string; from: string; to?: string }>,
   filters: ListEventsParams = {},
 ): Promise<Record<string, number>> {
-  if (await useFictionalCatalogue()) return fictionalPeriodCounts(periods, filters);
   return apiPost<Record<string, number>>(`/events/counts/by-period${eventsQueryString(filters)}`, { periods });
 }
 
@@ -177,44 +170,15 @@ export function eventsQueryString(params: ListEventsParams = {}): string {
   return qs ? `?${qs}` : "";
 }
 
-// Décision partagée par les lectures du catalogue pendant un court instant,
-// pour ne pas interroger l'API une fois par carte.
-let catalogueProbe: { at: number; value: Promise<boolean> } | null = null;
-
-/** Vrai quand l'API n'a aucun événement publié, ou qu'elle ne répond pas. */
-export function useFictionalCatalogue(): Promise<boolean> {
-  const now = Date.now();
-  if (!catalogueProbe || now - catalogueProbe.at >= 2000) {
-    catalogueProbe = {
-      at: now,
-      value: getJson<ListEventsResult>("/events")
-        .then((result) => result.total === 0)
-        .catch(() => true),
-    };
-  }
-  return catalogueProbe.value;
-}
-
-export async function listPublishedEvents(params: ListEventsParams = {}): Promise<ListEventsResult> {
-  if (await useFictionalCatalogue()) return searchFictionalEvents(params);
+export function listPublishedEvents(params: ListEventsParams = {}): Promise<ListEventsResult> {
   return getJson<ListEventsResult>(`/events${eventsQueryString(params)}`);
 }
 
-export async function getEvent(id: string): Promise<ApiEvent> {
-  if (await useFictionalCatalogue()) {
-    const event = findFictionalEvent(id);
-    if (!event) throw new ApiError(404, t("Événement introuvable."));
-    return event;
-  }
+export function getEvent(id: string): Promise<ApiEvent> {
   return getJson<ApiEvent>(`/events/${id}`);
 }
 
-export async function getEventBySlug(slug: string): Promise<ApiEvent> {
-  if (await useFictionalCatalogue()) {
-    const event = findFictionalEvent(slug);
-    if (!event) throw new ApiError(404, t("Événement introuvable."));
-    return event;
-  }
+export function getEventBySlug(slug: string): Promise<ApiEvent> {
   return getJson<ApiEvent>(`/events/by-slug/${encodeURIComponent(slug)}`);
 }
 
@@ -234,8 +198,7 @@ export function getPricingPolicy(): Promise<PricingPolicy> {
   return apiGet<PricingPolicy>("/events/pricing-policy");
 }
 
-export async function getEventCategories(id: string): Promise<ApiTicketCategory[]> {
-  if (await useFictionalCatalogue()) return fictionalTickets(id);
+export function getEventCategories(id: string): Promise<ApiTicketCategory[]> {
   return getJson<ApiTicketCategory[]>(`/events/${id}/categories`);
 }
 
