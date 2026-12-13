@@ -151,5 +151,21 @@
   "Plateforme de billetterie sécurisée": "Secure ticketing platform",
   "Voir tous les événements": "See all events",
   "QR code infalsifiable": "Tamper-proof QR code",
-  "Revente encadrée": "Regulated resale"
+  "Revente encadrée": "Regulated resale",
+  "Maintenance — BilleTix": "Maintenance — BilleTix",
+  "Retour prévu": "Expected return",
+  "Statut": "Status",
+  "Intervention en cours": "Maintenance in progress",
+  "Vos billets": "Your tickets",
+  "Paiements": "Payments",
+  "Cette page se met à jour automatiquement.": "This page updates automatically.",
+  "Actualiser": "Refresh",
+  "Réouverture imminente": "Reopening shortly",
+  "dans {days} j {hours} h": "in {days} d {hours} h",
+  "dans {hours} h {minutes} min": "in {hours} h {minutes} min",
+  "dans {minutes} min": "in {minutes} min",
+  "Retour prévu :": "Expected return:",
+  "Maintenance": "Maintenance",
+  "Maintenance en cours": "Maintenance in progress",
+  "Merci de revenir ultérieurement.": "Please come back later."
 }

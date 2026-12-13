@@ -1,5 +1,6 @@
 import { AdminShell } from "@/components/layout/admin-shell";
 import { SettingsAccordion } from "@/components/admin/settings-accordion";
+import { MaintenancePanel } from "@/components/admin/maintenance-panel";
 import { getT } from "@/lib/i18n/server";
 
 export default async function AdminSettingsPage() {
@@ -15,6 +16,7 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
 
+      <MaintenancePanel />
       <SettingsAccordion />
     </AdminShell>
   );

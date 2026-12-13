@@ -6,6 +6,7 @@ import { ApiError, extractErrorCode, extractErrorMessage } from "./http-error";
 import { isPreviewActive, PREVIEW_READ_ONLY_MESSAGE } from "@/lib/auth/preview";
 import { endSession, getAccessToken, getRefreshToken, updateTokens } from "@/lib/auth/session";
 import { refreshTokens } from "./auth";
+import { signalMaintenanceResponse } from "@/lib/maintenance/maintenance";
 import { t } from "@/lib/i18n/translate";
 
 const API_URL = getApiBaseUrl();
@@ -81,6 +82,7 @@ async function request<T>(
   }
 
   if (!response.ok) {
+    signalMaintenanceResponse(response.status, extractErrorCode(data));
     // Bug corrigé : « Ta session a expiré » s'affichait aussi quand il n'y
     // avait jamais eu de session (visiteur non connecté).
     throw new ApiError(

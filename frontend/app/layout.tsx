@@ -10,6 +10,12 @@ import { I18nProvider } from "@/lib/i18n/provider";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { RealtimeNotifier } from "@/components/realtime/realtime-notifier";
 import { SkipLink } from "@/components/layout/skip-link";
+import { MaintenanceGate } from "@/components/maintenance/maintenance-gate";
+import { fetchPublicSettings } from "@/lib/api/platform-settings";
+import { readMaintenanceState } from "@/lib/maintenance/maintenance";
+
+// Attente maximale de l'état de maintenance au rendu serveur : au-delà, la page s'affiche normalement.
+const MAINTENANCE_STATE_TIMEOUT_MILLISECONDS = 1500;
 
 // Script synchrone avant le premier rendu pour éviter un flash sombre en mode clair.
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("billetix-theme");if(t==="light"||(!t&&window.matchMedia("(prefers-color-scheme: light)").matches)){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();`;
@@ -42,6 +48,9 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const t = await getT();
+  const maintenanceState = readMaintenanceState(
+    await fetchPublicSettings({ timeoutMilliseconds: MAINTENANCE_STATE_TIMEOUT_MILLISECONDS }),
+  );
   return (
     <html
       lang={locale}
@@ -56,7 +65,7 @@ export default async function RootLayout({
         <I18nProvider locale={locale}>
           <ThemeProvider>
             <PreviewBanner />
-            {children}
+            <MaintenanceGate initialState={maintenanceState}>{children}</MaintenanceGate>
             <SessionManager />
             <AgentSpaceGuard />
             <RealtimeNotifier />

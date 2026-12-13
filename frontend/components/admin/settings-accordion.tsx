@@ -10,6 +10,8 @@ import { cardClass } from "@/components/ui/card";
 import { fieldClass } from "@/components/ui/field";
 import { t } from "@/lib/i18n/translate";
 
+const MAINTENANCE_SECTION_ID = "maintenance";
+
 interface SectionGroup {
   id: string;
   superAdminOnly: boolean;
@@ -31,6 +33,8 @@ export function SettingsAccordion() {
     if (!settings) return [];
     const byId = new Map<string, SectionGroup>();
     for (const setting of settings) {
+      // Réglée dans son propre panneau (MaintenancePanel), au-dessus de l'accordéon.
+      if (setting.section === MAINTENANCE_SECTION_ID) continue;
       const group = byId.get(setting.section) ?? {
         id: setting.section,
         superAdminOnly: setting.super_admin_only,

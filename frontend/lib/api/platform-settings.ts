@@ -5,12 +5,20 @@ export interface PublicPlatformSettings {
   list_page_size?: unknown;
   resale_seller_refund_percent?: unknown;
   resale_reservation_minutes?: unknown;
+  maintenance_mode?: unknown;
+  maintenance_message?: unknown;
+  maintenance_end_at?: unknown;
 }
 
-/** Lecture directe, côté serveur comme navigateur ; null si l'API ne répond pas. */
-export async function fetchPublicSettings(): Promise<PublicPlatformSettings | null> {
+/** Lecture directe, côté serveur comme navigateur ; null si l'API ne répond pas (ou pas dans le délai donné). */
+export async function fetchPublicSettings(
+  options: { timeoutMilliseconds?: number } = {},
+): Promise<PublicPlatformSettings | null> {
   try {
-    const response = await fetch(`${getApiBaseUrl()}/platform/settings`, { cache: "no-store" });
+    const response = await fetch(`${getApiBaseUrl()}/platform/settings`, {
+      cache: "no-store",
+      signal: options.timeoutMilliseconds ? AbortSignal.timeout(options.timeoutMilliseconds) : undefined,
+    });
     if (!response.ok) return null;
     return (await response.json()) as PublicPlatformSettings;
   } catch {

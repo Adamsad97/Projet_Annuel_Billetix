@@ -161,3 +161,22 @@ button:disabled,
 #contenu:focus {
   outline: none;
 }
+
+/* Page de maintenance : ordinateur en rotation et barre de progression indéterminée de son écran. */
+@keyframes maintenance-computer-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes maintenance-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
