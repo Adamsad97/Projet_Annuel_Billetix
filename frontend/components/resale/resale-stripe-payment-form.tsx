@@ -55,7 +55,9 @@ export function ResaleStripePaymentForm({
   return (
     <form onSubmit={handleSubmit} className={cardClass("p-5")}>
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink-2">
-        <span>💳</span>{t("Paiement par carte")}</h2>
+        <span>💳</span>
+        {t("Paiement par carte")}
+      </h2>
 
       <PaymentElement options={{ layout: "tabs" }} />
 
@@ -68,12 +70,17 @@ export function ResaleStripePaymentForm({
       <button
         type="submit"
         disabled={!stripe || loading}
-        className={buttonClass("primary", "mt-6 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+        className={buttonClass(
+          "primary",
+          "mt-6 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+        )}
       >
         {loading ? t("Traitement…") : `Payer ${amountLabel} →`}
       </button>
 
-      <p className="mt-3 text-center text-xs text-ink-5">{t("🔒 Paiement sécurisé — Stripe TLS 1.3 — Conforme PCI-DSS")}</p>
+      <p className="mt-3 text-center text-xs text-ink-5">
+        {t("🔒 Paiement sécurisé — Stripe TLS 1.3 — Conforme PCI-DSS")}
+      </p>
     </form>
   );
 }

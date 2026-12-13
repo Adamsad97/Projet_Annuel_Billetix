@@ -2,10 +2,7 @@
 
 import { apiPost } from "./client";
 
-export function changePassword(
-  currentPassword: string,
-  newPassword: string,
-): Promise<{ success: boolean }> {
+export function changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean }> {
   return apiPost<{ success: boolean }>("/auth/change-password", {
     current_password: currentPassword,
     new_password: newPassword,

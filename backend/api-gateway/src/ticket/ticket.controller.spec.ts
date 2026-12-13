@@ -74,7 +74,7 @@ describe("TicketController — notification de revente (préférences niveau 2)"
   });
 
   it("notifie le vendeur original quand la préférence n'est pas désactivée", async () => {
-    await (controller as any).notifyResaleSold(resale);
+    await (controller as any).notifyResaleSold(resale, 7.5);
 
     expect(userClient.send).toHaveBeenCalledWith("user.get_notification_prefs", {
       user_id: "seller-1",
@@ -86,6 +86,7 @@ describe("TicketController — notification de revente (préférences niveau 2)"
         firstName: "Vendeur",
         eventName: "Concert Test",
         resalePrice: "10.00",
+        refundAmount: "7.50",
       }),
     );
   });
@@ -93,7 +94,7 @@ describe("TicketController — notification de revente (préférences niveau 2)"
   it("n'envoie rien si le vendeur a désactivé resale-updates", async () => {
     userClient.send.mockReturnValue(of({ "resale-updates": false }));
 
-    await (controller as any).notifyResaleSold(resale);
+    await (controller as any).notifyResaleSold(resale, 7.5);
 
     expect(notifClient.emit).not.toHaveBeenCalled();
   });
@@ -101,7 +102,7 @@ describe("TicketController — notification de revente (préférences niveau 2)"
   it("envoie par défaut (fail-open) si les préférences sont illisibles", async () => {
     userClient.send.mockReturnValue(throwError(() => new Error("user-service injoignable")));
 
-    await (controller as any).notifyResaleSold(resale);
+    await (controller as any).notifyResaleSold(resale, 7.5);
 
     expect(notifClient.emit).toHaveBeenCalled();
   });
@@ -109,12 +110,13 @@ describe("TicketController — notification de revente (préférences niveau 2)"
   it("n'envoie rien si le vendeur original est introuvable (email manquant)", async () => {
     authClient.send.mockReturnValue(of(null));
 
-    await (controller as any).notifyResaleSold(resale);
+    await (controller as any).notifyResaleSold(resale, 7.5);
 
     expect(notifClient.emit).not.toHaveBeenCalled();
   });
 
-  it("confirme au vendeur que la mise en vente a bien été prise en compte", async () => {
+  it("confirme la mise en vente au vendeur et lui annonce le montant qu'il recevra", async () => {
+    adminClient.send.mockReturnValue(of({ resale_seller_refund_percent: 75 }));
     await (controller as any).notifyResaleListed("seller-1", {
       ticket_id: "ticket-1",
       resale_price: 15,
@@ -130,6 +132,8 @@ describe("TicketController — notification de revente (préférences niveau 2)"
         firstName: "Vendeur",
         eventName: "Concert Test",
         resalePrice: "15.00",
+        refundAmount: "11.25",
+        refundPercent: "75",
       }),
     );
   });
@@ -565,7 +569,7 @@ describe("TicketController — finalisation d'une revente (remboursement du vend
   let adminClient: { send: jest.Mock };
   let controller: TicketController;
 
-  function build(refund: () => unknown) {
+  function build(refund: () => unknown, sellerRefundPercent = 100) {
     const ticketClient = {
       send: jest.fn((pattern: string) =>
         pattern === "ticket.complete_resale" ? of({ resale: soldResale, originalOrderId: "order-origin" }) : of({}),
@@ -579,7 +583,7 @@ describe("TicketController — finalisation d'une revente (remboursement du vend
     paymentClient = {
       send: jest.fn((pattern: string) => (pattern === "payment.get_by_order" ? of({ status: "PAID" }) : (refund() as never))),
     };
-    adminClient = { send: jest.fn().mockReturnValue(of({})) };
+    adminClient = { send: jest.fn().mockReturnValue(of({ resale_seller_refund_percent: sellerRefundPercent })) };
     const authClient = { send: jest.fn().mockReturnValue(of(null)) };
     const userClient = { send: jest.fn().mockReturnValue(of({})) };
     controller = new TicketController(
@@ -600,9 +604,26 @@ describe("TicketController — finalisation d'une revente (remboursement du vend
     build(() => of({ status: "PARTIALLY_REFUNDED" }));
     await controller.completeResale(buyer, "resale-1", { order_id: "order-new" });
 
-    expect(paymentClient.send).toHaveBeenCalledWith("payment.refund", { order_id: "order-origin", amount_cents: 2500 });
+    expect(paymentClient.send).toHaveBeenCalledWith("payment.refund", {
+      order_id: "order-origin",
+      amount_cents: 2500,
+      retained_cents: 0,
+    });
     expect(orderClient.send).toHaveBeenCalledWith("order.record_partial_refund", { id: "order-origin", amount_ttc: 25 });
     expect(orderClient.send).not.toHaveBeenCalledWith("order.mark_refunded", expect.anything());
+  });
+
+  it("ne rend au vendeur que la part réglée par l'admin ; la plateforme retient le reste", async () => {
+    build(() => of({ status: "PARTIALLY_REFUNDED" }), 75);
+    await controller.completeResale(buyer, "resale-1", { order_id: "order-new" });
+
+    expect(paymentClient.send).toHaveBeenCalledWith("payment.refund", {
+      order_id: "order-origin",
+      amount_cents: 1875,
+      retained_cents: 625,
+    });
+    // Le billet sort en entier du chiffre d'affaires de l'organisateur.
+    expect(orderClient.send).toHaveBeenCalledWith("order.record_partial_refund", { id: "order-origin", amount_ttc: 25 });
   });
 
   it("signale à l'administration un remboursement échoué sans défaire la revente", async () => {

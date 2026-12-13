@@ -6,7 +6,7 @@ export default function CheckoutPage() {
     <div className="flex flex-1 flex-col bg-page">
       <Navbar active="/evenements" />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         <CheckoutFlow />
       </main>
     </div>

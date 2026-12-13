@@ -10,14 +10,7 @@ export interface StatusSource {
 }
 
 export type ScanEventStatusKey =
-  | "CANCELLED"
-  | "SUSPENDED"
-  | "POSTPONED"
-  | "UNAVAILABLE"
-  | "PENDING"
-  | "ENDED"
-  | "ONGOING"
-  | "UPCOMING";
+  "CANCELLED" | "SUSPENDED" | "POSTPONED" | "UNAVAILABLE" | "PENDING" | "ENDED" | "ONGOING" | "UPCOMING";
 
 export interface ScanEventStatus {
   key: ScanEventStatusKey;
@@ -62,9 +55,17 @@ export function closedEventNotice(
   const motive = reason?.trim() || null;
   switch (status) {
     case "CANCELLED":
-      return { title: t("Événement annulé"), text: t("Aucun contrôle à effectuer : les participants sont remboursés."), reason: motive };
+      return {
+        title: t("Événement annulé"),
+        text: t("Aucun contrôle à effectuer : les participants sont remboursés."),
+        reason: motive,
+      };
     case "SUSPENDED":
-      return { title: t("Événement suspendu"), text: t("Les entrées sont bloquées jusqu'à nouvel ordre de l'organisation."), reason: motive };
+      return {
+        title: t("Événement suspendu"),
+        text: t("Les entrées sont bloquées jusqu'à nouvel ordre de l'organisation."),
+        reason: motive,
+      };
     case "POSTPONED":
       return {
         title: t("Événement reporté"),
@@ -72,9 +73,17 @@ export function closedEventNotice(
         reason: motive,
       };
     case "UNAVAILABLE":
-      return { title: t("Événement indisponible"), text: t("L'administration a retiré l'événement : les entrées sont bloquées."), reason: null };
+      return {
+        title: t("Événement indisponible"),
+        text: t("L'administration a retiré l'événement : les entrées sont bloquées."),
+        reason: null,
+      };
     case "PENDING":
-      return { title: t("Événement pas encore publié"), text: t("Aucun billet n'est encore vendu : rien à contrôler pour l'instant."), reason: null };
+      return {
+        title: t("Événement pas encore publié"),
+        text: t("Aucun billet n'est encore vendu : rien à contrôler pour l'instant."),
+        reason: null,
+      };
     default:
       return null;
   }

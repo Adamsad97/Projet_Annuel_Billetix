@@ -21,10 +21,8 @@ import { ConfigService } from "@nestjs/config";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request, Response } from "express";
 import { firstValueFrom } from "rxjs";
-import {
-  CurrentUser,
-  JwtPayload,
-} from "../common/decorators/current-user.decorator";
+import { clientIp } from "../common/access-log";
+import { CurrentUser, JwtPayload } from "../common/decorators/current-user.decorator";
 import { Roles } from "../common/decorators/roles.decorator";
 import { CreateOrganizerProfileDto } from "./dto/create-organizer-profile.dto";
 import { SubmitKycDto } from "./dto/submit-kyc.dto";
@@ -57,9 +55,7 @@ export class UserController {
   @Get("buyer/profile")
   @ApiOperation({ summary: "Récupérer son profil acheteur" })
   getBuyerProfile(@CurrentUser() user: JwtPayload) {
-    return firstValueFrom(
-      this.userClient.send("user.get_buyer_profile", { user_id: user.sub }),
-    );
+    return firstValueFrom(this.userClient.send("user.get_buyer_profile", { user_id: user.sub }));
   }
 
   @Patch("buyer/profile")
@@ -67,10 +63,7 @@ export class UserController {
   @ApiOperation({
     summary: "Mettre à jour son profil acheteur (adresse de facturation)",
   })
-  updateBuyerProfile(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateBuyerProfileDto,
-  ) {
+  updateBuyerProfile(@CurrentUser() user: JwtPayload, @Body() dto: UpdateBuyerProfileDto) {
     return firstValueFrom(
       this.userClient.send("user.update_buyer_profile", {
         user_id: user.sub,
@@ -82,18 +75,13 @@ export class UserController {
   @Get("buyer/notification-prefs")
   @ApiOperation({ summary: "Récupérer ses préférences de notification" })
   getNotificationPrefs(@CurrentUser() user: JwtPayload) {
-    return firstValueFrom(
-      this.userClient.send("user.get_notification_prefs", { user_id: user.sub }),
-    );
+    return firstValueFrom(this.userClient.send("user.get_notification_prefs", { user_id: user.sub }));
   }
 
   @Patch("buyer/notification-prefs")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Mettre à jour ses préférences de notification" })
-  updateNotificationPrefs(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateNotificationPrefsDto,
-  ) {
+  updateNotificationPrefs(@CurrentUser() user: JwtPayload, @Body() dto: UpdateNotificationPrefsDto) {
     return firstValueFrom(
       this.userClient.send("user.update_notification_prefs", {
         user_id: user.sub,
@@ -110,10 +98,7 @@ export class UserController {
     summary:
       "Créer son profil organisateur — bascule automatiquement un compte Acheteur en Organisateur (self-service)",
   })
-  async createOrganizerProfile(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: CreateOrganizerProfileDto,
-  ) {
+  async createOrganizerProfile(@CurrentUser() user: JwtPayload, @Body() dto: CreateOrganizerProfileDto) {
     const profile = await firstValueFrom(
       this.userClient.send("user.create_organizer_profile", {
         user_id: user.sub,
@@ -123,12 +108,15 @@ export class UserController {
 
     // Bascule self-service en organisateur, avec de nouveaux jetons.
     if (user.role === "BUYER") {
-      const { access_token, refresh_token, user: updatedUser } =
-        await firstValueFrom(
-          this.authClient.send("auth.self_upgrade_to_organizer", {
-            user_id: user.sub,
-          }),
-        );
+      const {
+        access_token,
+        refresh_token,
+        user: updatedUser,
+      } = await firstValueFrom(
+        this.authClient.send("auth.self_upgrade_to_organizer", {
+          user_id: user.sub,
+        }),
+      );
       return { profile, access_token, refresh_token, user: updatedUser };
     }
 
@@ -139,19 +127,14 @@ export class UserController {
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Récupérer son profil organisateur" })
   getOrganizerProfile(@CurrentUser() user: JwtPayload) {
-    return firstValueFrom(
-      this.userClient.send("user.get_organizer_profile", { user_id: user.sub }),
-    );
+    return firstValueFrom(this.userClient.send("user.get_organizer_profile", { user_id: user.sub }));
   }
 
   @Patch("organizer/profile")
   @HttpCode(HttpStatus.OK)
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Mettre à jour son profil organisateur" })
-  updateOrganizerProfile(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateOrganizerProfileDto,
-  ) {
+  updateOrganizerProfile(@CurrentUser() user: JwtPayload, @Body() dto: UpdateOrganizerProfileDto) {
     return firstValueFrom(
       this.userClient.send("user.update_organizer_profile", {
         user_id: user.sub,
@@ -166,13 +149,9 @@ export class UserController {
   @HttpCode(HttpStatus.OK)
   @Roles("ORGANIZER")
   @ApiOperation({
-    summary:
-      "Soumettre le KYC — fournir l'URL du document uploadé via POST /upload/document",
+    summary: "Soumettre le KYC — fournir l'URL du document uploadé via POST /upload/document",
   })
-  async submitKyc(
-    @CurrentUser() user: JwtPayload,
-    @Body() body: SubmitKycDto,
-  ) {
+  async submitKyc(@CurrentUser() user: JwtPayload, @Body() body: SubmitKycDto) {
     assertOwnDocumentUrl(body.document_url, user.sub, this.config.get("MINIO_BUCKET_DOCUMENTS", "documents"));
     const profile = await firstValueFrom(
       this.userClient.send<{ display_name: string }>("user.update_kyc", {
@@ -193,7 +172,9 @@ export class UserController {
               "Un organisateur a envoyé sa pièce d'identité. Ses reversements restent bloqués tant qu'elle n'est pas validée.",
             details: [
               `Organisateur : ${profile.display_name}`,
-              ...(account ? [`Titulaire du compte : ${account.first_name} ${account.last_name}`, `Email : ${account.email}`] : []),
+              ...(account
+                ? [`Titulaire du compte : ${account.first_name} ${account.last_name}`, `Email : ${account.email}`]
+                : []),
             ],
             ctaLabel: "Examiner la demande",
             ctaPath: `/admin/utilisateurs/${user.sub}`,
@@ -238,7 +219,14 @@ export class UserController {
     )) as { stripe_connect_account_id: string | null; stripe_connect_onboarded: boolean };
     const accountId = profile.stripe_connect_account_id;
     if (!accountId) {
-      return { connected: false, onboarded: false, details_submitted: false, payouts_enabled: false, requirements_due: 0, bank: null };
+      return {
+        connected: false,
+        onboarded: false,
+        details_submitted: false,
+        payouts_enabled: false,
+        requirements_due: 0,
+        bank: null,
+      };
     }
 
     try {
@@ -253,7 +241,10 @@ export class UserController {
       };
       if (status.onboarded !== profile.stripe_connect_onboarded) {
         await firstValueFrom(
-          this.userClient.send("user.set_stripe_connect_onboarded", { account_id: accountId, onboarded: status.onboarded }),
+          this.userClient.send("user.set_stripe_connect_onboarded", {
+            account_id: accountId,
+            onboarded: status.onboarded,
+          }),
         );
       }
       return { connected: true, ...status };
@@ -292,9 +283,7 @@ export class UserController {
   @Roles("ORGANIZER")
   @ApiOperation({ summary: "Consulter son statut KYC" })
   getKycStatus(@CurrentUser() user: JwtPayload) {
-    return firstValueFrom(
-      this.userClient.send("user.get_organizer_profile", { user_id: user.sub }),
-    ).then(
+    return firstValueFrom(this.userClient.send("user.get_organizer_profile", { user_id: user.sub })).then(
       (organizerProfile: {
         kyc_status: string;
         kyc_submitted_at: Date | null;
@@ -341,7 +330,7 @@ export class UserController {
         performed_by_email: user.email,
         reason: "Export de ses données personnelles par l'utilisateur (RGPD)",
         metadata: null,
-        ip_address: (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip ?? "",
+        ip_address: clientIp(req),
       })
       .subscribe({ error: (err) => this.logger.warn(`Journal de l'export RGPD non enregistré : ${err?.message}`) });
 
@@ -358,14 +347,9 @@ export class UserController {
   @Delete("me")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      "Supprimer définitivement son compte (droit à l'effacement RGPD)",
+    summary: "Supprimer définitivement son compte (droit à l'effacement RGPD)",
   })
-  async deleteMyAccount(
-    @CurrentUser() user: JwtPayload,
-    @Req() req: Request,
-    @Body() dto: DeleteAccountDto,
-  ) {
+  async deleteMyAccount(@CurrentUser() user: JwtPayload, @Req() req: Request, @Body() dto: DeleteAccountDto) {
     // Suppression du compte impossible tant qu'il reste des obligations en cours.
     if (user.role === "ORGANIZER") {
       const events = (await firstValueFrom(
@@ -376,8 +360,7 @@ export class UserController {
 
       const now = new Date();
       const hasUpcomingPublished = events.some(
-        (event) =>
-          event.status === "PUBLISHED" && new Date(event.start_date) > now,
+        (event) => event.status === "PUBLISHED" && new Date(event.start_date) > now,
       );
       if (hasUpcomingPublished) {
         throw new BadRequestException(
@@ -405,9 +388,7 @@ export class UserController {
     );
 
     const anonymizePattern =
-      user.role === "ORGANIZER"
-        ? "user.anonymize_organizer_profile"
-        : "user.anonymize_buyer_profile";
+      user.role === "ORGANIZER" ? "user.anonymize_organizer_profile" : "user.anonymize_buyer_profile";
     this.userClient.send(anonymizePattern, { user_id: user.sub }).subscribe();
 
     this.adminClient
@@ -419,10 +400,7 @@ export class UserController {
         performed_by_email: user.email,
         reason: "Suppression de compte à la demande de l'utilisateur (RGPD)",
         metadata: null,
-        ip_address:
-          (req.headers["x-forwarded-for"] as string)?.split(",")[0] ??
-          req.ip ??
-          "",
+        ip_address: clientIp(req),
       })
       .subscribe();
 

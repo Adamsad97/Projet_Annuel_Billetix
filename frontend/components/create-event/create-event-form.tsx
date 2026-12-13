@@ -161,7 +161,10 @@ export function CreateEventForm({
     const totalQuota = validTiers.reduce((sum, row) => sum + Number(row.quota), 0);
     if (totalQuota > Number(totalCapacity)) {
       setError(
-        t("La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}) — ajustez les catégories de billets ou la capacité.", { totalQuota, totalCapacity }),
+        t(
+          "La somme des quotas ({totalQuota}) dépasse la capacité totale ({totalCapacity}) — ajustez les catégories de billets ou la capacité.",
+          { totalQuota, totalCapacity },
+        ),
       );
       return;
     }
@@ -186,8 +189,7 @@ export function CreateEventForm({
     try {
       const { url: posterUrl } = await uploadPoster(posterFile);
       const coverUrl = coverFile ? (await uploadPoster(coverFile)).url : undefined;
-      const nonProfitDocumentUrl =
-        isNonProfit && nonProfitFile ? (await uploadDocument(nonProfitFile)).url : undefined;
+      const nonProfitDocumentUrl = isNonProfit && nonProfitFile ? (await uploadDocument(nonProfitFile)).url : undefined;
 
       const eventDto = {
         title,
@@ -201,9 +203,7 @@ export function CreateEventForm({
         venue_city: city,
         venue_postal_code: postalCode,
         venue_country: country,
-        ...(latitude !== null && longitude !== null
-          ? { venue_latitude: latitude, venue_longitude: longitude }
-          : {}),
+        ...(latitude !== null && longitude !== null ? { venue_latitude: latitude, venue_longitude: longitude } : {}),
         poster_url: posterUrl,
         ...(coverUrl ? { cover_url: coverUrl } : {}),
         total_capacity: Number(totalCapacity),
@@ -250,7 +250,7 @@ export function CreateEventForm({
       <InfoCard icon="📋" title={t("Informations générales")}>
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Titre *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Titre *")}</span>
             <input
               type="text"
               required
@@ -262,7 +262,7 @@ export function CreateEventForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Description *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Description *")}</span>
             <textarea
               required
               rows={3}
@@ -274,7 +274,7 @@ export function CreateEventForm({
           </label>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Catégorie *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Catégorie *")}</span>
             <CategoryPicker categories={categories} value={category} onChange={setCategory} />
           </div>
 
@@ -286,7 +286,7 @@ export function CreateEventForm({
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Date de début *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Date de début *")}</span>
               <input
                 type="datetime-local"
                 required
@@ -297,7 +297,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Date de fin *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Date de fin *")}</span>
               <input
                 type="datetime-local"
                 required
@@ -310,7 +310,7 @@ export function CreateEventForm({
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Nom du lieu *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Nom du lieu *")}</span>
             <input
               type="text"
               required
@@ -322,7 +322,7 @@ export function CreateEventForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-accent/80">{t("Adresse *")}</span>
+            <span className="text-sm font-medium text-ink-3">{t("Adresse *")}</span>
             <AddressAutocomplete
               value={addressLine1}
               onChangeText={setAddressLine1}
@@ -341,7 +341,7 @@ export function CreateEventForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr_1fr]">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Ville *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Ville *")}</span>
               <input
                 type="text"
                 required
@@ -352,7 +352,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Code postal *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Code postal *")}</span>
               <input
                 type="text"
                 required
@@ -363,7 +363,7 @@ export function CreateEventForm({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Pays *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Pays *")}</span>
               <input
                 type="text"
                 required
@@ -410,13 +410,21 @@ export function CreateEventForm({
                 }}
                 className="mt-0.5 h-4 w-4 accent-blue-600"
               />
-              <span className="text-sm text-ink-3">{t("Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.")}</span>
+              <span className="text-sm text-ink-3">
+                {t(
+                  "Cet événement est organisé à but non lucratif (association, action caritative…). Après vérification du justificatif par un administrateur, la commission de la plateforme ne s'applique pas.",
+                )}
+              </span>
             </label>
             {isNonProfit ? (
               <p className="text-xs text-ink-5">
                 {isFree
-                  ? t("Billetterie passée en « Gratuit ». Si vous vendez des billets (gala caritatif…), cochez « Payant » dans la section Billetterie.")
-                  : t("Billetterie payante : la commission de la plateforme ne s'appliquera pas après vérification du justificatif.")}
+                  ? t(
+                      "Billetterie passée en « Gratuit ». Si vous vendez des billets (gala caritatif…), cochez « Payant » dans la section Billetterie.",
+                    )
+                  : t(
+                      "Billetterie payante : la commission de la plateforme ne s'appliquera pas après vérification du justificatif.",
+                    )}
               </p>
             ) : null}
             {isNonProfit ? (
@@ -436,7 +444,7 @@ export function CreateEventForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Capacité totale *")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Capacité totale *")}</span>
               <input
                 type="number"
                 required
@@ -447,23 +455,27 @@ export function CreateEventForm({
               />
             </label>
             {isFree ? null : (
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Politique de remboursement *")}</span>
-              <select
-                value={refundPolicy}
-                onChange={(event) => setRefundPolicy(event.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
-                className={fieldClassName}
-              >
-                <option value="NON_REFUNDABLE" className="bg-card">{t("Non remboursable")}</option>
-                <option value="REFUNDABLE" className="bg-card">{t("Remboursable")}</option>
-              </select>
-            </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium text-ink-3">{t("Politique de remboursement *")}</span>
+                <select
+                  value={refundPolicy}
+                  onChange={(event) => setRefundPolicy(event.target.value as "NON_REFUNDABLE" | "REFUNDABLE")}
+                  className={fieldClassName}
+                >
+                  <option value="NON_REFUNDABLE" className="bg-card">
+                    {t("Non remboursable")}
+                  </option>
+                  <option value="REFUNDABLE" className="bg-card">
+                    {t("Remboursable")}
+                  </option>
+                </select>
+              </label>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Ouverture des ventes")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Ouverture des ventes")}</span>
               <input
                 type="datetime-local"
                 min={minDatetimeLocal}
@@ -474,7 +486,7 @@ export function CreateEventForm({
               <span className="text-xs text-ink-5">{t("Laisser vide pour ouvrir dès la validation.")}</span>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{t("Fermeture des ventes")}</span>
+              <span className="text-sm font-medium text-ink-3">{t("Fermeture des ventes")}</span>
               <input
                 type="datetime-local"
                 min={salesStartAt || minDatetimeLocal}
@@ -508,7 +520,10 @@ export function CreateEventForm({
       <button
         type="submit"
         disabled={submitting}
-        className={buttonClass("primary", "w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-50")}
+        className={buttonClass(
+          "primary",
+          "w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+        )}
       >
         {submitting
           ? t("Envoi en cours…")
@@ -520,11 +535,17 @@ export function CreateEventForm({
       </button>
 
       {adminOrganizerId ? (
-        <p className="text-center text-xs text-ink-5">{t("L'événement sera créé sous le compte de l'organisateur puis soumis à validation — vous serez redirigé vers sa fiche pour la traiter.")}</p>
+        <p className="text-center text-xs text-ink-5">
+          {t(
+            "L'événement sera créé sous le compte de l'organisateur puis soumis à validation — vous serez redirigé vers sa fiche pour la traiter.",
+          )}
+        </p>
       ) : mode === "create" ? (
         <p className="text-center text-xs text-ink-5">{t("⏱️ Délai de traitement : 48h ouvrées maximum")}</p>
       ) : (
-        <p className="text-center text-xs text-ink-5">{t("⏱️ Toute modification substantielle repasse en validation (48h ouvrées).")}</p>
+        <p className="text-center text-xs text-ink-5">
+          {t("⏱️ Toute modification substantielle repasse en validation (48h ouvrées).")}
+        </p>
       )}
     </form>
   );

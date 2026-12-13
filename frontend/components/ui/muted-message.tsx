@@ -14,6 +14,8 @@ export function MutedMessage({
   children?: React.ReactNode;
 }) {
   return (
-    <p className={`text-center text-sm text-ink-5 ${variant === "list" ? "px-5 py-8" : ""} ${className}`.trim()}>{children}</p>
+    <p className={`text-center text-sm text-ink-5 ${variant === "list" ? "px-5 py-8" : ""} ${className}`.trim()}>
+      {children}
+    </p>
   );
 }

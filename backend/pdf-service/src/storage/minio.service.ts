@@ -78,6 +78,9 @@ export class MinioService implements OnModuleInit {
     );
 
     // Adresse stockée comme simple localisateur (bucket + clé), résolue par la gateway.
+    // MINIO_PUBLIC_URL en production (MinIO derrière le reverse proxy HTTPS), sinon hôte et port MinIO.
+    const publicUrl = this.config.get<string>('MINIO_PUBLIC_URL', '').replace(/\/+$/, '');
+    if (publicUrl) return `${publicUrl}/${bucket}/${key}`;
     const publicEndpoint = this.config.get<string>('MINIO_PUBLIC_ENDPOINT', 'localhost');
     const port = this.config.get<string>('MINIO_PORT', '9000');
     const useSSL = this.config.get<string>('MINIO_USE_SSL', 'false') === 'true';

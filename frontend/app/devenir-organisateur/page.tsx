@@ -9,8 +9,14 @@ import { t, msg } from "@/lib/i18n/translate";
 
 const STEPS = [
   { title: msg("Votre profil"), text: msg("Nom public, présentation et logo de votre structure.") },
-  { title: msg("Vos événements"), text: msg("Créez-les depuis votre tableau de bord ; notre équipe les valide avant publication.") },
-  { title: msg("Vos reversements"), text: msg("Pièce d'identité et coordonnées bancaires pour recevoir le produit de vos ventes.") },
+  {
+    title: msg("Vos événements"),
+    text: msg("Créez-les depuis votre tableau de bord ; notre équipe les valide avant publication."),
+  },
+  {
+    title: msg("Vos reversements"),
+    text: msg("Pièce d'identité et coordonnées bancaires pour recevoir le produit de vos ventes."),
+  },
 ];
 
 /** Un acheteur passe organisateur en créant son profil (bascule de rôle immédiate). */
@@ -21,7 +27,11 @@ export default function BecomeOrganizerPage() {
         <BackLink href="/profil">{t("Mon profil")}</BackLink>
 
         <h1 className="text-2xl font-bold text-ink-1">{t("Devenir organisateur")}</h1>
-        <p className="mt-1 text-sm text-ink-5">{t("Vendez vos billets sur BilleTix. Votre compte acheteur est conservé : vos billets et commandes restent accessibles.")}</p>
+        <p className="mt-1 text-sm text-ink-5">
+          {t(
+            "Vendez vos billets sur BilleTix. Votre compte acheteur est conservé : vos billets et commandes restent accessibles.",
+          )}
+        </p>
 
         <ol className="my-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {STEPS.map((step, index) => (

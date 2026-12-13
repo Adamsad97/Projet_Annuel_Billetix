@@ -1,0 +1,73 @@
+# Production : s'ajoute à docker-compose.yml (voir DEPLOIEMENT.md).
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# - Caddy est le seul point d'entrée (ports 80 et 443, HTTPS automatique).
+# - Aucun autre port n'est ouvert : bases, Redis, RabbitMQ, MinIO et services restent sur le réseau Docker.
+# - Le backend utilise les images publiées par la CI (ghcr.io), le site est construit sur le serveur
+#   car ses adresses publiques (NEXT_PUBLIC_*) sont figées au build.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN manquant dans .env}
+      STORAGE_DOMAIN: ${STORAGE_DOMAIN:?STORAGE_DOMAIN manquant dans .env}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant dans .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - api-gateway
+      - realtime-service
+      - minio
+    networks:
+      - billetix-net
+
+  # Ports fermés : joignables uniquement par les conteneurs.
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  minio:
+    ports: !reset []
+  mailpit:
+    ports: !reset []
+
+  api-gateway:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX manquant dans .env}-api-gateway:${IMAGE_TAG:-main}
+    ports: !reset []
+  auth-service:
+    image: ${IMAGE_PREFIX}-auth-service:${IMAGE_TAG:-main}
+  user-service:
+    image: ${IMAGE_PREFIX}-user-service:${IMAGE_TAG:-main}
+  event-service:
+    image: ${IMAGE_PREFIX}-event-service:${IMAGE_TAG:-main}
+  order-service:
+    image: ${IMAGE_PREFIX}-order-service:${IMAGE_TAG:-main}
+  ticket-service:
+    image: ${IMAGE_PREFIX}-ticket-service:${IMAGE_TAG:-main}
+  payment-service:
+    image: ${IMAGE_PREFIX}-payment-service:${IMAGE_TAG:-main}
+  notification-service:
+    image: ${IMAGE_PREFIX}-notification-service:${IMAGE_TAG:-main}
+  realtime-service:
+    image: ${IMAGE_PREFIX}-realtime-service:${IMAGE_TAG:-main}
+    ports: !reset []
+  pdf-service:
+    image: ${IMAGE_PREFIX}-pdf-service:${IMAGE_TAG:-main}
+  admin-service:
+    image: ${IMAGE_PREFIX}-admin-service:${IMAGE_TAG:-main}
+
+  frontend:
+    ports: !reset []
+
+volumes:
+  caddy_data:
+  caddy_config:

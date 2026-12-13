@@ -11,6 +11,7 @@ class PdfServiceEnvironment {
   @IsString() @IsNotEmpty() MINIO_SECRET_KEY: string;
   @IsOptional() @IsString() MINIO_BUCKET_INVOICES?: string;
   @IsOptional() @IsString() MINIO_PUBLIC_ENDPOINT?: string;
+  @IsOptional() @IsString() MINIO_PUBLIC_URL?: string;
   @IsOptional() @IsIn(['true', 'false']) MINIO_USE_SSL?: string;
 
   @IsOptional() @IsString() PUPPETEER_EXECUTABLE_PATH?: string;

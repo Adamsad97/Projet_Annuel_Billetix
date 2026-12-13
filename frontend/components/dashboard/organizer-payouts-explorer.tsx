@@ -12,6 +12,8 @@ import { matchesSearch } from "@/lib/format/search";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 type SortOrder = "scheduled_desc" | "scheduled_asc" | "amount";
 
@@ -57,6 +59,9 @@ export function OrganizerPayoutsExplorer({
     });
   }, [searched, status, sort]);
 
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, `${status}|${sort}|${search}`);
+
   const statusOptions = STATUS_OPTIONS.map((option) => ({
     ...option,
     count: option.id === "all" ? searched.length : searched.filter((payout) => payout.status === option.id).length,
@@ -64,15 +69,24 @@ export function OrganizerPayoutsExplorer({
 
   if (payouts.length === 0) {
     return (
-      <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Aucun reversement pour le moment.")}</div>
+      <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>
+        {t("Aucun reversement pour le moment.")}
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SearchField value={search} onChange={setSearch} placeholder={t("Rechercher un événement…")} className="w-full sm:max-w-sm" />
-        <label className="flex items-center gap-2 text-sm text-ink-5">{t("Trier par")}<select
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t("Rechercher un événement…")}
+          className="w-full sm:max-w-sm"
+        />
+        <label className="flex items-center gap-2 text-sm text-ink-5">
+          {t("Trier par")}
+          <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortOrder)}
             className={filterSelectClass}
@@ -86,11 +100,15 @@ export function OrganizerPayoutsExplorer({
         </label>
       </div>
 
-      <FilterPills options={statusOptions} active={status} onChange={(id) => setStatus(id as "all" | ApiPayoutStatus)} />
+      <FilterPills
+        options={statusOptions}
+        active={status}
+        onChange={(id) => setStatus(id as "all" | ApiPayoutStatus)}
+      />
 
       <div className={cardClass("overflow-hidden")}>
         {filtered.length > 0 ? (
-          filtered.map((payout) => (
+          pageItems.map((payout) => (
             <FinanceRow key={payout.id} payout={payout} onRequestEarly={onRequestEarly} busy={busyId === payout.id} />
           ))
         ) : (
@@ -103,10 +121,14 @@ export function OrganizerPayoutsExplorer({
                 setStatus("all");
               }}
               className="text-sm font-medium text-link hover:text-link-hover"
-            >{t("Réinitialiser")}</button>
+            >
+              {t("Réinitialiser")}
+            </button>
           </div>
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

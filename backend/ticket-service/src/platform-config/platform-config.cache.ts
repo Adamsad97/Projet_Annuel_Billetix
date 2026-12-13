@@ -28,6 +28,7 @@ export interface PlatformConfig {
   scan_closes_after_minutes: number;
   ticket_transfer_max_per_ticket: number;
   ticket_transfer_cutoff_hours: number;
+  ip_retention_days: number;
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -57,6 +58,7 @@ const FALLBACK: PlatformConfig = {
   scan_closes_after_minutes: 60,
   ticket_transfer_max_per_ticket: 1,
   ticket_transfer_cutoff_hours: 2,
+  ip_retention_days: 365,
 };
 
 @Injectable()

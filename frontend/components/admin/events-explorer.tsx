@@ -14,10 +14,10 @@ import { Alert } from "@/components/ui/alert";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { filterSelectClass } from "@/components/ui/field";
-import { LoadMoreButton } from "@/components/ui/load-more-button";
+import { Pagination } from "@/components/ui/pagination";
+import { offsetOf, pageCountOf } from "@/lib/pagination/paginate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 import { t, msg } from "@/lib/i18n/translate";
-
-const PAGE_SIZE = 50;
 
 const eventStatusFilters: { id: string; label: string }[] = [
   { id: "all", label: msg("Tous") },
@@ -54,7 +54,9 @@ export function EventsExplorer() {
 
   const [events, setEvents] = useState<ApiAdminEvent[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  // Éléments par page réglés par l'admin (list_page_size) ; pages numérotées à partir de 1.
+  const pageSize = usePageSize();
+  const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -70,14 +72,20 @@ export function EventsExplorer() {
       category: category || undefined,
       when: when || undefined,
       sort,
-      limit: PAGE_SIZE,
+      limit: pageSize,
       offset,
     });
+
+  // Un filtre ou un tri change : retour à la première page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remise à la page 1 quand les critères changent
+    setPage(1);
+  }, [search, status, category, when, sort]);
 
   // Recherche différée (300ms) pour éviter une requête à chaque frappe.
   useEffect(() => {
     const timeout = setTimeout(() => {
-      query(0)
+      query(offsetOf(page, pageSize))
         .then((result) => {
           setEvents(result.data);
           setTotal(result.total);
@@ -87,21 +95,7 @@ export function EventsExplorer() {
     }, 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, status, category, when, sort]);
-
-  async function loadMore() {
-    if (!events) return;
-    setLoadingMore(true);
-    try {
-      const result = await query(events.length);
-      setEvents([...events, ...result.data]);
-      setTotal(result.total);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("Impossible de charger la suite."));
-    } finally {
-      setLoadingMore(false);
-    }
-  }
+  }, [search, status, category, when, sort, page, pageSize]);
 
   const categoryLabel = categories.find((c) => c.code === category)?.label ?? category;
   const hasFilters = search.trim() !== "" || status !== "all" || category !== "" || when !== "";
@@ -126,12 +120,23 @@ export function EventsExplorer() {
           <FilterMenu label={t("Catégorie")} value={categoryLabel} active={category !== ""} align="right">
             {(close) => (
               <div role="menu">
-                <FilterOption selected={category === ""} onSelect={() => { setCategory(""); close(); }}>{t("Toutes les catégories")}</FilterOption>
+                <FilterOption
+                  selected={category === ""}
+                  onSelect={() => {
+                    setCategory("");
+                    close();
+                  }}
+                >
+                  {t("Toutes les catégories")}
+                </FilterOption>
                 {categories.map((option) => (
                   <FilterOption
                     key={option.id}
                     selected={category === option.code}
-                    onSelect={() => { setCategory(option.code); close(); }}
+                    onSelect={() => {
+                      setCategory(option.code);
+                      close();
+                    }}
                   >
                     {t(option.label)}
                     {option.is_active ? "" : t(" (désactivée)")}
@@ -149,7 +154,14 @@ export function EventsExplorer() {
             {(close) => (
               <div role="menu">
                 {whenOptions.map((option) => (
-                  <FilterOption key={option.id} selected={when === option.id} onSelect={() => { setWhen(option.id); close(); }}>
+                  <FilterOption
+                    key={option.id}
+                    selected={when === option.id}
+                    onSelect={() => {
+                      setWhen(option.id);
+                      close();
+                    }}
+                  >
                     {t(option.label)}
                   </FilterOption>
                 ))}
@@ -176,16 +188,18 @@ export function EventsExplorer() {
       <div className="flex flex-wrap items-center gap-3">
         <FilterPills options={eventStatusFilters} active={status} onChange={setStatus} />
         {hasFilters ? (
-          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">{t("Réinitialiser")}</button>
+          <button type="button" onClick={reset} className="text-sm font-medium text-link hover:text-link-hover">
+            {t("Réinitialiser")}
+          </button>
         ) : null}
       </div>
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {events ? (
-        <p className="text-sm text-ink-5" role="status">{(total > 1 ? t("{total} événements", { total }) : t("{total} événement", { total }))}</p>
+        <p className="text-sm text-ink-5" role="status">
+          {total > 1 ? t("{total} événements", { total }) : t("{total} événement", { total })}
+        </p>
       ) : null}
 
       <div className={cardClass("overflow-hidden")}>
@@ -198,9 +212,7 @@ export function EventsExplorer() {
         )}
       </div>
 
-      {events && events.length < total ? (
-        <LoadMoreButton onClick={loadMore} loading={loadingMore} remaining={total - events.length} />
-      ) : null}
+      <Pagination page={page} pageCount={pageCountOf(total, pageSize)} onChange={setPage} />
     </div>
   );
 }

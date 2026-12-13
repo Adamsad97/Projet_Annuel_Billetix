@@ -36,7 +36,9 @@ export function StripeConnectSection() {
       const { url } = await request();
       window.location.assign(url);
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : t("Stripe est momentanément indisponible, veuillez réessayer."));
+      setActionError(
+        err instanceof ApiError ? err.message : t("Stripe est momentanément indisponible, veuillez réessayer."),
+      );
       setRedirecting(false);
     }
   }
@@ -78,9 +80,12 @@ export function StripeConnectSection() {
   return (
     <section className={cardClass("p-6")}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink-1">{t("Stripe Connect")}{" "}<span className="text-sm font-normal text-ink-5">{t("(facultatif)")}</span>
+        <h2 className="text-lg font-bold text-ink-1">
+          {t("Stripe Connect")} <span className="text-sm font-normal text-ink-5">{t("(facultatif)")}</span>
         </h2>
-        {badge ? <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{t(badge.label)}</span> : null}
+        {badge ? (
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{t(badge.label)}</span>
+        ) : null}
       </div>
 
       {loadError ? (
@@ -91,10 +96,16 @@ export function StripeConnectSection() {
         <div className="flex flex-col gap-4">
           {status.onboarded ? (
             <>
-              <p className="text-sm text-ink-4">{t("Votre compte Stripe est prêt. Choisissez « Stripe Connect » comme moyen de reversement pour être payé automatiquement par Stripe.")}</p>
+              <p className="text-sm text-ink-4">
+                {t(
+                  "Votre compte Stripe est prêt. Choisissez « Stripe Connect » comme moyen de reversement pour être payé automatiquement par Stripe.",
+                )}
+              </p>
               {status.bank ? (
                 <div className="flex items-center gap-3 rounded-xl bg-hairline-1 px-4 py-3 ring-1 ring-inset ring-hairline-2">
-                  <span aria-hidden="true" className="text-xl">🏦</span>
+                  <span aria-hidden="true" className="text-xl">
+                    🏦
+                  </span>
                   <div>
                     <p className="text-sm font-semibold text-ink-1">{status.bank.bank_name ?? t("Compte bancaire")}</p>
                     <p className="font-mono text-xs text-ink-5">•••• •••• •••• {status.bank.last4}</p>
@@ -116,7 +127,11 @@ export function StripeConnectSection() {
                 : t("Votre inscription chez Stripe a commencé mais n'est pas terminée.")}
             </p>
           ) : (
-            <p className="text-sm text-ink-4">{t("Si vous le souhaitez, vous pouvez être payé par Stripe, notre prestataire de paiement, plutôt que par virement sur votre IBAN. Votre identité et votre compte bancaire sont alors saisis chez Stripe.")}</p>
+            <p className="text-sm text-ink-4">
+              {t(
+                "Si vous le souhaitez, vous pouvez être payé par Stripe, notre prestataire de paiement, plutôt que par virement sur votre IBAN. Votre identité et votre compte bancaire sont alors saisis chez Stripe.",
+              )}
+            </p>
           )}
 
           {actionError ? (
@@ -141,7 +156,10 @@ export function StripeConnectSection() {
                 type="button"
                 disabled={redirecting}
                 onClick={() => goTo(startConnectOnboarding)}
-                className={buttonClass("primary", "rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50")}
+                className={buttonClass(
+                  "primary",
+                  "rounded-full px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+                )}
               >
                 {redirecting
                   ? t("Redirection vers Stripe…")

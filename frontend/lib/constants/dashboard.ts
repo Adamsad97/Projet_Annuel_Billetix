@@ -11,14 +11,7 @@ export interface DashboardStat {
 }
 
 export type OrganizerEventStatus =
-  | "DRAFT"
-  | "PENDING_VALIDATION"
-  | "PUBLISHED"
-  | "CANCELLED"
-  | "TERMINATED"
-  | "ARCHIVED"
-  | "SUSPENDED"
-  | "POSTPONED";
+  "DRAFT" | "PENDING_VALIDATION" | "PUBLISHED" | "CANCELLED" | "TERMINATED" | "ARCHIVED" | "SUSPENDED" | "POSTPONED";
 
 export interface OrganizerEvent {
   id: string;
@@ -37,23 +30,18 @@ export interface OrganizerEvent {
   isHidden?: boolean;
 }
 
-export const statusBadgeStyles: Record<
-  OrganizerEventStatus,
-  { label: string; className: string }
-> = {
+export const statusBadgeStyles: Record<OrganizerEventStatus, { label: string; className: string }> = {
   DRAFT: {
     label: msg("Brouillon"),
     className: "bg-hairline-2 text-ink-3 ring-1 ring-inset ring-white/15",
   },
   PENDING_VALIDATION: {
     label: msg("⏳ En validation"),
-    className:
-      "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
   },
   PUBLISHED: {
     label: msg("● Publié"),
-    className:
-      "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
   },
   CANCELLED: {
     label: msg("Annulé"),

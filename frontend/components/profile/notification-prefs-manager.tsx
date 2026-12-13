@@ -13,9 +13,7 @@ import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
 const defaultValues = Object.fromEntries(
-  notificationPrefGroups.flatMap((group) =>
-    group.prefs.map((pref) => [pref.id, pref.defaultEnabled]),
-  ),
+  notificationPrefGroups.flatMap((group) => group.prefs.map((pref) => [pref.id, pref.defaultEnabled])),
 );
 
 export function NotificationPrefsManager() {
@@ -61,11 +59,7 @@ export function NotificationPrefsManager() {
 
   return (
     <div className="flex flex-col gap-6">
-      {error ? (
-        <Alert>
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {notificationPrefGroups.map((group) => (
         <div key={group.title} className={cardClass("p-5")}>

@@ -11,6 +11,7 @@ import {
   minutesFromNow,
   pngImage,
 } from "./support/fixtures";
+import { waitForMessage } from "./support/mailpit";
 
 const STRIPE_SECRET_KEY = process.env.E2E_STRIPE_SECRET_KEY ?? process.env.STRIPE_SECRET_KEY;
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:3000";
@@ -210,6 +211,12 @@ describe("Parcours organisateur → achat → contrôle d'entrée (fonctionnel)"
     withStripe("achat payé par carte (Stripe, mode test)", () => {
       let orderId: string;
       let ticketIds: string[];
+      let secondBuyer: Account | undefined;
+      let sellerRefundPercent: number;
+
+      afterAll(async () => {
+        if (secondBuyer) await del("/users/me", { password: PASSWORD }, secondBuyer.token);
+      });
 
       it("réserve, commande et paie deux billets ; la commande est confirmée et les billets émis", async () => {
         const items = [{ ticket_category_id: categoryId, quantity: 2 }];
@@ -307,6 +314,80 @@ describe("Parcours organisateur → achat → contrôle d'entrée (fonctionnel)"
           buyer.token,
         );
         expect(scan.status).toBe(403);
+      });
+
+      it("revente : le vendeur n'est remboursé que de la part réglée par l'admin, le billet change de main", async () => {
+        const settings = await get("/platform/settings");
+        sellerRefundPercent = Number(settings.body.resale_seller_refund_percent);
+        expect(sellerRefundPercent).toBeGreaterThanOrEqual(0);
+        expect(sellerRefundPercent).toBeLessThanOrEqual(100);
+
+        // Un prix choisi par le vendeur est ignoré : le nouvel acheteur paie toujours le prix initial.
+        const listed = await post(`/tickets/${ticketIds[1]}/request-resale`, { resale_price: 1 }, buyer.token);
+        expect({ status: listed.status, body: listed.body }).toMatchObject({ status: 201 });
+        expect(Number(listed.body.resale_price)).toBeCloseTo(priceTtc, 2);
+        const sellerRefund = Math.floor((Math.round(priceTtc * 100) * sellerRefundPercent) / 100) / 100;
+        const listedMail = await waitForMessage(buyer.email, "Votre billet est en vente");
+        expect(listedMail).toContain(`${sellerRefund.toFixed(2)} €`);
+
+        secondBuyer = await createVerifiedAccount("acheteur-revente");
+        const purchase = await post(
+          `/tickets/resale/${listed.body.id}/purchase`,
+          {
+            billing_first_name: "Second",
+            billing_last_name: "Acheteur",
+            billing_email: secondBuyer.email,
+            billing_address_line1: "2 rue des Tests",
+            billing_city: "Paris",
+            billing_postal_code: "75002",
+            billing_country: "France",
+            payment_method: "STRIPE",
+          },
+          secondBuyer.token,
+        );
+        expect({ status: purchase.status, body: purchase.body }).toMatchObject({ status: 201 });
+        expect(await confirmStripePayment(purchase.body.client_secret)).toBe("succeeded");
+        await post(`/payments/orders/${purchase.body.order_id}/sync`, {}, secondBuyer.token);
+
+        const completed = await eventually(
+          () => post(`/tickets/resale/${listed.body.id}/complete`, { order_id: purchase.body.order_id }, secondBuyer.token),
+          (r) => r.body?.success === true,
+        );
+        expect(completed.body.success).toBe(true);
+
+        // Le billet appartient au second acheteur ; le premier ne le voit plus.
+        expect((await get(`/tickets/${ticketIds[1]}`, secondBuyer.token)).status).toBe(200);
+        expect([403, 404]).toContain((await get(`/tickets/${ticketIds[1]}`, buyer.token)).status);
+
+        const soldMail = await waitForMessage(buyer.email, "Votre billet est vendu");
+        expect(soldMail).toContain(`${sellerRefund.toFixed(2)} €`);
+      });
+
+      it("l'admin rembourse la commande : billets annulés, commande remboursée, acheteur prévenu par email", async () => {
+        const adminAccount = await login(admin!.email, admin!.password);
+        const refund = await post(
+          `/admin/orders/${orderId}/force-refund`,
+          { reason: "Test fonctionnel du remboursement" },
+          adminAccount.token,
+        );
+        expect({ status: refund.status, body: refund.body }).toMatchObject({ status: 200, body: { status: "REFUNDED" } });
+        // Seul le billet non revendu est rendu : la part retenue sur la revente ne revient jamais au vendeur.
+        expect(refund.body.amount).toBeCloseTo(priceTtc, 2);
+
+        const refunded = await eventually(
+          () => get(`/orders/${orderId}`, buyer.token),
+          (r) => r.body?.order?.status === "REFUNDED",
+        );
+        expect(refunded.body.order.status).toBe("REFUNDED");
+
+        // Le billet scanné à l'entrée reste USED ; le billet revendu, désormais au second acheteur, reste valable.
+        const tickets = await get(`/tickets/order/${orderId}`, buyer.token);
+        const statusOf = (id: string) => tickets.body.find((ticket: { id: string }) => ticket.id === id)?.status;
+        expect(statusOf(ticketIds[0])).toBe("USED");
+        expect((await get(`/tickets/${ticketIds[1]}`, secondBuyer.token)).body.status).not.toBe("REFUNDED");
+
+        const mail = await waitForMessage(buyer.email, "Remboursement effectué");
+        expect(mail).toContain(refunded.body.order.reference);
       });
     });
   });

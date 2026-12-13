@@ -32,7 +32,9 @@ export function PasswordRequirements({ rules, password, confirmPassword }: Passw
             ? t("{length} règles à respecter", { length: rules.length })
             : remaining === 0
               ? t("Mot de passe valide")
-              : (remaining > 1 ? t("{remaining} règles restantes", { remaining }) : t("{remaining} règle restante", { remaining }))}
+              : remaining > 1
+                ? t("{remaining} règles restantes", { remaining })
+                : t("{remaining} règle restante", { remaining })}
         </span>
       </div>
 
@@ -86,7 +88,17 @@ function Pill({ ok, label, hint }: { ok: boolean; label: string; hint?: string }
 
 function CheckIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20 6 9 17l-5-5" />
     </svg>
   );
@@ -94,7 +106,16 @@ function CheckIcon() {
 
 function CrossIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
       <path d="M18 6 6 18M6 6l12 12" />
     </svg>
   );

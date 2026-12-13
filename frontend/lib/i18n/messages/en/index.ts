@@ -8,6 +8,7 @@ import legal from "./legal.json";
 import organizer from "./organizer.json";
 import publicPages from "./public.json";
 import scan from "./scan.json";
+import demo from "./demo.json";
 import extra from "./extra.json";
 
 export const en: Record<string, string> = {
@@ -20,4 +21,5 @@ export const en: Record<string, string> = {
   ...scan,
   ...legal,
   ...extra,
+  ...demo,
 };

@@ -55,9 +55,15 @@ export const buyerDisputeReasons: Array<{ id: ApiDisputeReason; label: string }>
 
 /** Statut brut d'un billet (ticket-service), vu par l'admin. */
 export const rawTicketStatusBadge: Record<string, { label: string; className: string }> = {
-  GENERATED: { label: msg("Valide"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
+  GENERATED: {
+    label: msg("Valide"),
+    className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30",
+  },
   SENT: { label: msg("Valide"), className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/30" },
-  FOR_RESALE: { label: msg("En revente"), className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30" },
+  FOR_RESALE: {
+    label: msg("En revente"),
+    className: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  },
   USED: { label: msg("Utilisé"), className: "bg-hairline-1 text-ink-4 ring-1 ring-inset ring-hairline-2" },
   CANCELLED: { label: msg("Annulé"), className: "bg-red-500/10 text-red-300 ring-1 ring-inset ring-red-500/20" },
   REFUNDED: { label: msg("Remboursé"), className: "bg-red-500/10 text-red-300 ring-1 ring-inset ring-red-500/20" },

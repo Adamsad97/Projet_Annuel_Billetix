@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { generateKeyPairSync } from 'crypto';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import * as QRCode from 'qrcode';
 import { PlatformConfigCache } from '../platform-config/platform-config.cache';
 import { QrDisplayCode } from './qr-display-code.entity';
 import { QrSigner } from './qr-signer';
@@ -111,15 +112,24 @@ describe('TicketService', () => {
     ...overrides,
   });
 
-  /** Fait afficher le QR à l'instant `now` et renvoie le texte qu'il contient. */
+  /**
+   * Fait afficher le QR à l'instant `now` et renvoie le texte qu'il contient.
+   * L'image PNG n'est pas générée (environ 0,6 s chacune) : seul le texte signé est vérifié ici,
+   * et un test qui en enchaîne plusieurs dépassait le délai de Jest sur une machine chargée.
+   * Le rendu réel de l'image reste couvert par le test « renvoie une image ».
+   */
   async function displayedQrText(now = Date.now()): Promise<string> {
     const signSpy = jest.spyOn(signer, 'sign');
+    const imageRenderSpy = jest
+      .spyOn(QRCode, 'toDataURL')
+      .mockImplementation(async () => 'data:image/png;base64,image-non-generee-pour-le-test');
     jest.spyOn(Date, 'now').mockReturnValue(now);
     await service.getDisplayQr(TICKET_ID);
     jest.spyOn(Date, 'now').mockRestore();
-    const text = signSpy.mock.results[signSpy.mock.results.length - 1].value as string;
+    imageRenderSpy.mockRestore();
+    const signedQrText = signSpy.mock.results[signSpy.mock.results.length - 1].value as string;
     signSpy.mockRestore();
-    return text;
+    return signedQrText;
   }
 
   describe('QR signé BTX3 — vérification cryptographique', () => {

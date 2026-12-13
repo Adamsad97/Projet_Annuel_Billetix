@@ -182,6 +182,6 @@ export class PaymentController {
 
   @MessagePattern('payment.refund')
   refund(@Payload() data: RefundPayload) {
-    return this.paymentService.refund(data.order_id, data.amount_cents);
+    return this.paymentService.refund(data.order_id, data.amount_cents, data.retained_cents);
   }
 }

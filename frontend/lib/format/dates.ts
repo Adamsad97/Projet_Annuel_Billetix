@@ -8,6 +8,12 @@ export const longDate = localizedDate({ day: "numeric", month: "long", year: "nu
 /** « 30 sept. 2026 » */
 export const shortDate = localizedDate({ day: "numeric", month: "short", year: "numeric" });
 
+/** « 30 » (vignette de date) */
+export const dayOfMonth = localizedDate({ day: "numeric" });
+
+/** « sept. » (vignette de date) */
+export const shortMonth = localizedDate({ month: "short" });
+
 /** « 30 sept. » */
 export const dayMonth = localizedDate({ day: "numeric", month: "short" });
 

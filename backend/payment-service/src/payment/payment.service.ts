@@ -158,16 +158,22 @@ export class PaymentService {
         .getOne();
       if (!payment) throw new RpcException({ statusCode: 404, message: 'Paiement introuvable' });
       const already = Number(payment.refunded_amount ?? 0);
-      const taken = parseFloat(Math.min(amount, Number(payment.amount) - already).toFixed(2));
+      const retained = Number(payment.retained_amount ?? 0);
+      const taken = parseFloat(Math.min(amount, Number(payment.amount) - already - retained).toFixed(2));
       if (taken <= 0) return payment;
       payment.refunded_amount = parseFloat((already + taken).toFixed(2));
       payment.refunded_at = new Date();
-      payment.status =
-        payment.refunded_amount >= Number(payment.amount) - 0.01 ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED;
+      payment.status = this.statusAfterRefund(payment);
       const saved = await manager.save(payment);
       await this.payoutService.recalculateForRefund(orderId, taken, Number(payment.amount)).catch(() => undefined);
       return saved;
     });
+  }
+
+  /** Remboursé en totalité dès que plus rien n'est remboursable (part retenue comprise). */
+  private statusAfterRefund(payment: Payment): PaymentStatus {
+    const settled = Number(payment.refunded_amount ?? 0) + Number(payment.retained_amount ?? 0);
+    return settled >= Number(payment.amount) - 0.01 ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED;
   }
 
   async getByOrder(orderId: string): Promise<Payment> {
@@ -184,7 +190,7 @@ export class PaymentService {
     });
   }
 
-  async refund(orderId: string, amount_cents?: number): Promise<Payment> {
+  async refund(orderId: string, amount_cents?: number, retained_cents = 0): Promise<Payment> {
     // Verrou pessimiste : deux remboursements simultanés ne dépassent jamais le montant payé.
     return this.dataSource.transaction(async (manager) => {
       const payment = await manager
@@ -208,32 +214,34 @@ export class PaymentService {
       }
 
       const alreadyRefunded = Number(payment.refunded_amount ?? 0);
-      const remaining = parseFloat((Number(payment.amount) - alreadyRefunded).toFixed(2));
-      const requestedAmount = amount_cents ? amount_cents / 100 : remaining;
+      const alreadyRetained = Number(payment.retained_amount ?? 0);
+      const remaining = parseFloat((Number(payment.amount) - alreadyRefunded - alreadyRetained).toFixed(2));
+      const retainedAmount = retained_cents / 100;
+      const requestedAmount =
+        amount_cents !== undefined ? amount_cents / 100 : parseFloat((remaining - retainedAmount).toFixed(2));
 
-      if (requestedAmount <= 0 || requestedAmount > remaining + 0.01) {
+      // Montant nul accepté seulement si la plateforme retient tout (revente remboursée à 0 %).
+      const nothingToSettle = requestedAmount <= 0 && retainedAmount <= 0;
+      if (requestedAmount < 0 || nothingToSettle || requestedAmount + retainedAmount > remaining + 0.01) {
         throw new RpcException({
           statusCode: 400,
           message: `Montant de remboursement invalide (solde restant : ${remaining} €)`,
         });
       }
 
-      await this.stripeProvider.refund(payment.provider_payment_id, amount_cents);
-
-      payment.refunded_amount = parseFloat((alreadyRefunded + requestedAmount).toFixed(2));
-      payment.refunded_at = new Date();
-      // Remboursement total dès que le solde restant est épuisé (couvre aussi
-      // un remboursement partiel qui, cumulé aux précédents, atteint le total).
-      payment.status =
-        payment.refunded_amount >= Number(payment.amount) - 0.01
-          ? PaymentStatus.REFUNDED
-          : PaymentStatus.PARTIALLY_REFUNDED;
+      if (requestedAmount > 0) {
+        await this.stripeProvider.refund(payment.provider_payment_id, Math.round(requestedAmount * 100));
+        payment.refunded_amount = parseFloat((alreadyRefunded + requestedAmount).toFixed(2));
+        payment.refunded_at = new Date();
+      }
+      payment.retained_amount = parseFloat((alreadyRetained + retainedAmount).toFixed(2));
+      payment.status = this.statusAfterRefund(payment);
 
       const saved = await manager.save(payment);
 
-      // Recalcule le reversement ; un échec ne fait jamais échouer le remboursement.
+      // Le reversement perd aussi la part retenue : elle revient à la plateforme, pas à l'organisateur.
       await this.payoutService
-        .recalculateForRefund(orderId, requestedAmount, Number(payment.amount))
+        .recalculateForRefund(orderId, requestedAmount + retainedAmount, Number(payment.amount))
         .catch(() => undefined);
 
       return saved;

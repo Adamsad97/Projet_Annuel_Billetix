@@ -35,7 +35,7 @@ export function ResaleCard({ listing }: { listing: ApiResaleListing }) {
       <div className="flex flex-col gap-3 p-4">
         <div>
           <h3 className="font-bold text-ink-1">{listing.event_name}</h3>
-          <p className="text-sm text-accent">{listing.category_name}</p>
+          <p className="text-sm text-ink-4">{listing.category_name}</p>
           <p className="mt-0.5 text-sm text-ink-5">
             {dateFormatter.format(new Date(listing.event_start_at))} · {listing.event_venue_name}
             {listing.event_city ? `, ${listing.event_city}` : ""}
@@ -45,7 +45,11 @@ export function ResaleCard({ listing }: { listing: ApiResaleListing }) {
         <div className="flex items-center justify-between border-t border-hairline-1 pt-3">
           <div>
             <p className="text-xs text-ink-5">
-              {isOwnListing ? t("Votre annonce") : t("Vendu par {sellerInitials}", { sellerInitials: sellerInitials(listing.holder_first_name, listing.holder_last_name) })}
+              {isOwnListing
+                ? t("Votre annonce")
+                : t("Vendu par {sellerInitials}", {
+                    sellerInitials: sellerInitials(listing.holder_first_name, listing.holder_last_name),
+                  })}
             </p>
             <p className="font-bold text-ink-1">{currency.format(Number(listing.resale_price))}</p>
           </div>
@@ -53,12 +57,16 @@ export function ResaleCard({ listing }: { listing: ApiResaleListing }) {
             <Link
               href={`/billets/${listing.ticket_id}`}
               className="rounded-full border border-hairline-3 px-4 py-2 text-sm font-medium text-ink-3 transition-colors hover:border-hairline-5 hover:text-ink-1"
-            >{t("Gérer")}</Link>
+            >
+              {t("Gérer")}
+            </Link>
           ) : (
             <Link
               href={`/revente/${listing.id}`}
-              className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            >{t("Acheter")}</Link>
+              className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+            >
+              {t("Acheter")}
+            </Link>
           )}
         </div>
       </div>

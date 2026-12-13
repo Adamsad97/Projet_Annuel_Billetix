@@ -60,7 +60,9 @@ export const MAX_RADIUS_KM = RADIUS_OPTIONS_KM[RADIUS_OPTIONS_KM.length - 1];
 
 /** « À moins de 25 km » ou « Plus de 100 km ». */
 export function distanceLabel(radiusKm: number): string {
-  return radiusKm === BEYOND_MAX_RADIUS ? t("Plus de {MAX_RADIUS_KM} km", { MAX_RADIUS_KM }) : t("À moins de {radiusKm} km", { radiusKm });
+  return radiusKm === BEYOND_MAX_RADIUS
+    ? t("Plus de {MAX_RADIUS_KM} km", { MAX_RADIUS_KM })
+    : t("À moins de {radiusKm} km", { radiusKm });
 }
 
 function startOfDay(date: Date): Date {
@@ -136,7 +138,9 @@ export function toApiParams(filters: CatalogueFilters): ListEventsParams {
     date_from: from.toISOString(),
     date_to: to?.toISOString(),
     ...(filters.price === "free" ? { max_price: 0 } : {}),
-    ...(filters.price === "custom" ? { min_price: toNumber(filters.minPrice), max_price: toNumber(filters.maxPrice) } : {}),
+    ...(filters.price === "custom"
+      ? { min_price: toNumber(filters.minPrice), max_price: toNumber(filters.maxPrice) }
+      : {}),
     sort: filters.sort,
   };
 }

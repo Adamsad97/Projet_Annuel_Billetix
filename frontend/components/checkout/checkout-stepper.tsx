@@ -30,7 +30,7 @@ export function CheckoutStepper({
                   isDone
                     ? "flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-ink-1"
                     : isCurrent
-                      ? "flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white ring-4 ring-blue-500/25"
+                      ? "flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white ring-4 ring-brand/25"
                       : "flex h-9 w-9 items-center justify-center rounded-full bg-hairline-2 text-sm font-bold text-ink-4"
                 }
               >
@@ -39,7 +39,7 @@ export function CheckoutStepper({
               <span
                 className={
                   isCurrent
-                    ? "text-xs font-medium text-accent"
+                    ? "text-xs font-semibold text-brand"
                     : isDone
                       ? "text-xs font-medium text-ink-3"
                       : "text-xs font-medium text-ink-5"
@@ -50,13 +50,7 @@ export function CheckoutStepper({
             </div>
 
             {!isLast ? (
-              <div
-                className={
-                  isDone
-                    ? "mx-2 h-0.5 flex-1 bg-emerald-500"
-                    : "mx-2 h-0.5 flex-1 bg-hairline-2"
-                }
-              />
+              <div className={isDone ? "mx-2 h-0.5 flex-1 bg-emerald-500" : "mx-2 h-0.5 flex-1 bg-hairline-2"} />
             ) : null}
           </li>
         );

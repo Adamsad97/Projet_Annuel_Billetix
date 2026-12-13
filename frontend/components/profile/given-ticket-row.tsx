@@ -24,8 +24,9 @@ export function GivenTicketRow({ given, onChanged }: { given: ApiGivenTicket; on
     setDialog({
       title: t("Demander l'annulation du transfert ?"),
       message:
-        t("Notre équipe examinera votre demande. Si elle est acceptée, le billet vous sera rendu et le bénéficiaire le perdra. ") +
-        t("Vous pouvez aussi appeler le support."),
+        t(
+          "Notre équipe examinera votre demande. Si elle est acceptée, le billet vous sera rendu et le bénéficiaire le perdra. ",
+        ) + t("Vous pouvez aussi appeler le support."),
       confirmLabel: t("Envoyer la demande"),
       showReason: true,
       reasonRequired: true,
@@ -35,7 +36,9 @@ export function GivenTicketRow({ given, onChanged }: { given: ApiGivenTicket; on
           await requestTransferRevert(given.id, reason ?? "");
           onChanged();
         } catch (err) {
-          setError(err instanceof ApiError ? err.message : t("La demande n'a pas pu être envoyée, veuillez réessayer."));
+          setError(
+            err instanceof ApiError ? err.message : t("La demande n'a pas pu être envoyée, veuillez réessayer."),
+          );
         }
       },
     });
@@ -45,17 +48,39 @@ export function GivenTicketRow({ given, onChanged }: { given: ApiGivenTicket; on
     <div className="border-b border-hairline-1 px-5 py-4 last:border-b-0">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hairline-1 text-lg">🎁</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hairline-1 text-lg">
+            🎁
+          </span>
           <div>
             <p className="text-sm font-bold text-ink-1">
               {given.event_name} — {given.ticket_category_name}
             </p>
-            <p className="text-xs text-ink-5">{t("{value} · billet {ticket_reference}", { value: dateFormatter.format(new Date(given.event_start_at)), ticket_reference: given.ticket_reference })}</p>
-            <p className="mt-0.5 text-xs text-ink-4">{t("Offert à {to_holder_first_name} {to_holder_last_name} ({to_email}) le {value}", { to_holder_first_name: given.to_holder_first_name, to_holder_last_name: given.to_holder_last_name, to_email: given.to_email, value: dateTimeFormatter.format(new Date(given.at)) })}</p>
+            <p className="text-xs text-ink-5">
+              {t("{value} · billet {ticket_reference}", {
+                value: dateFormatter.format(new Date(given.event_start_at)),
+                ticket_reference: given.ticket_reference,
+              })}
+            </p>
+            <p className="mt-0.5 text-xs text-ink-4">
+              {t("Offert à {to_holder_first_name} {to_holder_last_name} ({to_email}) le {value}", {
+                to_holder_first_name: given.to_holder_first_name,
+                to_holder_last_name: given.to_holder_last_name,
+                to_email: given.to_email,
+                value: dateTimeFormatter.format(new Date(given.at)),
+              })}
+            </p>
             {reverted && given.reverted_at ? (
-              <p className="mt-0.5 text-xs font-medium text-success">{t("Transfert annulé le {value} : le billet vous a été rendu.", { value: dateTimeFormatter.format(new Date(given.reverted_at)) })}</p>
+              <p className="mt-0.5 text-xs font-medium text-success">
+                {t("Transfert annulé le {value} : le billet vous a été rendu.", {
+                  value: dateTimeFormatter.format(new Date(given.reverted_at)),
+                })}
+              </p>
             ) : request?.status === "REJECTED" ? (
-              <p className="mt-0.5 text-xs text-ink-4">{request.decision_reason ? t("Demande d'annulation refusée : {reason}", { reason: request.decision_reason }) : t("Demande d'annulation refusée.")}</p>
+              <p className="mt-0.5 text-xs text-ink-4">
+                {request.decision_reason
+                  ? t("Demande d'annulation refusée : {reason}", { reason: request.decision_reason })
+                  : t("Demande d'annulation refusée.")}
+              </p>
             ) : null}
           </div>
         </div>
@@ -73,7 +98,9 @@ export function GivenTicketRow({ given, onChanged }: { given: ApiGivenTicket; on
           type="button"
           onClick={askRevert}
           className="ml-[3.25rem] mt-2 text-xs font-medium text-link hover:text-link-hover"
-        >{t("Demander l'annulation de ce transfert")}</button>
+        >
+          {t("Demander l'annulation de ce transfert")}
+        </button>
       ) : null}
       {error ? <p className="ml-[3.25rem] mt-2 text-xs text-danger">{error}</p> : null}
 

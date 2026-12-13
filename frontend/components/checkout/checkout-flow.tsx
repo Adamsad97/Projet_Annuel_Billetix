@@ -73,9 +73,7 @@ export function CheckoutFlow() {
       }
     } catch (err) {
       setIntentError(
-        err instanceof ApiError
-          ? err.message
-          : t("Impossible d'initialiser le paiement, veuillez réessayer."),
+        err instanceof ApiError ? err.message : t("Impossible d'initialiser le paiement, veuillez réessayer."),
       );
     } finally {
       setIntentLoading(false);
@@ -90,11 +88,17 @@ export function CheckoutFlow() {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-hairline-2 bg-card p-8 text-center">
         <h2 className="text-lg font-bold text-ink-1">{t("Votre réservation a expiré")}</h2>
-        <p className="mt-2 text-sm text-ink-4">{t("Les places sont bloquées pendant une durée limitée pour laisser leur chance aux autres acheteurs. Elles ont été remises en vente — vous pouvez les réserver à nouveau si elles sont encore disponibles.")}</p>
+        <p className="mt-2 text-sm text-ink-4">
+          {t(
+            "Les places sont bloquées pendant une durée limitée pour laisser leur chance aux autres acheteurs. Elles ont été remises en vente — vous pouvez les réserver à nouveau si elles sont encore disponibles.",
+          )}
+        </p>
         <Link
           href={cart.eventPath ?? `/evenements/${cart.eventId}`}
           className="mt-5 inline-flex rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >{t("Réserver à nouveau")}</Link>
+        >
+          {t("Réserver à nouveau")}
+        </Link>
       </div>
     );
   }
@@ -106,7 +110,9 @@ export function CheckoutFlow() {
         <Link
           href="/evenements"
           className={buttonClass("primary", "mt-4 inline-flex rounded-full px-5 py-2.5 text-sm")}
-        >{t("Voir les événements")}</Link>
+        >
+          {t("Voir les événements")}
+        </Link>
       </div>
     );
   }
@@ -129,21 +135,12 @@ export function CheckoutFlow() {
           </>
         ) : null}
 
-        {intentLoading ? (
-          <MutedMessage>{t("Initialisation du paiement…")}</MutedMessage>
-        ) : null}
+        {intentLoading ? <MutedMessage>{t("Initialisation du paiement…")}</MutedMessage> : null}
 
-        {intentError ? (
-          <Alert>
-            {intentError}
-          </Alert>
-        ) : null}
+        {intentError ? <Alert>{intentError}</Alert> : null}
 
         {step === "payment" && clientSecret && orderId ? (
-          <Elements
-            stripe={getStripe()}
-            options={{ clientSecret, locale: "fr" }}
-          >
+          <Elements stripe={getStripe()} options={{ clientSecret, locale: "fr" }}>
             <StripePaymentForm orderId={orderId} amountLabel={currency.format(cartTotal(cart))} />
           </Elements>
         ) : null}

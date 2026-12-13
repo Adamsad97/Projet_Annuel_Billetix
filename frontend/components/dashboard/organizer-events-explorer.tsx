@@ -12,8 +12,12 @@ import type { ApiOrganizerEventSummary } from "@/lib/api/organizer";
 import { matchesSearch } from "@/lib/format/search";
 import { apiEventSummaryToOrganizerEvent } from "@/lib/mappers/dashboard-mappers";
 import { cardClass } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { filterSelectClass } from "@/components/ui/field";
 import { t, msg } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
+import { useEventVisuals } from "@/lib/events/use-event-visuals";
 
 type Group = "all" | "live" | "postponed" | "draft" | "pending" | "hidden" | "past" | "cancelled";
 type SortOrder = "upcoming" | "latest" | "revenue" | "title";
@@ -68,6 +72,10 @@ export function OrganizerEventsExplorer({
     });
   }, [searched, group, sort]);
 
+  // Pages de la taille réglée par l'admin (list_page_size) ; retour à la page 1 si les critères changent.
+  const { pageItems, page, pageCount, setPage } = useClientPagination(filtered, `${group}|${sort}|${search}`);
+  const visuals = useEventVisuals(pageItems.map((event) => event.id));
+
   // Onglets vides masqués (sauf « Tous ») : pas de filtre qui ne mène à rien.
   const groupOptions = GROUPS.map((g) => ({
     id: g.id,
@@ -82,7 +90,14 @@ export function OrganizerEventsExplorer({
 
   if (events.length === 0) {
     return (
-      <div className={cardClass("px-5 py-10 text-center text-sm text-ink-5")}>{t("Vous n'avez encore créé aucun événement.")}</div>
+      <div className={cardClass()}>
+        <EmptyState
+          icon="🎤"
+          title={t("Vous n'avez encore créé aucun événement.")}
+          description={t("Créez votre premier événement : il sera examiné puis publié sous 48h ouvrées.")}
+          action={{ href: "/creer-evenement", label: t("+ Créer un événement") }}
+        />
+      </div>
     );
   }
 
@@ -95,7 +110,9 @@ export function OrganizerEventsExplorer({
           placeholder={t("Titre, lieu ou ville…")}
           className="w-full sm:max-w-sm"
         />
-        <label className="flex items-center gap-2 text-sm text-ink-5">{t("Trier par")}<select
+        <label className="flex items-center gap-2 text-sm text-ink-5">
+          {t("Trier par")}
+          <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortOrder)}
             className={filterSelectClass}
@@ -111,13 +128,17 @@ export function OrganizerEventsExplorer({
 
       <FilterPills options={groupOptions} active={group} onChange={(id) => setGroup(id as Group)} />
 
-      <div className={cardClass("overflow-hidden")}>
+      <div className="flex flex-col gap-3">
         {filtered.length > 0 ? (
-          filtered.map((event) => (
-            <OrganizerEventRow key={event.id} event={apiEventSummaryToOrganizerEvent(event, categoriesByCode)} />
+          pageItems.map((event) => (
+            <OrganizerEventRow
+              key={event.id}
+              event={apiEventSummaryToOrganizerEvent(event, categoriesByCode)}
+              visual={visuals[event.id]}
+            />
           ))
         ) : (
-          <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
+          <div className={cardClass("flex flex-col items-center gap-2 px-5 py-8 text-center")}>
             <p className="text-sm text-ink-5">{t("Aucun événement ne correspond à ces critères.")}</p>
             <button
               type="button"
@@ -126,10 +147,14 @@ export function OrganizerEventsExplorer({
                 setGroup("all");
               }}
               className="text-sm font-medium text-link hover:text-link-hover"
-            >{t("Réinitialiser")}</button>
+            >
+              {t("Réinitialiser")}
+            </button>
           </div>
         )}
       </div>
+
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
     </div>
   );
 }

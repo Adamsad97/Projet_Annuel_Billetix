@@ -45,10 +45,22 @@ function isEnglishDefault(message: string): boolean {
   return /^[\x20-\x7E]*$/.test(message) &&/\b(must|should|property|exist)\b/i.test(message);
 }
 
+/** Message d'un champ absent : celui du DTO s'il en déclare un en français, sinon « obligatoire ». */
+function missingFieldMessage(error: ValidationError, field: string): string {
+  const declaredMessage = error.constraints?.isDefined ?? error.constraints?.isNotEmpty;
+  return declaredMessage && !isEnglishDefault(declaredMessage) ? declaredMessage : TRANSLATIONS.isDefined(field, error);
+}
+
 function flatten(errors: ValidationError[], parent = ""): string[] {
   const messages: string[] = [];
   for (const error of errors) {
     const field = parent ? `${parent}.${error.property}` : error.property;
+    // Champ absent : toutes ses règles échouent (« doit être un texte », « trop long »…) ; un seul message suffit.
+    const isMissing = error.value === undefined || error.value === null;
+    if (isMissing && error.constraints) {
+      messages.push(missingFieldMessage(error, field));
+      continue;
+    }
     for (const [constraint, message] of Object.entries(error.constraints ?? {})) {
       const translate = TRANSLATIONS[constraint];
       messages.push(isEnglishDefault(message) ? (translate ? translate(field, error) : `Le champ « ${field} » n'est pas valide.`) : message);

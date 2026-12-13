@@ -48,7 +48,7 @@ export default async function Home() {
   return (
     <div className="flex flex-1 flex-col bg-page">
       <Navbar active="/evenements" />
-      <main className="flex-1">
+      <main id="contenu" tabIndex={-1} className="flex-1">
         <Hero />
         <FeaturedEvents events={featured} curated={curated} categories={categories} categoryCounts={categoryCounts} />
         <CategoryExplorer categories={categories} counts={categoryCounts} />

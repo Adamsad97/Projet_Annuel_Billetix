@@ -58,20 +58,14 @@ export interface PasswordExpiredResult {
   password_max_age_days: number;
 }
 
-export type LoginResult =
-  | AuthSession
-  | PasswordExpiredResult
-  | { requires_2fa: true; two_factor_method: string };
+export type LoginResult = AuthSession | PasswordExpiredResult | { requires_2fa: true; two_factor_method: string };
 
 async function getJson<T>(path: string): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, { method: "GET" });
   } catch {
-    throw new ApiError(
-      0,
-      t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."),
-    );
+    throw new ApiError(0, t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."));
   }
 
   let data: unknown = null;
@@ -101,10 +95,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(
-      0,
-      t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."),
-    );
+    throw new ApiError(0, t("Impossible de contacter le serveur — vérifiez votre connexion ou réessayez plus tard."));
   }
 
   let data: unknown = null;

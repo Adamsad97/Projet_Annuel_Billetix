@@ -445,5 +445,6 @@
   "Événements actifs": "Active events",
   "{pendingValidationCount} en attente de validation": "{pendingValidationCount} awaiting approval",
   "Prochain reversement": "Next payout",
-  "Aucun reversement en attente": "No pending payouts"
+  "Aucun reversement en attente": "No pending payouts",
+  "Cet événement a déjà commencé : il ne peut plus être reporté.": "This event has already started: it can no longer be postponed."
 }

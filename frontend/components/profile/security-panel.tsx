@@ -36,14 +36,17 @@ export function SecurityPanel() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {enabled === null ? null : enabled ? (
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">{t("Activé")}</span>
+            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-500/30">
+              {t("Activé")}
+            </span>
           ) : (
-            <span className="rounded-full bg-hairline-1 px-2.5 py-1 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">{t("Désactivé")}</span>
+            <span className="rounded-full bg-hairline-1 px-2.5 py-1 text-xs font-medium text-ink-4 ring-1 ring-inset ring-hairline-2">
+              {t("Désactivé")}
+            </span>
           )}
-          <Link
-            href="/profil/securite/2fa"
-            className={buttonClass("secondary", "rounded-full px-3.5 py-1.5 text-xs")}
-          >{t("Gérer")}</Link>
+          <Link href="/profil/securite/2fa" className={buttonClass("secondary", "rounded-full px-3.5 py-1.5 text-xs")}>
+            {t("Gérer")}
+          </Link>
         </div>
       </div>
 

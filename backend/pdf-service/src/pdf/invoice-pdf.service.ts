@@ -115,7 +115,8 @@ export class InvoicePdfService {
     let pdfBuffer: Buffer;
     try {
       const page = await browser.newPage();
-      await page.setContent(html, { waitUntil: 'networkidle0' });
+      // HTML autonome (ni image ni script) : « load » suffit, et networkidle n'existe plus pour setContent depuis Puppeteer 23.
+      await page.setContent(html, { waitUntil: 'load' });
       const raw = await page.pdf({
         format: 'A4',
         printBackground: true,

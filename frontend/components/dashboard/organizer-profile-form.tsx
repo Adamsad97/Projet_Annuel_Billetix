@@ -180,7 +180,9 @@ export function OrganizerProfileForm({
                 type="button"
                 onClick={removeLogo}
                 className="rounded-full px-3 py-1.5 text-xs font-medium text-ink-4 transition-colors hover:text-ink-1"
-              >{t("Retirer")}</button>
+              >
+                {t("Retirer")}
+              </button>
             ) : null}
           </div>
           <p className="text-xs text-ink-5">{t("JPEG, PNG ou WebP — 5 Mo max. Un format carré rend mieux.")}</p>
@@ -198,7 +200,7 @@ export function OrganizerProfileForm({
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Nom public *")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Nom public *")}</span>
         <input
           type="text"
           required
@@ -213,7 +215,7 @@ export function OrganizerProfileForm({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Présentation")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Présentation")}</span>
         <textarea
           rows={4}
           maxLength={2000}
@@ -225,7 +227,7 @@ export function OrganizerProfileForm({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-accent/80">{t("Site web")}</span>
+        <span className="text-sm font-medium text-ink-3">{t("Site web")}</span>
         <input
           type="text"
           inputMode="url"
@@ -241,7 +243,7 @@ export function OrganizerProfileForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {SOCIAL_FIELDS.map(({ key, label, placeholder }) => (
             <label key={key} className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-accent/80">{label}</span>
+              <span className="text-sm font-medium text-ink-3">{label}</span>
               <input
                 type="text"
                 inputMode="url"
@@ -256,20 +258,33 @@ export function OrganizerProfileForm({
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-danger ring-1 ring-inset ring-red-500/30">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-danger ring-1 ring-inset ring-red-500/30"
+        >
           {error}
         </p>
       ) : null}
       {saved && profile ? (
-        <p role="status" className="rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-success ring-1 ring-inset ring-emerald-500/30">{t("Profil enregistré.")}</p>
+        <p
+          role="status"
+          className="rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-success ring-1 ring-inset ring-emerald-500/30"
+        >
+          {t("Profil enregistré.")}
+        </p>
       ) : null}
 
       <button
         type="submit"
         disabled={saving}
-        className={buttonClass("primary", "self-end rounded-full px-6 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50")}
+        className={buttonClass(
+          "primary",
+          "self-end rounded-full px-6 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+        )}
       >
-        {saving ? t("Enregistrement…") : submitLabel ?? (profile ? t("Enregistrer") : t("Créer mon profil organisateur"))}
+        {saving
+          ? t("Enregistrement…")
+          : (submitLabel ?? (profile ? t("Enregistrer") : t("Créer mon profil organisateur")))}
       </button>
     </form>
   );

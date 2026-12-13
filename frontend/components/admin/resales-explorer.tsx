@@ -15,8 +15,8 @@ import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
 import { t, msg } from "@/lib/i18n/translate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 
-const PAGE_SIZE = 20;
 const statusFilters = [
   { id: "all", label: msg("Toutes") },
   { id: "LISTED", label: msg("En vente") },
@@ -39,6 +39,8 @@ function Account({ account }: { account: ApiAdminResale["seller"] }) {
 }
 
 export function ResalesExplorer() {
+  // Éléments par page réglés par l'admin (list_page_size).
+  const pageSize = usePageSize();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -50,7 +52,12 @@ export function ResalesExplorer() {
   // Recherche différée (300ms) pour éviter une requête à chaque frappe.
   useEffect(() => {
     const timeout = setTimeout(() => {
-      listResales({ status: status === "all" ? undefined : status, q: search.trim() || undefined, page, limit: PAGE_SIZE })
+      listResales({
+        status: status === "all" ? undefined : status,
+        q: search.trim() || undefined,
+        page,
+        limit: pageSize,
+      })
         .then((result) => {
           setResales(result.data);
           setTotal(result.total);
@@ -59,9 +66,9 @@ export function ResalesExplorer() {
         .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les reventes.")));
     }, 300);
     return () => clearTimeout(timeout);
-  }, [status, search, page]);
+  }, [status, search, page, pageSize]);
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div className="flex flex-col gap-5">
@@ -108,8 +115,12 @@ export function ResalesExplorer() {
                 const badge = resaleStatusBadge[resale.status];
                 return (
                   <tr key={resale.id} className="border-b border-hairline-1 last:border-b-0">
-                    <td className="whitespace-nowrap px-5 py-3 text-ink-3">{dateTimeFormatter.format(new Date(resale.listed_at))}</td>
-                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-1">{resale.ticket_reference ?? "—"}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink-3">
+                      {dateTimeFormatter.format(new Date(resale.listed_at))}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-1">
+                      {resale.ticket_reference ?? "—"}
+                    </td>
                     <td className="px-5 py-3 text-ink-3">{resale.event_name ?? "—"}</td>
                     <td className="px-5 py-3">
                       <Badge tone={badge.className} size="md" className="whitespace-nowrap ring-1 ring-inset">
@@ -121,7 +132,9 @@ export function ResalesExplorer() {
                         type="button"
                         onClick={() => setSelected(resale)}
                         className="whitespace-nowrap rounded-lg bg-hairline-1 px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-inset ring-hairline-2 transition-colors hover:bg-hairline-2"
-                      >{t("Consulter")}</button>
+                      >
+                        {t("Consulter")}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -136,7 +149,9 @@ export function ResalesExplorer() {
       <DetailDialog
         open={selected !== null}
         title={selected ? t("Revente du billet {value}", { value: selected.ticket_reference ?? "" }) : ""}
-        subtitle={selected ? [selected.event_name, selected.ticket_category_name].filter(Boolean).join(" · ") : undefined}
+        subtitle={
+          selected ? [selected.event_name, selected.ticket_category_name].filter(Boolean).join(" · ") : undefined
+        }
         onClose={() => setSelected(null)}
       >
         {selected ? (
@@ -147,15 +162,29 @@ export function ResalesExplorer() {
               >
                 {t(resaleStatusBadge[selected.status].label)}
               </span>
-              <p className="mt-2 text-ink-4">{t("Mis en vente le {value}", { value: dateTimeFormatter.format(new Date(selected.listed_at)) })}</p>
-              {selected.sold_at ? <p className="text-ink-4">{t("Vendu le {value}", { value: dateTimeFormatter.format(new Date(selected.sold_at)) })}</p> : null}
+              <p className="mt-2 text-ink-4">
+                {t("Mis en vente le {value}", { value: dateTimeFormatter.format(new Date(selected.listed_at)) })}
+              </p>
+              {selected.sold_at ? (
+                <p className="text-ink-4">
+                  {t("Vendu le {value}", { value: dateTimeFormatter.format(new Date(selected.sold_at)) })}
+                </p>
+              ) : null}
               {selected.status === "RESERVED" && selected.reservation_expires_at ? (
-                <p className="text-ink-4">{t("Paiement en cours, réservation jusqu'au {value}", { value: dateTimeFormatter.format(new Date(selected.reservation_expires_at)) })}</p>
+                <p className="text-ink-4">
+                  {t("Paiement en cours, réservation jusqu'au {value}", {
+                    value: dateTimeFormatter.format(new Date(selected.reservation_expires_at)),
+                  })}
+                </p>
               ) : null}
             </DetailSection>
             <DetailSection title={t("Prix")}>
               <p className="font-medium text-ink-1">{currency.format(Number(selected.resale_price))}</p>
-              {selected.face_value !== null ? <p className="text-ink-4">{t("Valeur faciale : {value}", { value: currency.format(selected.face_value) })}</p> : null}
+              {selected.face_value !== null ? (
+                <p className="text-ink-4">
+                  {t("Valeur faciale : {value}", { value: currency.format(selected.face_value) })}
+                </p>
+              ) : null}
             </DetailSection>
             <DetailSection title={t("Vendeur")}>
               <Account account={selected.seller} />

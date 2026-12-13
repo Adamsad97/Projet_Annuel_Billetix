@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { LocationPinIcon } from "@/components/ui/location-pin-icon";
 import { distanceKm, formatDistance, requestUserPosition, useUserPosition } from "@/lib/geo/user-position";
 import { t } from "@/lib/i18n/translate";
 
@@ -10,20 +9,14 @@ interface Coordinates {
   longitude: number | null;
 }
 
-/** Pastille « À 12 km » d'une carte d'événement, seulement si la position du visiteur est connue. */
-export function EventDistanceChip({ latitude, longitude }: Coordinates) {
+/** Distance « · 12 km » d'une carte d'événement, seulement si la position du visiteur est connue. */
+export function EventDistanceLabel({ latitude, longitude }: Coordinates) {
   const position = useUserPosition();
   if (!position || latitude === null || longitude === null) return null;
   return (
-    <li
-      title={t("Distance à vol d'oiseau depuis votre position")}
-      className="inline-flex items-center gap-2 rounded-full border border-hairline-3 px-3 py-1.5 text-sm text-ink-3"
-    >
-      <span className="flex shrink-0 text-ink-4">
-        <LocationPinIcon size={16} />
-      </span>
-      {formatDistance(distanceKm(position, { lat: latitude, lng: longitude }))}
-    </li>
+    <span title={t("Distance à vol d'oiseau depuis votre position")} className="shrink-0 text-ink-5">
+      · {formatDistance(distanceKm(position, { lat: latitude, lng: longitude }))}
+    </span>
   );
 }
 
@@ -37,7 +30,9 @@ export function EventDistanceLine({ latitude, longitude }: Coordinates) {
 
   if (position) {
     return (
-      <dd className="text-sm text-white/70" title={t("Distance à vol d'oiseau depuis votre position")}>{t("{distance} de vous", { distance: formatDistance(distanceKm(position, { lat: latitude, lng: longitude })) })}</dd>
+      <dd className="text-sm text-white/70" title={t("Distance à vol d'oiseau depuis votre position")}>
+        {t("{distance} de vous", { distance: formatDistance(distanceKm(position, { lat: latitude, lng: longitude })) })}
+      </dd>
     );
   }
 

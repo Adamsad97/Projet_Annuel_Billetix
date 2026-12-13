@@ -213,6 +213,8 @@ describe('NotificationController', () => {
         firstName: 'Jean',
         eventName: 'Concert Test',
         resalePrice: '15.00',
+        refundAmount: '11.25',
+        refundPercent: '75',
       },
       rmqContext,
     );
@@ -224,6 +226,7 @@ describe('NotificationController', () => {
         template: 'resale-listed',
         context: expect.objectContaining({
           resalePrice: '15.00',
+          refundAmount: '11.25',
           ticketsUrl: 'http://localhost:3000/profil/billets',
         }),
       }),

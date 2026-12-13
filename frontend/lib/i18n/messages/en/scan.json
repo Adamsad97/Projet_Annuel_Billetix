@@ -43,5 +43,14 @@
   "Événement indisponible": "Event unavailable",
   "L'administration a retiré l'événement : les entrées sont bloquées.": "The administration has removed the event: entries are blocked.",
   "Événement pas encore publié": "Event not published yet",
-  "Aucun billet n'est encore vendu : rien à contrôler pour l'instant.": "No tickets sold yet: nothing to check for now."
+  "Aucun billet n'est encore vendu : rien à contrôler pour l'instant.": "No tickets sold yet: nothing to check for now.",
+  "Il apparaît maintenant sur la marketplace.": "It now appears on the marketplace.",
+  "Il apparaît maintenant sur la marketplace, réservé {minutes} minutes à chaque acheteur intéressé.": "It now appears on the marketplace, held for {minutes} minutes for each interested buyer.",
+  "Une fois vendu, vous recevrez {amount} sur votre moyen de paiement d'origine.": "Once it is sold, you will receive {amount} on your original payment method.",
+  "Chargement des conditions de revente…": "Loading resale terms…",
+  "Les conditions de revente sont momentanément indisponibles. Veuillez réessayer dans quelques instants.": "The resale terms are temporarily unavailable. Please try again in a few moments.",
+  "Vous recevrez une fois le billet vendu": "You will receive once the ticket is sold",
+  "Conditions": "Terms",
+  "J'accepte les conditions de revente.": "I accept the resale terms.",
+  "{percent} % du prix de votre billet.": "{percent}% of your ticket price."
 }

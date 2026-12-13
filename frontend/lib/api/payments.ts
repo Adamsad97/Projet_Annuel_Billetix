@@ -26,8 +26,6 @@ export function getPaymentByOrder(orderId: string): Promise<ApiPayment> {
 }
 
 /** Vérification de secours : le serveur interroge Stripe et génère billets et email si le paiement est encaissé. */
-export function syncOrderPayment(
-  orderId: string,
-): Promise<{ status: "paid" | "failed" | "pending" | "unknown" }> {
+export function syncOrderPayment(orderId: string): Promise<{ status: "paid" | "failed" | "pending" | "unknown" }> {
   return apiPost(`/payments/orders/${orderId}/sync`);
 }

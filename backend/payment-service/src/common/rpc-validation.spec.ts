@@ -14,8 +14,10 @@ describe('Validation des messages internes (payment-service)', () => {
     await expect(run(RefundPayload, { order_id: 'x' })).rejects.toBeInstanceOf(RpcException);
   });
 
-  it('refuse un remboursement partiel nul ou négatif', async () => {
-    await expect(run(RefundPayload, { order_id: ID, amount_cents: 0 })).rejects.toBeInstanceOf(RpcException);
+  // Un montant nul reste possible quand toute la somme est retenue (revente) ; le service refuse 0 sans retenue.
+  it('refuse un remboursement ou une retenue négatifs', async () => {
+    await expect(run(RefundPayload, { order_id: ID, amount_cents: -1 })).rejects.toBeInstanceOf(RpcException);
+    await expect(run(RefundPayload, { order_id: ID, retained_cents: -1 })).rejects.toBeInstanceOf(RpcException);
   });
 
   it('exige un motif pour bloquer un reversement', async () => {

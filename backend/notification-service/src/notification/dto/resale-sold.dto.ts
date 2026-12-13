@@ -12,4 +12,8 @@ export class ResaleSoldDto {
 
   @IsString()
   resalePrice: string;
+
+  /** Part du prix de revente rendue au vendeur ; le reste est conservé par la plateforme. */
+  @IsString()
+  refundAmount: string;
 }

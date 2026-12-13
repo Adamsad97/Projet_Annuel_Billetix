@@ -446,6 +446,7 @@ export class OrderService {
   async getSalesTrend(
     from: Date,
     to: Date,
+    eventIds?: string[],
   ): Promise<Array<{ day: string; orders_count: number; tickets_count: number; revenue_ttc: number }>> {
     const rows = await this.dataSource.query(
       `
@@ -455,6 +456,7 @@ export class OrderService {
                COALESCE(SUM(total_amount_ttc - COALESCE(refunded_amount, 0)), 0) AS revenue_ttc
         FROM orders.orders
         WHERE status IN ('CONFIRMED', 'TICKETS_SENT') AND paid_at >= $1 AND paid_at <= $2
+          AND ($3::text[] IS NULL OR event_id = ANY($3::text[]))
         GROUP BY date_trunc('day', paid_at)
       ),
       items_agg AS (
@@ -463,6 +465,7 @@ export class OrderService {
         FROM orders.orders o
         JOIN orders.order_items oi ON oi.order_id = o.id::text
         WHERE o.status IN ('CONFIRMED', 'TICKETS_SENT') AND o.paid_at >= $1 AND o.paid_at <= $2
+          AND ($3::text[] IS NULL OR o.event_id = ANY($3::text[]))
         GROUP BY date_trunc('day', o.paid_at)
       )
       SELECT to_char(COALESCE(orders_agg.day, items_agg.day), 'YYYY-MM-DD') AS day,
@@ -473,7 +476,7 @@ export class OrderService {
       FULL OUTER JOIN items_agg ON orders_agg.day = items_agg.day
       ORDER BY day ASC
       `,
-      [from, to],
+      [from, to, eventIds ?? null],
     ) as Array<{ day: string; orders_count: string; tickets_count: string; revenue_ttc: string }>;
 
     return rows.map((row) => ({

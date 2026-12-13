@@ -25,7 +25,10 @@ export function EventHeader({ event, purchasable }: { event: EventDetail; purcha
           className="absolute inset-0 -z-20 h-full w-full scale-125 object-cover opacity-70 blur-3xl saturate-150"
         />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 -z-20 bg-gradient-to-br from-brand/40 via-slate-900 to-slate-950" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 bg-gradient-to-br from-brand/40 via-slate-900 to-slate-950"
+        />
       )}
       <div
         aria-hidden="true"
@@ -51,7 +54,9 @@ export function EventHeader({ event, purchasable }: { event: EventDetail; purcha
               {event.categoryLabel}
             </span>
             {soldOut ? (
-              <span className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-200 ring-1 ring-inset ring-red-400/40">{tr("Complet")}</span>
+              <span className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-200 ring-1 ring-inset ring-red-400/40">
+                {tr("Complet")}
+              </span>
             ) : null}
           </div>
 
@@ -113,7 +118,19 @@ export function EventHeader({ event, purchasable }: { event: EventDetail; purcha
               <a
                 href="#billets"
                 className="inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-brand/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand/40"
-              >{tr("Réserver mes billets")}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              >
+                {tr("Réserver mes billets")}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M12 5v14M19 12l-7 7-7-7" />
                 </svg>
               </a>

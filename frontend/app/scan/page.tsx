@@ -6,7 +6,7 @@ export default function ScanPage() {
     <div className="flex flex-1 flex-col bg-page">
       <AuthHeader />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         <ScanConsole />
       </main>
     </div>

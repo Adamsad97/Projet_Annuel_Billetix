@@ -52,6 +52,10 @@ export class Payment {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   refunded_amount: number | null;
 
+  /** Part conservée par la plateforme (revente) : jamais remboursée, même lors d'un remboursement intégral ultérieur. */
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  retained_amount: number;
+
   @CreateDateColumn()
   created_at: Date;
 }

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis";
 import { AdminModule } from "./admin/admin.module";
 import { AuthModule } from "./auth/auth.module";
 import { DisputesModule } from "./disputes/disputes.module";
@@ -17,6 +18,7 @@ import { PaymentModule } from "./payment/payment.module";
 import { TicketModule } from "./ticket/ticket.module";
 import { UserModule } from "./user/user.module";
 import { HealthModule } from "./health/health.module";
+import { PlatformModule } from "./platform/platform.module";
 import { JwtGuard } from "./common/guards/jwt.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
 import { validateEnvironment } from "./common/config/env.validation";
@@ -27,7 +29,18 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
 
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    // Compteurs dans Redis quand REDIS_URL est défini : partagés entre toutes les copies de la passerelle
+    // et conservés à son redémarrage. Sans Redis (développement, tests), compteurs en mémoire.
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const redisUrl = config.get<string>("REDIS_URL");
+        return {
+          throttlers: [{ ttl: 60_000, limit: 100 }],
+          storage: redisUrl ? new ThrottlerStorageRedisService(redisUrl) : undefined,
+        };
+      },
+    }),
 
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -51,6 +64,7 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
     AdminModule,
     UploadModule,
     HealthModule,
+    PlatformModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -4,7 +4,7 @@
 // n'affichait ni le nom de l'utilisateur ni aucun moyen de se déconnecter.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/lib/auth/logout";
 import { getStoredUser } from "@/lib/auth/session";
@@ -12,13 +12,15 @@ import type { AuthUser } from "@/lib/api/auth";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { PreviewSwitcher } from "@/components/admin/preview-switcher";
-import { isAdminRole, isPreviewActive } from "@/lib/auth/preview";
+import { effectiveRole, isAdminRole, isPreviewActive } from "@/lib/auth/preview";
+import { Navbar } from "@/components/layout/navbar";
 import { buttonClass } from "@/components/ui/button";
 import { LanguageSelect } from "@/components/layout/language-select";
 import { useT } from "@/lib/i18n/provider";
 
 export function AuthHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const t = useT();
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
 
@@ -34,6 +36,9 @@ export function AuthHeader() {
     router.push("/");
   }
 
+  // Un acheteur garde la navigation du site public (Événements, Revente, Mes billets…).
+  if (user && effectiveRole(user) === "BUYER") return <Navbar active={pathname} />;
+
   // Le logo mène à l'accueil, sauf pour un agent.
   const isAgent = user?.role === "AGENT";
   const homeHref = isAgent ? "/scan" : "/";
@@ -46,22 +51,6 @@ export function AuthHeader() {
         </Link>
 
         <div className="flex items-center gap-3">
-          {isAgent ? (
-            <nav aria-label={t("Espace agent")} className="hidden items-center gap-1 sm:flex">
-              {[
-                { href: "/scan", label: t("Contrôle") },
-                { href: "/profil", label: t("Mon compte") },
-              ].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-full px-3 py-1.5 text-sm font-medium text-ink-3 transition-colors hover:bg-hairline-1 hover:text-ink-1"
-                >
-                  {t(link.label)}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
           <LanguageSelect />
           <ThemeToggle />
           {isAdminRole(user?.role) && !isPreviewActive() ? (
@@ -83,10 +72,7 @@ export function AuthHeader() {
               </button>
             </>
           ) : (
-            <Link
-              href="/connexion"
-              className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
-            >
+            <Link href="/connexion" className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>
               {t("Connexion")}
             </Link>
           )}

@@ -21,13 +21,15 @@
   --color-hairline-4: rgb(255 255 255 / 20%);
   --color-hairline-5: rgb(255 255 255 / 30%);
 
-  /* Accent bleu : --color-accent pour libellés et onglet actif, --color-link pour liens et logo. */
-  --color-accent: #93c5fd;
-  --color-link: #60a5fa;
-  --color-link-hover: #93c5fd;
+  /* Accent de marque : --color-accent pour libellés et onglet actif, --color-link pour les liens (contraste AA vérifié). */
+  --color-accent: #f78a6b;
+  --color-link: #f26b45;
+  --color-link-hover: #f78a6b;
 
   /* Couleur de marque du logo, identique en clair et en sombre. */
   --color-brand: #e8532b;
+  /* Survol des actions principales (marque assombrie). */
+  --color-brand-hover: #cf4220;
 
   /* États (saisie, indicateurs), plus foncés en clair pour rester lisibles. */
   --color-success: #34d399;
@@ -54,9 +56,9 @@
   --color-hairline-4: rgb(0 0 0 / 16%);
   --color-hairline-5: rgb(0 0 0 / 24%);
 
-  --color-accent: #1d4ed8;
-  --color-link: #1d4ed8;
-  --color-link-hover: #1e40af;
+  --color-accent: #c2410c;
+  --color-link: #c2410c;
+  --color-link-hover: #9a3412;
 
   --color-success: #047857;
   --color-warning: #b45309;
@@ -134,4 +136,28 @@ label[for] {
 button:disabled,
 [aria-disabled="true"] {
   cursor: not-allowed;
+}
+
+/* Lien d'évitement : hors écran tant qu'il n'est pas atteint au clavier. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background: var(--color-brand);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* La cible du lien d'évitement reçoit le focus sans dessiner un cadre sur toute la page. */
+#contenu:focus {
+  outline: none;
 }

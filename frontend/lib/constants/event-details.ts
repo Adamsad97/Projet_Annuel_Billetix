@@ -55,4 +55,3 @@ export interface EventDetail {
   /** Places encore disponibles, toutes catégories confondues. */
   remaining?: number;
 }
-

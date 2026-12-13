@@ -23,10 +23,7 @@ const MIN_PERSONAL_FRAGMENT_LENGTH = 3;
 
 /** Minuscules sans accents : "Éloïse" et "eloise" doivent être équivalents. */
 function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
 /** "Jean-Marie de la Tour" → ["jean", "marie", "tour"] (+ forme complète). */
@@ -50,7 +47,12 @@ export function evaluatePassword(password: string, minLength: number): PasswordR
     { id: "upper", label: t("Majuscule"), ok: /\p{Lu}/u.test(password) },
     { id: "lower", label: t("Minuscule"), ok: /\p{Ll}/u.test(password) },
     { id: "digit", label: t("Chiffre"), ok: /\d/.test(password) },
-    { id: "special", label: t("Caractère spécial"), hint: t("Par exemple ! @ # ? - _"), ok: /[^\p{L}\d]/u.test(password) },
+    {
+      id: "special",
+      label: t("Caractère spécial"),
+      hint: t("Par exemple ! @ # ? - _"),
+      ok: /[^\p{L}\d]/u.test(password),
+    },
   ];
 
   return rules;
@@ -75,5 +77,6 @@ function birthDateFragments(birthDate?: string | null): string[] {
   return [yyyy, dd + mm, dd + mm + yyyy, dd + mm + yy, yyyy + mm + dd, mm + dd + yyyy];
 }
 
-export const PERSONAL_INFO_ERROR =
-  msg("Le mot de passe ne doit contenir ni votre prénom, ni votre nom, ni votre date de naissance.");
+export const PERSONAL_INFO_ERROR = msg(
+  "Le mot de passe ne doit contenir ni votre prénom, ni votre nom, ni votre date de naissance.",
+);

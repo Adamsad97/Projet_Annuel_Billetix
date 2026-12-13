@@ -19,7 +19,7 @@ export interface TicketDetail {
   emoji: string;
   band: string;
   // Valeur faciale brute et commande d'origine — nécessaires pour la remise
-  // en revente (prix plafonné, cf. POST /tickets/:id/request-resale).
+  // en revente (au prix initial, cf. POST /tickets/:id/request-resale).
   unitPriceTtc: number;
   orderId: string;
   // Billet reçu en cadeau (la commande d'origine n'appartient pas au titulaire).

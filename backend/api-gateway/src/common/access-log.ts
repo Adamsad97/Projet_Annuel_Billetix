@@ -3,16 +3,15 @@ import { Request } from "express";
 import { JwtPayload } from "./decorators/current-user.decorator";
 
 export type AccessLogAction =
-  | "TICKET_QR_VIEWED"
-  | "INVOICE_DOWNLOADED"
-  | "TICKET_TRANSFERRED"
-  | "TICKET_TRANSFER_REVERT_REQUESTED";
+  "TICKET_QR_VIEWED" | "INVOICE_DOWNLOADED" | "TICKET_TRANSFERRED" | "TICKET_TRANSFER_REVERT_REQUESTED";
 
 /** Journalise l'accès du titulaire à son billet ou sa facture (IP, appareil), sans jamais bloquer l'accès. */
-/** IP du client (derrière le reverse proxy : première entrée de X-Forwarded-For). */
+/**
+ * IP du client. Express la tire de X-Forwarded-For uniquement si TRUST_PROXY déclare un proxy de
+ * confiance ; lire cet en-tête directement laisserait chacun écrire l'IP de son choix dans le journal.
+ */
 export function clientIp(req: Request): string | null {
-  const forwarded = (req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim();
-  return forwarded || req.ip || null;
+  return req.ip || null;
 }
 
 export function logAccess(

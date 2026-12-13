@@ -162,10 +162,9 @@ export class TransferToNewBuyerPayload extends NewBuyerFields {
 
 // ─── Revente ────────────────────────────────────────────────────────────────
 
+/** Prix et commande d'origine sont lus sur le billet : le client ne choisit ni l'un ni l'autre. */
 export class RequestResalePayload extends TicketIdPayload {
   @IsUUID() buyer_id: string;
-  @IsUUID() original_order_id: string;
-  @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) resale_price: number;
 }
 
 export class ResaleBuyerPayload extends ResaleIdPayload {

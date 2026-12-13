@@ -13,11 +13,7 @@ import { ApiError } from "@/lib/api/http-error";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { t } from "@/lib/i18n/translate";
 
-export default function ModifierEvenementPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function ModifierEvenementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [event, setEvent] = useState<ApiEvent | null | undefined>(undefined);
   const [categories, setCategories] = useState<ApiCategory[]>([]);
@@ -42,11 +38,13 @@ export default function ModifierEvenementPage({
     <div className="flex flex-1 flex-col bg-page">
       <AuthHeader />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         <Link
           href={`/dashboard/evenements/${id}`}
           className="mx-auto mb-6 flex w-full max-w-2xl items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-link-hover"
-        >{t("← Retour à l'événement")}</Link>
+        >
+          {t("← Retour à l'événement")}
+        </Link>
 
         <div className="mx-auto mb-10 w-full max-w-2xl text-center">
           <h1 className="text-2xl font-bold text-ink-1">{t("Modifier l'événement")}</h1>

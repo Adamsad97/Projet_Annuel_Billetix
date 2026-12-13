@@ -5,8 +5,7 @@
 import { useTheme } from "@/lib/theme/theme-provider";
 import { t } from "@/lib/i18n/translate";
 
-const iconClass =
-  "absolute h-[18px] w-[18px] transition-all duration-300 ease-out motion-reduce:transition-none";
+const iconClass = "absolute h-[18px] w-[18px] transition-all duration-300 ease-out motion-reduce:transition-none";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();

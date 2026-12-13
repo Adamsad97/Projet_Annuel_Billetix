@@ -11,11 +11,7 @@ import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
-export default function ResaleCheckoutPage({
-  params,
-}: {
-  params: Promise<{ resaleId: string }>;
-}) {
+export default function ResaleCheckoutPage({ params }: { params: Promise<{ resaleId: string }> }) {
   const { resaleId } = use(params);
   // undefined : chargement ; null : introuvable (ou erreur).
   const [listing, setListing] = useState<ApiResaleListing | null | undefined>(undefined);
@@ -38,12 +34,14 @@ export default function ResaleCheckoutPage({
     <div className="flex flex-1 flex-col bg-page">
       <Navbar active="/revente" />
 
-      <main className="flex-1 px-6 py-10">
+      <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-10">
         <div className="mx-auto mb-6 w-full max-w-2xl">
           <Link
             href="/revente"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-link transition-colors hover:text-link-hover"
-          >{t("← Marketplace revente")}</Link>
+          >
+            {t("← Marketplace revente")}
+          </Link>
         </div>
 
         {listing === undefined ? (
@@ -58,7 +56,9 @@ export default function ResaleCheckoutPage({
           <div className={cardClass("mx-auto max-w-md p-8 text-center")}>
             <div className="mb-3 text-4xl">🎫</div>
             <h1 className="text-lg font-bold text-ink-1">{t("Cette annonce n'est plus disponible")}</h1>
-            <p className="mt-2 text-sm text-ink-5">{t("Elle vient d'être vendue, ou est en cours d'achat par quelqu'un d'autre.")}</p>
+            <p className="mt-2 text-sm text-ink-5">
+              {t("Elle vient d'être vendue, ou est en cours d'achat par quelqu'un d'autre.")}
+            </p>
           </div>
         ) : (
           <ResaleCheckoutFlow listing={listing} />

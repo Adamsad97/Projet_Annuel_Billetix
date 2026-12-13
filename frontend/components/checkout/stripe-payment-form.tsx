@@ -1,23 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  PaymentElement,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
+import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { buttonClass } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { t } from "@/lib/i18n/translate";
 
-export function StripePaymentForm({
-  orderId,
-  amountLabel,
-}: {
-  orderId: string;
-  amountLabel: string;
-}) {
+export function StripePaymentForm({ orderId, amountLabel }: { orderId: string; amountLabel: string }) {
   const router = useRouter();
   const stripe = useStripe();
   const elements = useElements();
@@ -58,7 +49,9 @@ export function StripePaymentForm({
   return (
     <form onSubmit={handleSubmit} className={cardClass("p-5")}>
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink-2">
-        <span>💳</span>{t("Paiement par carte")}</h2>
+        <span>💳</span>
+        {t("Paiement par carte")}
+      </h2>
 
       <PaymentElement options={{ layout: "tabs" }} />
 
@@ -71,12 +64,29 @@ export function StripePaymentForm({
       <button
         type="submit"
         disabled={!stripe || loading}
-        className={buttonClass("primary", "mt-6 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+        className={buttonClass(
+          "primary",
+          "mt-6 w-full rounded-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+        )}
       >
-        {loading ? t("Traitement…") : `Payer ${amountLabel} →`}
+        {loading ? t("Traitement…") : t("Payer {amountLabel} →", { amountLabel })}
       </button>
 
-      <p className="mt-3 text-center text-xs text-ink-5">{t("🔒 Paiement sécurisé — Stripe TLS 1.3 — Conforme PCI-DSS")}</p>
+      <p className="mt-3 text-center text-xs text-ink-4">
+        {t("En payant, vous acceptez nos")}{" "}
+        <Link
+          href="/cgv"
+          target="_blank"
+          className="text-link underline-offset-2 hover:text-link-hover hover:underline"
+        >
+          {t("conditions générales de vente")}
+        </Link>
+        .
+      </p>
+
+      <p className="mt-3 text-center text-xs text-ink-5">
+        {t("🔒 Paiement sécurisé — Stripe TLS 1.3 — Conforme PCI-DSS")}
+      </p>
     </form>
   );
 }

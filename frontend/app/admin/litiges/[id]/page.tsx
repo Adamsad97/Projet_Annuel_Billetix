@@ -27,6 +27,8 @@ import { ApiError } from "@/lib/api/http-error";
 import { dateTime, longDate } from "@/lib/format/dates";
 import { euros } from "@/lib/format/money";
 import { t } from "@/lib/i18n/translate";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/lib/pagination/use-pagination";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -49,6 +51,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function AdminDisputePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [detail, setDetail] = useState<ApiDisputeDetail | null>(null);
+  // Pages de la taille réglée par l'admin (list_page_size).
+  const ticketPages = useClientPagination(detail?.tickets ?? []);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,13 +86,19 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
   function askInvalidate(ticket: ApiDisputeDetail["tickets"][number]) {
     setDialog({
       title: t("Invalider le billet {reference}", { reference: ticket.reference }),
-      message: t("Le billet ne permettra plus d'entrer à l'événement. Aucun remboursement n'est effectué par cette action."),
+      message: t(
+        "Le billet ne permettra plus d'entrer à l'événement. Aucun remboursement n'est effectué par cette action.",
+      ),
       confirmLabel: t("Invalider le billet"),
       danger: true,
       showReason: true,
       reasonRequired: true,
       reasonPlaceholder: t("Motif (conservé dans le journal d'administration)"),
-      onConfirm: (reason) => run(() => invalidateTicketAsAdmin(ticket.id, reason!), t("Billet {reference} invalidé.", { reference: ticket.reference })),
+      onConfirm: (reason) =>
+        run(
+          () => invalidateTicketAsAdmin(ticket.id, reason!),
+          t("Billet {reference} invalidé.", { reference: ticket.reference }),
+        ),
     });
   }
 
@@ -115,21 +125,32 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
       ) : null}
 
       {!detail || !d ? (
-        error ? null : <MutedMessage />
+        error ? null : (
+          <MutedMessage />
+        )
       ) : (
         <>
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold text-ink-1">{t(disputeReasonLabels[d.reason] ?? d.reason)}</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">
+                  {t(disputeReasonLabels[d.reason] ?? d.reason)}
+                </h1>
                 <Badge tone={disputeStatusBadge[d.status].className} size="md">
                   {t(disputeStatusBadge[d.status].label)}
                 </Badge>
                 {d.stripe_dispute_id ? (
-                  <Badge tone="bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/30" size="md">{t("Contestation bancaire")}</Badge>
+                  <Badge tone="bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/30" size="md">
+                    {t("Contestation bancaire")}
+                  </Badge>
                 ) : null}
               </div>
-              <p className="mt-1 text-sm text-ink-5">{t("Commande {reference} · ouvert le {value}", { reference: detail.order.reference, value: dateTime.format(new Date(d.created_at)) })}</p>
+              <p className="mt-1 text-sm text-ink-5">
+                {t("Commande {reference} · ouvert le {value}", {
+                  reference: detail.order.reference,
+                  value: dateTime.format(new Date(d.created_at)),
+                })}
+              </p>
             </div>
             {open ? (
               <div className="flex flex-wrap gap-2">
@@ -139,23 +160,33 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
                     disabled={busy}
                     onClick={() => run(() => startDisputeReview(id), t("Litige pris en charge."))}
                     className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm disabled:opacity-50")}
-                  >{t("Prendre en charge")}</button>
+                  >
+                    {t("Prendre en charge")}
+                  </button>
                 ) : null}
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => setDeciding(true)}
                   className={buttonClass("primary", "rounded-full px-4 py-2 text-sm disabled:opacity-50")}
-                >{t("Trancher")}</button>
+                >
+                  {t("Trancher")}
+                </button>
               </div>
             ) : null}
           </div>
 
           <Section title={d.stripe_dispute_id ? t("Contestation") : t("Réclamation de l'acheteur")}>
-            <p className="whitespace-pre-line px-5 py-4 text-sm text-ink-2">{d.description || t("Aucun message joint.")}</p>
+            <p className="whitespace-pre-line px-5 py-4 text-sm text-ink-2">
+              {d.description || t("Aucun message joint.")}
+            </p>
             {d.resolution_notes ? (
               <div className="border-t border-hairline-1 px-5 py-4 text-sm">
-                <p className="font-semibold text-ink-1">{d.resolved_at ? t("Décision du {date}", { date: dateTime.format(new Date(d.resolved_at)) }) : t("Décision")}</p>
+                <p className="font-semibold text-ink-1">
+                  {d.resolved_at
+                    ? t("Décision du {date}", { date: dateTime.format(new Date(d.resolved_at)) })
+                    : t("Décision")}
+                </p>
                 <p className="mt-1 whitespace-pre-line text-ink-3">{d.resolution_notes}</p>
               </div>
             ) : null}
@@ -210,11 +241,14 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
             {detail.tickets.length === 0 ? (
               <MutedMessage variant="list">{t("Aucun billet pour cette commande.")}</MutedMessage>
             ) : (
-              detail.tickets.map((ticket) => {
+              ticketPages.pageItems.map((ticket) => {
                 const badge = rawTicketStatusBadge[ticket.status] ?? { label: ticket.status, className: "" };
                 const active = ["GENERATED", "SENT", "FOR_RESALE"].includes(ticket.status);
                 return (
-                  <div key={ticket.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-1 px-5 py-3 last:border-b-0">
+                  <div
+                    key={ticket.id}
+                    className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-1 px-5 py-3 last:border-b-0"
+                  >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink-1">
                         {ticket.reference} · {ticket.category}
@@ -229,13 +263,18 @@ export default function AdminDisputePage({ params }: { params: Promise<{ id: str
                           disabled={busy}
                           onClick={() => askInvalidate(ticket)}
                           className="rounded-full px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/10 disabled:opacity-50"
-                        >{t("Invalider")}</button>
+                        >
+                          {t("Invalider")}
+                        </button>
                       ) : null}
                     </div>
                   </div>
                 );
               })
             )}
+            <div className="mt-3">
+              <Pagination page={ticketPages.page} pageCount={ticketPages.pageCount} onChange={ticketPages.setPage} />
+            </div>
           </Section>
 
           <DisputeDecisionDialog

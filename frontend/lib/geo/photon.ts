@@ -54,10 +54,7 @@ function normalizeCountry(value: string): string {
 const FETCH_LIMIT = 15;
 const DISPLAY_LIMIT = 6;
 
-export async function searchAddress(
-  query: string,
-  preferredCountry?: string,
-): Promise<AddressSuggestion[]> {
+export async function searchAddress(query: string, preferredCountry?: string): Promise<AddressSuggestion[]> {
   const trimmed = query.trim();
   if (trimmed.length < 3) return [];
 
@@ -79,19 +76,21 @@ export async function searchAddress(
   const inPreferred = (f: PhotonFeature) =>
     preferred !== "" && normalizeCountry(f.properties.country ?? "") === preferred;
 
-  return data.features
-    .filter((f) => f.properties.street || f.properties.housenumber || f.properties.name)
-    // Tri stable : l'ordre de pertinence de Photon est conservé dans chaque groupe.
-    .sort((a, b) => Number(inPreferred(b)) - Number(inPreferred(a)))
-    .slice(0, DISPLAY_LIMIT)
-    .map((f) => ({
-      label: buildLabel(f.properties),
-      addressLine1: buildAddressLine(f.properties) || trimmed,
-      city: f.properties.city ?? f.properties.district ?? "",
-      postalCode: f.properties.postcode ?? "",
-      country: f.properties.country ?? "",
-      countryCode: (f.properties.countrycode ?? "").toUpperCase(),
-      lat: f.geometry.coordinates[1],
-      lng: f.geometry.coordinates[0],
-    }));
+  return (
+    data.features
+      .filter((f) => f.properties.street || f.properties.housenumber || f.properties.name)
+      // Tri stable : l'ordre de pertinence de Photon est conservé dans chaque groupe.
+      .sort((a, b) => Number(inPreferred(b)) - Number(inPreferred(a)))
+      .slice(0, DISPLAY_LIMIT)
+      .map((f) => ({
+        label: buildLabel(f.properties),
+        addressLine1: buildAddressLine(f.properties) || trimmed,
+        city: f.properties.city ?? f.properties.district ?? "",
+        postalCode: f.properties.postcode ?? "",
+        country: f.properties.country ?? "",
+        countryCode: (f.properties.countrycode ?? "").toUpperCase(),
+        lat: f.geometry.coordinates[1],
+        lng: f.geometry.coordinates[0],
+      }))
+  );
 }

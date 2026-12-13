@@ -18,7 +18,9 @@ export function Badge({
   children: React.ReactNode;
 }) {
   return (
-    <span className={`rounded-full px-2.5 text-xs font-medium ${size === "sm" ? "py-0.5" : "py-1"} ${tone} ${className}`.trim()}>
+    <span
+      className={`rounded-full px-2.5 text-xs font-medium ${size === "sm" ? "py-0.5" : "py-1"} ${tone} ${className}`.trim()}
+    >
       {typeof children === "string" ? t(children) : children}
     </span>
   );

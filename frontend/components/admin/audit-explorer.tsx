@@ -18,11 +18,13 @@ import { cardClass } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { t } from "@/lib/i18n/translate";
 import { localizedDate } from "@/lib/i18n/intl";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 
-const PAGE_SIZE = 30;
 const dateTimeFull = localizedDate({ dateStyle: "long", timeStyle: "medium" });
 
 export function AuditExplorer() {
+  // Éléments par page réglés par l'admin (list_page_size).
+  const pageSize = usePageSize();
   const [search, setSearch] = useState("");
   const [entityType, setEntityType] = useState("all");
   const [action, setAction] = useState("all");
@@ -45,8 +47,8 @@ export function AuditExplorer() {
         q: search.trim() || undefined,
         entity_type: entityType === "all" ? undefined : entityType,
         action: action === "all" ? undefined : action,
-        limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
+        limit: pageSize,
+        offset: page * pageSize,
       })
         .then((result) => {
           setLogs(result.logs);
@@ -56,13 +58,15 @@ export function AuditExplorer() {
         .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger le journal.")));
     }, 300);
     return () => clearTimeout(timeout);
-  }, [search, entityType, action, page]);
+  }, [search, entityType, action, page, pageSize]);
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const resetPage = <T,>(setter: (value: T) => void) => (value: T) => {
-    setter(value);
-    setPage(0);
-  };
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const resetPage =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      setPage(0);
+    };
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,7 +80,9 @@ export function AuditExplorer() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <FilterPills options={auditActionFilters} active={action} onChange={resetPage(setAction)} />
-        <p className="text-sm text-ink-5">{(total > 1 ? t("{total} entrées", { total }) : t("{total} entrée", { total }))}</p>
+        <p className="text-sm text-ink-5">
+          {total > 1 ? t("{total} entrées", { total }) : t("{total} entrée", { total })}
+        </p>
       </div>
 
       <div className={cardClass("overflow-hidden")}>
@@ -116,8 +122,16 @@ export function AuditExplorer() {
               </p>
             </DetailSection>
             <DetailSection title={t("Contexte")}>
-              <p>{t("Appareil : {describeDevice}", { describeDevice: describeDevice(typeof selected.metadata?.user_agent === "string" ? selected.metadata.user_agent : null) })}</p>
-              {selected.ip_address !== undefined ? <p>{t("Adresse IP : {ip}", { ip: formatIp(selected.ip_address) })}</p> : null}
+              <p>
+                {t("Appareil : {describeDevice}", {
+                  describeDevice: describeDevice(
+                    typeof selected.metadata?.user_agent === "string" ? selected.metadata.user_agent : null,
+                  ),
+                })}
+              </p>
+              {selected.ip_address !== undefined ? (
+                <p>{t("Adresse IP : {ip}", { ip: formatIp(selected.ip_address) })}</p>
+              ) : null}
             </DetailSection>
           </>
         ) : null}

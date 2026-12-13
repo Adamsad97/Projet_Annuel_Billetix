@@ -19,10 +19,10 @@ import { Alert } from "@/components/ui/alert";
 import { MutedMessage } from "@/components/ui/muted-message";
 import { cardClass } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { LoadMoreButton } from "@/components/ui/load-more-button";
+import { Pagination } from "@/components/ui/pagination";
+import { offsetOf, pageCountOf } from "@/lib/pagination/paginate";
+import { usePageSize } from "@/lib/pagination/use-pagination";
 import { t, msg } from "@/lib/i18n/translate";
-
-const PAGE_SIZE = 50;
 
 const statusFilters: { id: "all" | CancellationStatus; label: string }[] = [
   { id: "PENDING", label: msg("En attente") },
@@ -36,14 +36,22 @@ export function CancellationRequestsExplorer() {
   const [status, setStatus] = useState<"all" | CancellationStatus>("PENDING");
   const [requests, setRequests] = useState<ApiCancellationRequest[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  // Éléments par page réglés par l'admin (list_page_size) ; pages numérotées à partir de 1.
+  const pageSize = usePageSize();
+  const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
   const query = (offset: number) =>
-    listCancellationRequests({ status: status === "all" ? undefined : status, limit: PAGE_SIZE, offset });
+    listCancellationRequests({ status: status === "all" ? undefined : status, limit: pageSize, offset });
+
+  // Un filtre ou un tri change : retour à la première page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remise à la page 1 quand les critères changent
+    setPage(1);
+  }, [status]);
 
   useEffect(() => {
-    query(0)
+    query(offsetOf(page, pageSize))
       .then((result) => {
         setRequests(result.data);
         setTotal(result.total);
@@ -51,28 +59,17 @@ export function CancellationRequestsExplorer() {
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : t("Impossible de charger les demandes.")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-
-  async function loadMore() {
-    if (!requests) return;
-    setLoadingMore(true);
-    try {
-      const result = await query(requests.length);
-      setRequests([...requests, ...result.data]);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("Impossible de charger la suite."));
-    } finally {
-      setLoadingMore(false);
-    }
-  }
+  }, [status, page, pageSize]);
 
   return (
     <div className="flex flex-col gap-5">
-      <FilterPills options={statusFilters} active={status} onChange={(id) => setStatus(id as "all" | CancellationStatus)} />
+      <FilterPills
+        options={statusFilters}
+        active={status}
+        onChange={(id) => setStatus(id as "all" | CancellationStatus)}
+      />
 
-      {error ? (
-        <Alert>{error}</Alert>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {requests ? (
         <p className="text-sm text-ink-5" role="status">
@@ -105,8 +102,11 @@ export function CancellationRequestsExplorer() {
                     <Badge tone={badge.className}>{t(badge.label)}</Badge>
                   </div>
                   <p className="mt-0.5 text-xs text-ink-5">
-                    {request.organizer_name ?? t("Organisateur")} · {t("demandée le {date}", { date: dateTime.format(new Date(request.created_at)) })} ·{" "}
-                    {request.messages.length > 1 ? t("{count} messages", { count: request.messages.length }) : t("{count} message", { count: request.messages.length })}
+                    {request.organizer_name ?? t("Organisateur")} ·{" "}
+                    {t("demandée le {date}", { date: dateTime.format(new Date(request.created_at)) })} ·{" "}
+                    {request.messages.length > 1
+                      ? t("{count} messages", { count: request.messages.length })
+                      : t("{count} message", { count: request.messages.length })}
                   </p>
                   <p className="mt-1 line-clamp-2 text-sm text-ink-3">
                     {lastMessage
@@ -126,9 +126,7 @@ export function CancellationRequestsExplorer() {
         )}
       </div>
 
-      {requests && requests.length < total ? (
-        <LoadMoreButton onClick={loadMore} loading={loadingMore} />
-      ) : null}
+      <Pagination page={page} pageCount={pageCountOf(total, pageSize)} onChange={setPage} />
     </div>
   );
 }

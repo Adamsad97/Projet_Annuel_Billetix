@@ -40,12 +40,18 @@ export function FeeGridTable() {
 
   if (settings.commission_standard_percent === undefined) {
     return (
-      <p className={cardClass("px-5 py-6 text-sm text-ink-5")}>{t("Le barème des commissions est réservé au super admin.")}</p>
+      <p className={cardClass("px-5 py-6 text-sm text-ink-5")}>
+        {t("Le barème des commissions est réservé au super admin.")}
+      </p>
     );
   }
 
   const stats = [
-    { id: "standard", label: t("Commission standard"), value: t("{percent} du HT", { percent: formatPercent(settings.commission_standard_percent) }) },
+    {
+      id: "standard",
+      label: t("Commission standard"),
+      value: t("{percent} du HT", { percent: formatPercent(settings.commission_standard_percent) }),
+    },
     {
       id: "large",
       label: t("Grand événement (dès {value} places)", { value: settings.large_event_threshold ?? "—" }),
@@ -78,8 +84,15 @@ export function FeeGridTable() {
               <span aria-hidden="true">{provider.emoji}</span>
               {t(provider.label)}
             </span>
-            <span className="text-sm text-accent">{formatPercent(settings[`${provider.id}_fee_percent`])}</span>
-            <span className="text-sm text-accent">{formatEuro(settings[`${provider.id}_fee_fixed_eur`])}</span>
+            <span className="text-sm font-medium tabular-nums text-ink-1">
+              {/* Libellé visible seulement sur mobile, où l'en-tête du tableau est masqué. */}
+              <span className="block text-xs font-normal text-ink-5 sm:hidden">{t("Frais %")}</span>
+              {formatPercent(settings[`${provider.id}_fee_percent`])}
+            </span>
+            <span className="text-sm font-medium tabular-nums text-ink-1">
+              <span className="block text-xs font-normal text-ink-5 sm:hidden">{t("Frais fixes")}</span>
+              {formatEuro(settings[`${provider.id}_fee_fixed_eur`])}
+            </span>
           </div>
         ))}
       </div>

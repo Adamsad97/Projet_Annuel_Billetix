@@ -31,7 +31,10 @@ export function Alert({
 
 export function FormError({ className = "mb-4", children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div role="alert" className={`rounded-xl bg-red-500/10 px-4 py-3 text-sm text-danger ring-1 ring-inset ring-red-500/30 ${className}`}>
+    <div
+      role="alert"
+      className={`rounded-xl bg-red-500/10 px-4 py-3 text-sm text-danger ring-1 ring-inset ring-red-500/30 ${className}`}
+    >
       {children}
     </div>
   );

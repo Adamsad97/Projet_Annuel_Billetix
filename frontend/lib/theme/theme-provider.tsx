@@ -2,13 +2,7 @@
 
 // Mode clair/sombre : le script du <head> pose data-theme avant hydratation, ce provider synchronise l'état et le bouton.
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { t } from "@/lib/i18n/translate";
 
 export type Theme = "light" | "dark";
@@ -51,11 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

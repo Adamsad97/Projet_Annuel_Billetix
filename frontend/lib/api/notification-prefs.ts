@@ -6,8 +6,6 @@ export function getNotificationPrefs(): Promise<Record<string, boolean>> {
   return apiGet<Record<string, boolean>>("/users/buyer/notification-prefs");
 }
 
-export function updateNotificationPrefs(
-  preferences: Record<string, boolean>,
-): Promise<Record<string, boolean>> {
+export function updateNotificationPrefs(preferences: Record<string, boolean>): Promise<Record<string, boolean>> {
   return apiPatch<Record<string, boolean>>("/users/buyer/notification-prefs", { preferences });
 }

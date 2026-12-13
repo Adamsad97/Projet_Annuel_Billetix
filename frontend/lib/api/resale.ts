@@ -51,17 +51,11 @@ export interface PurchaseResaleResult {
   client_secret?: string;
 }
 
-export function purchaseResale(
-  resaleId: string,
-  dto: PurchaseResaleDto,
-): Promise<PurchaseResaleResult> {
+export function purchaseResale(resaleId: string, dto: PurchaseResaleDto): Promise<PurchaseResaleResult> {
   return apiPost<PurchaseResaleResult>(`/tickets/resale/${resaleId}/purchase`, dto);
 }
 
-export function completeResale(
-  resaleId: string,
-  orderId: string,
-): Promise<{ success: boolean }> {
+export function completeResale(resaleId: string, orderId: string): Promise<{ success: boolean }> {
   return apiPost<{ success: boolean }>(`/tickets/resale/${resaleId}/complete`, { order_id: orderId });
 }
 

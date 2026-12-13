@@ -48,7 +48,9 @@ export class CreateIntentPayload extends OrderIdPayload {
 }
 
 export class RefundPayload extends OrderIdPayload {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) amount_cents?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) amount_cents?: number;
+  /** Part conservée par la plateforme, retirée du solde remboursable et du reversement. */
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) retained_cents?: number;
 }
 
 export class ConnectOnboardingPayload extends OrganizerPayload {

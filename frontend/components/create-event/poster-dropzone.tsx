@@ -17,9 +17,12 @@ export function PosterDropzone({
   const [localPreview, setLocalPreview] = useState<string | null>(null);
 
   // Libère l'aperçu local précédent quand un autre fichier est choisi.
-  useEffect(() => () => {
-    if (localPreview) URL.revokeObjectURL(localPreview);
-  }, [localPreview]);
+  useEffect(
+    () => () => {
+      if (localPreview) URL.revokeObjectURL(localPreview);
+    },
+    [localPreview],
+  );
 
   const previewUrl = localPreview ?? initialPreviewUrl ?? null;
 
@@ -44,9 +47,11 @@ export function PosterDropzone({
             <span className="text-2xl">🖼️</span>
           )}
           {file ? (
-            <span className="text-sm font-medium text-accent">{file.name}</span>
+            <span className="text-sm font-medium text-ink-1">{file.name}</span>
           ) : (
-            <span className="text-sm text-ink-5">{t("Glissez votre affiche ou cliquez — JPG, PNG ou WebP, 5 Mo max")}</span>
+            <span className="text-sm text-ink-5">
+              {t("Glissez votre affiche ou cliquez — JPG, PNG ou WebP, 5 Mo max")}
+            </span>
           )}
         </>
       )}

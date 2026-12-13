@@ -6,11 +6,11 @@ import { getT } from "@/lib/i18n/server";
 export default async function MesCommandesPage() {
   const t = await getT();
   return (
-    <PageShell width="3xl">
+    <PageShell width="4xl">
       <BackLink href="/profil">{t("Profil")}</BackLink>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-1">{t("Mes commandes")}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-1">{t("Mes commandes")}</h1>
         <p className="mt-1 text-sm text-ink-5">{t("Toutes les commandes passées avec votre compte.")}</p>
       </div>
 

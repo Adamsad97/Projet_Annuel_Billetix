@@ -79,7 +79,11 @@ export function CountdownDigits({
     <div
       role="timer"
       aria-live="off"
-      aria-label={ready ? t("{days} jours {hours} heures {minutes} minutes {seconds} secondes", { days, hours, minutes, seconds }) : t("Chargement du compte à rebours")}
+      aria-label={
+        ready
+          ? t("{days} jours {hours} heures {minutes} minutes {seconds} secondes", { days, hours, minutes, seconds })
+          : t("Chargement du compte à rebours")
+      }
       className={`inline-flex items-start rounded-2xl px-4 py-2.5 ring-1 ring-inset ${style.box}`}
     >
       {units.map((unit, index) => (

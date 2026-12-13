@@ -65,8 +65,20 @@ export function TicketQrReveal({ ticketId, holderName }: { ticketId: string; hol
   if (!qr) {
     return (
       <div className="flex w-full flex-col items-center gap-3">
-        <div className="flex h-40 w-40 items-center justify-center rounded-lg bg-hairline-2 text-ink-5" aria-hidden="true">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <div
+          className="flex h-40 w-40 items-center justify-center rounded-lg bg-hairline-2 text-ink-5"
+          aria-hidden="true"
+        >
+          <svg
+            width="44"
+            height="44"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <rect x="4" y="11" width="16" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
@@ -79,7 +91,11 @@ export function TicketQrReveal({ ticketId, holderName }: { ticketId: string; hol
         >
           {loading ? t("Chargement…") : t("Afficher mon QR code")}
         </button>
-        <p className="max-w-xs text-center text-xs text-ink-5">{t("Affichez-le seulement au moment du contrôle, et ne le partagez jamais : il permet d'entrer à votre place.")}</p>
+        <p className="max-w-xs text-center text-xs text-ink-5">
+          {t(
+            "Affichez-le seulement au moment du contrôle, et ne le partagez jamais : il permet d'entrer à votre place.",
+          )}
+        </p>
         {error ? <p className="text-center text-sm text-danger">{error}</p> : null}
       </div>
     );
@@ -92,14 +108,15 @@ export function TicketQrReveal({ ticketId, holderName }: { ticketId: string; hol
         <img src={qr.url} alt={t("QR code du billet")} className="w-full" />
       </div>
       <p className="text-sm font-bold text-ink-1">{holderName}</p>
-      <p className="text-xs font-medium text-success">{t("Code dynamique : il change régulièrement, une capture d'écran ne sera pas acceptée.")}</p>
-      <p className="text-xs text-ink-5" aria-live="polite">{t("Masqué automatiquement dans")}{" "}<span className="font-mono tabular-nums">{secondsLeft} s</span>
+      <p className="text-xs font-medium text-success">
+        {t("Code dynamique : il change régulièrement, une capture d'écran ne sera pas acceptée.")}
       </p>
-      <button
-        type="button"
-        onClick={() => setQr(null)}
-        className="text-xs font-medium text-link hover:text-link-hover"
-      >{t("Masquer maintenant")}</button>
+      <p className="text-xs text-ink-5" aria-live="polite">
+        {t("Masqué automatiquement dans")} <span className="font-mono tabular-nums">{secondsLeft} s</span>
+      </p>
+      <button type="button" onClick={() => setQr(null)} className="text-xs font-medium text-link hover:text-link-hover">
+        {t("Masquer maintenant")}
+      </button>
     </div>
   );
 }

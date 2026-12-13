@@ -84,13 +84,15 @@ export function OrderDispute({ orderId, canReport }: { orderId: string; canRepor
     return (
       <section aria-label={t("Réclamation")} className={cardClass("mt-6 p-5")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-bold text-ink-1">{t("Réclamation du {value}", { value: dateTime.format(new Date(dispute.created_at)) })}</p>
+          <p className="text-sm font-bold text-ink-1">
+            {t("Réclamation du {value}", { value: dateTime.format(new Date(dispute.created_at)) })}
+          </p>
           <Badge tone={status.className}>{t(status.label)}</Badge>
         </div>
         <p className="mt-2 text-sm text-ink-3">{t(status.text)}</p>
         {dispute.resolution_notes ? (
           <p className="mt-3 rounded-xl bg-hairline-1 px-4 py-3 text-sm text-ink-2">
-            <span className="font-semibold">{t("Réponse de l'équipe :")}{" "}</span>
+            <span className="font-semibold">{t("Réponse de l'équipe :")} </span>
             {dispute.resolution_notes}
           </p>
         ) : null}
@@ -102,15 +104,30 @@ export function OrderDispute({ orderId, canReport }: { orderId: string; canRepor
 
   return (
     <>
-      <p className="mt-6 text-center text-sm text-ink-5">{t("Un problème avec cette commande ?")}{" "}
-        <button type="button" onClick={() => setOpen(true)} className="font-medium text-link hover:text-link-hover">{t("Signaler un problème")}</button>
+      <p className="mt-6 text-center text-sm text-ink-5">
+        {t("Un problème avec cette commande ?")}{" "}
+        <button type="button" onClick={() => setOpen(true)} className="font-medium text-link hover:text-link-hover">
+          {t("Signaler un problème")}
+        </button>
       </p>
-      <Modal open={open} onClose={() => setOpen(false)} dismissible={!sending} labelledBy={`${id}-title`} className="bg-black/70 p-4 sm:p-6">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        dismissible={!sending}
+        labelledBy={`${id}-title`}
+        className="bg-black/70 p-4 sm:p-6"
+      >
         <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-hairline-2 bg-card p-6 shadow-2xl">
-          <h2 id={`${id}-title`} className="text-lg font-bold text-ink-1">{t("Signaler un problème")}</h2>
-          <p className="mt-1 text-sm text-ink-4">{t("L'équipe BilleTix examine chaque réclamation et vous répond par email.")}</p>
+          <h2 id={`${id}-title`} className="text-lg font-bold text-ink-1">
+            {t("Signaler un problème")}
+          </h2>
+          <p className="mt-1 text-sm text-ink-4">
+            {t("L'équipe BilleTix examine chaque réclamation et vous répond par email.")}
+          </p>
           {error ? <FormError className="mt-4">{error}</FormError> : null}
-          <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Motif")}<select value={reason} onChange={(e) => setReason(e.target.value)} className={fieldClass("px-3 py-2.5")}>
+          <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+            {t("Motif")}
+            <select value={reason} onChange={(e) => setReason(e.target.value)} className={fieldClass("px-3 py-2.5")}>
               {buyerDisputeReasons.map((item) => (
                 <option key={item.id} value={item.id}>
                   {t(item.label)}
@@ -118,7 +135,9 @@ export function OrderDispute({ orderId, canReport }: { orderId: string; canRepor
               ))}
             </select>
           </label>
-          <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-ink-2">{t("Décrivez le problème *")}<textarea
+          <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-ink-2">
+            {t("Décrivez le problème *")}
+            <textarea
               rows={4}
               maxLength={2000}
               value={description}
@@ -127,8 +146,19 @@ export function OrderDispute({ orderId, canReport }: { orderId: string; canRepor
             />
           </label>
           <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={() => setOpen(false)} disabled={sending} className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}>{t("Annuler")}</button>
-            <button type="submit" disabled={sending} className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              disabled={sending}
+              className={buttonClass("secondary", "rounded-full px-4 py-2 text-sm")}
+            >
+              {t("Annuler")}
+            </button>
+            <button
+              type="submit"
+              disabled={sending}
+              className={buttonClass("primary", "rounded-full px-5 py-2 text-sm disabled:opacity-50")}
+            >
               {sending ? t("Envoi…") : t("Envoyer")}
             </button>
           </div>

@@ -68,7 +68,7 @@ export function Navbar({ active = "/evenements" }: { active?: string }) {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("Navigation principale")} className="hidden items-center gap-1 md:flex">
           {visibleLinks.map((link) => {
             const isActive = link.href === active;
             return (
@@ -77,8 +77,8 @@ export function Navbar({ active = "/evenements" }: { active?: string }) {
                 href={link.href}
                 className={
                   isActive
-                    ? "rounded-full bg-blue-600/20 px-4 py-2 text-sm font-medium text-accent ring-1 ring-inset ring-blue-500/40"
-                    : "rounded-full px-4 py-2 text-sm font-medium text-ink-3 transition-colors hover:text-ink-1"
+                    ? "rounded-full bg-hairline-2 px-4 py-2 text-sm font-semibold text-ink-1"
+                    : "rounded-full px-4 py-2 text-sm font-medium text-ink-3 transition-colors hover:bg-hairline-1 hover:text-ink-1"
                 }
               >
                 {t(link.label)}
@@ -86,6 +86,26 @@ export function Navbar({ active = "/evenements" }: { active?: string }) {
             );
           })}
         </nav>
+
+        <details className="relative md:hidden">
+          <summary className="cursor-pointer list-none rounded-full px-3 py-2 text-sm font-medium text-ink-3 [&::-webkit-details-marker]:hidden">
+            {t("Menu")}
+          </summary>
+          <nav
+            aria-label={t("Navigation principale")}
+            className="absolute left-0 top-12 z-50 flex min-w-52 flex-col rounded-xl border border-hairline-2 bg-card p-2 shadow-xl"
+          >
+            {visibleLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 hover:bg-hairline-1 hover:text-ink-1"
+              >
+                {t(link.label)}
+              </Link>
+            ))}
+          </nav>
+        </details>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
           <LanguageSelect />
@@ -99,10 +119,7 @@ export function Navbar({ active = "/evenements" }: { active?: string }) {
             <>
               {/* Masqué pour un admin : le lien « Back-office » suffit. */}
               {user.role !== "ADMIN" && user.role !== "SUPER_ADMIN" ? (
-                <Link
-                  href="/profil"
-                  className="hidden text-sm font-medium text-ink-3 hover:text-ink-1 sm:block"
-                >
+                <Link href="/profil" className="hidden text-sm font-medium text-ink-3 hover:text-ink-1 sm:block">
                   {user.first_name}
                 </Link>
               ) : null}
@@ -124,7 +141,10 @@ export function Navbar({ active = "/evenements" }: { active?: string }) {
               </Link>
               <Link
                 href="/inscription"
-                className={buttonClass("primary", "whitespace-nowrap rounded-full px-3 py-2 text-sm max-[399px]:hidden sm:px-4")}
+                className={buttonClass(
+                  "primary",
+                  "whitespace-nowrap rounded-full px-3 py-2 text-sm max-[399px]:hidden sm:px-4",
+                )}
               >
                 {t("S'inscrire")}
               </Link>

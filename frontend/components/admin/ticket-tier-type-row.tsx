@@ -38,31 +38,35 @@ export function TicketTierTypeRow({
           value={emoji}
           onChange={(event) => setEmoji(event.target.value)}
           maxLength={8}
-          className="rounded-lg border border-hairline-2 bg-hairline-1 px-2 py-1.5 text-center text-sm text-ink-1 focus:border-blue-500 focus:outline-none"
+          className="rounded-lg border border-hairline-2 bg-hairline-1 px-2 py-1.5 text-center text-sm text-ink-1 focus:border-brand focus:outline-none"
         />
         <input
           value={label}
           onChange={(event) => setLabel(event.target.value)}
-          className="rounded-lg border border-hairline-2 bg-hairline-1 px-3 py-1.5 text-sm text-ink-1 focus:border-blue-500 focus:outline-none"
+          className="rounded-lg border border-hairline-2 bg-hairline-1 px-3 py-1.5 text-sm text-ink-1 focus:border-brand focus:outline-none"
         />
         <input
           type="number"
           value={displayOrder}
           onChange={(event) => setDisplayOrder(event.target.value)}
-          className="rounded-lg border border-hairline-2 bg-hairline-1 px-2 py-1.5 text-sm text-ink-1 focus:border-blue-500 focus:outline-none"
+          className="rounded-lg border border-hairline-2 bg-hairline-1 px-2 py-1.5 text-sm text-ink-1 focus:border-brand focus:outline-none"
         />
         <div className="flex gap-2">
           <button
             type="button"
             disabled={busy}
             onClick={handleSave}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          >{t("Enregistrer")}</button>
+            className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+          >
+            {t("Enregistrer")}
+          </button>
           <button
             type="button"
             onClick={() => setEditing(false)}
             className="rounded-lg border border-hairline-2 px-3 py-1.5 text-xs font-medium text-ink-3 hover:border-hairline-4"
-          >{t("Annuler")}</button>
+          >
+            {t("Annuler")}
+          </button>
         </div>
       </div>
     );
@@ -91,12 +95,16 @@ export function TicketTierTypeRow({
           type="button"
           onClick={() => setEditing(true)}
           className="rounded-lg border border-hairline-2 px-2.5 py-1 text-xs font-medium text-ink-3 transition-colors hover:border-hairline-4"
-        >{t("Modifier")}</button>
+        >
+          {t("Modifier")}
+        </button>
         <button
           type="button"
           onClick={() => onDelete(type.id)}
           className="rounded-lg border border-hairline-2 px-2.5 py-1 text-xs font-medium text-red-400 transition-colors hover:border-red-500/30 hover:bg-red-500/5"
-        >{t("Supprimer")}</button>
+        >
+          {t("Supprimer")}
+        </button>
       </div>
     </div>
   );

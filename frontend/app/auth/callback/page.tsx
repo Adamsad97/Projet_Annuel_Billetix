@@ -43,9 +43,7 @@ function OAuthCallbackContent() {
   const searchParams = useSearchParams();
   const code = searchParams.get("code");
 
-  const [status, setStatus] = useState<"loading" | "error" | "needs_birth_date" | "needs_2fa">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "error" | "needs_birth_date" | "needs_2fa">("loading");
   const [error, setError] = useState<string | null>(null);
   const [pendingToken, setPendingToken] = useState<string | null>(null);
   const [twoFactorMethod, setTwoFactorMethod] = useState<string>("");
@@ -91,9 +89,7 @@ function OAuthCallbackContent() {
       .catch((err) => {
         setStatus("error");
         setError(
-          err instanceof ApiError
-            ? err.message
-            : t("Impossible de finaliser la connexion, veuillez réessayer."),
+          err instanceof ApiError ? err.message : t("Impossible de finaliser la connexion, veuillez réessayer."),
         );
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,9 +105,7 @@ function OAuthCallbackContent() {
       setVerifying(false);
       handleResult(result);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : t("Impossible de finaliser la connexion, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Impossible de finaliser la connexion, veuillez réessayer."));
       setVerifying(false);
     }
   }
@@ -126,9 +120,7 @@ function OAuthCallbackContent() {
       saveSession(session, false);
       router.push(consumeOAuthNext());
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : t("Code invalide, veuillez réessayer."),
-      );
+      setError(err instanceof ApiError ? err.message : t("Code invalide, veuillez réessayer."));
       setVerifying(false);
     }
   }
@@ -149,15 +141,20 @@ function OAuthCallbackContent() {
             <Link
               href="/connexion"
               className={buttonClass("primary", "mt-6 block rounded-full py-3 text-center text-sm")}
-            >{t("Retour à la connexion")}</Link>
+            >
+              {t("Retour à la connexion")}
+            </Link>
           </>
         ) : status === "needs_birth_date" ? (
           <>
             <div className="mb-6 text-center">
-              <h1 className="text-xl font-bold text-ink-1">
-                {firstName ? `Bienvenue ${firstName} !` : "Bienvenue !"}
-              </h1>
-              <p className="mt-1 text-sm text-accent/70">{t("Une dernière étape : indiquez votre date de naissance. BilleTix est réservé aux personnes d'au moins {minimumAge} ans.", { minimumAge })}</p>
+              <h1 className="text-xl font-bold text-ink-1">{firstName ? `Bienvenue ${firstName} !` : "Bienvenue !"}</h1>
+              <p className="mt-1 text-sm text-accent/70">
+                {t(
+                  "Une dernière étape : indiquez votre date de naissance. BilleTix est réservé aux personnes d'au moins {minimumAge} ans.",
+                  { minimumAge },
+                )}
+              </p>
             </div>
 
             {error ? (
@@ -194,7 +191,10 @@ function OAuthCallbackContent() {
               <button
                 type="submit"
                 disabled={verifying || underage || birthDate === ""}
-                className={buttonClass("primary", "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+                className={buttonClass(
+                  "primary",
+                  "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+                )}
               >
                 {verifying ? t("Vérification…") : "Continuer →"}
               </button>
@@ -202,20 +202,22 @@ function OAuthCallbackContent() {
             <Link
               href="/connexion"
               className="mt-4 block text-center text-sm text-ink-5 transition-colors hover:text-ink-2"
-            >{t("Annuler")}</Link>
+            >
+              {t("Annuler")}
+            </Link>
           </>
         ) : (
           <>
             <div className="mb-6 text-center">
               <h1 className="text-xl font-bold text-ink-1">{t("Code de vérification")}</h1>
-              <p className="mt-1 text-sm text-accent/70">{t("Entrez le code affiché dans votre application d'authentification ({twoFactorMethod}).", { twoFactorMethod })}</p>
+              <p className="mt-1 text-sm text-accent/70">
+                {t("Entrez le code affiché dans votre application d'authentification ({twoFactorMethod}).", {
+                  twoFactorMethod,
+                })}
+              </p>
             </div>
 
-            {error ? (
-              <FormError>
-                {error}
-              </FormError>
-            ) : null}
+            {error ? <FormError>{error}</FormError> : null}
 
             <form onSubmit={handleVerify} className="flex flex-col gap-4">
               <input
@@ -231,7 +233,10 @@ function OAuthCallbackContent() {
               <button
                 type="submit"
                 disabled={verifying}
-                className={buttonClass("primary", "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60")}
+                className={buttonClass(
+                  "primary",
+                  "w-full rounded-xl py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60",
+                )}
               >
                 {verifying ? t("Vérification…") : t("Confirmer")}
               </button>
