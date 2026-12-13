@@ -260,6 +260,8 @@ services:
       MINIO_ENDPOINT: minio
       # Hôte MinIO joignable depuis le navigateur, distinct de MINIO_ENDPOINT (réseau Docker).
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-localhost}
+      # Adresse publique complète des fichiers en production (https://stockage.<domaine>) ; vide en local.
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-}
       MINIO_PORT: 9000
       MINIO_USE_SSL: "false"
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -660,6 +662,7 @@ services:
       MINIO_ENDPOINT: minio
       # Hôte MinIO joignable depuis le navigateur, distinct de MINIO_ENDPOINT (réseau Docker).
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-localhost}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-}
       MINIO_PORT: 9000
       MINIO_USE_SSL: "false"
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -723,6 +726,7 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}
         NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_REALTIME_URL: ${NEXT_PUBLIC_REALTIME_URL:-http://localhost:3010}
+        NEXT_PUBLIC_STORAGE_URL: ${NEXT_PUBLIC_STORAGE_URL:-http://localhost:9000}
         SITE_URL: ${FRONTEND_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:

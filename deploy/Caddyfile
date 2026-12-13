@@ -1,0 +1,31 @@
+# Reverse proxy de production : HTTPS automatique (Let's Encrypt) et routage vers les conteneurs.
+# DOMAIN et STORAGE_DOMAIN viennent de .env (voir .env.production.example).
+
+{
+	email {$ACME_EMAIL}
+}
+
+# Site, API et temps réel sur la même adresse : pas de CORS entre le site et l'API.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Passerelle API (toutes ses routes commencent par /api/v1).
+	handle /api/* {
+		reverse_proxy api-gateway:4000
+	}
+
+	# Notifications en temps réel (Socket.IO, WebSocket compris).
+	handle /socket.io/* {
+		reverse_proxy realtime-service:3010
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+# Fichiers (affiches, logos, factures) : sous-domaine dédié, les chemins /<bucket>/<fichier> restent identiques.
+{$STORAGE_DOMAIN} {
+	encode gzip
+	reverse_proxy minio:9000
+}
