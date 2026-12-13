@@ -631,6 +631,8 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       EVENT_SERVICE_HOST: event-service
       EVENT_SERVICE_PORT: 3003
+      TICKET_SERVICE_HOST: ticket-service
+      TICKET_SERVICE_PORT: 3005
     ports:
       - "${REALTIME_PORT:-3010}:3010"
     depends_on:

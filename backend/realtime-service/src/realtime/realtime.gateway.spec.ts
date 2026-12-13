@@ -23,13 +23,15 @@ function fakeSocket(token?: string) {
 describe('RealtimeGateway', () => {
   const jwt = new JwtService({ secret: SECRET });
   let eventClient: { send: jest.Mock };
+  let ticketClient: { send: jest.Mock };
   let gateway: RealtimeGateway;
   let emitted: Array<{ room: string; event: string; payload: unknown }>;
 
   beforeEach(() => {
     jest.useFakeTimers();
     eventClient = { send: jest.fn() };
-    gateway = new RealtimeGateway(jwt, eventClient as never);
+    ticketClient = { send: jest.fn() };
+    gateway = new RealtimeGateway(jwt, eventClient as never, ticketClient as never);
     emitted = [];
     gateway.server = {
       to: (room: string) => ({ emit: (event: string, payload: unknown) => emitted.push({ room, event, payload }) }),
@@ -101,6 +103,24 @@ describe('RealtimeGateway', () => {
     it("accepte un admin sans interroger l'event-service", async () => {
       const socket = await connected('ADMIN', OTHER);
       await expect(gateway.subscribeDashboard(socket as never, { event_id: EVENT })).resolves.toEqual({ ok: true });
+      expect(eventClient.send).not.toHaveBeenCalled();
+    });
+
+    it("accepte un agent affecté à l'événement", async () => {
+      ticketClient.send.mockReturnValue(of([OTHER, EVENT]));
+      const socket = await connected('AGENT');
+      await expect(gateway.subscribeDashboard(socket as never, { event_id: EVENT })).resolves.toEqual({ ok: true });
+      expect(ticketClient.send).toHaveBeenCalledWith('ticket.get_agent_events', { user_id: ORGA });
+      expect(socket.join).toHaveBeenCalledWith(rooms.event(EVENT));
+    });
+
+    it("refuse un agent non affecté, ou si le ticket-service ne répond pas", async () => {
+      ticketClient.send.mockReturnValue(of([OTHER]));
+      const socket = await connected('AGENT');
+      await expect(gateway.subscribeDashboard(socket as never, { event_id: EVENT })).resolves.toEqual({ ok: false });
+      ticketClient.send.mockReturnValue(throwError(() => new Error('injoignable')));
+      await expect(gateway.subscribeDashboard(socket as never, { event_id: EVENT })).resolves.toEqual({ ok: false });
+      expect(socket.join).not.toHaveBeenCalled();
       expect(eventClient.send).not.toHaveBeenCalled();
     });
   });

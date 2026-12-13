@@ -15,6 +15,9 @@ import type { Server, Socket } from 'socket.io';
 import { AdminAlertEvent, DashboardChangedEvent, TicketScannedEvent } from './realtime.payloads';
 
 const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN'];
+const AGENT_ROLE = 'AGENT';
+// Délai maximal d'une vérification d'abonnement auprès d'un autre service.
+const SUBSCRIPTION_CHECK_TIMEOUT_MILLISECONDS = 5000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface AccessTokenPayload {
@@ -42,6 +45,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   constructor(
     private readonly jwt: JwtService,
     @Inject('EVENT_SERVICE') private readonly eventClient: ClientProxy,
+    @Inject('TICKET_SERVICE') private readonly ticketClient: ClientProxy,
   ) {}
 
   async handleConnection(client: Socket): Promise<void> {
@@ -80,19 +84,35 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.expiryTimers.delete(client.id);
   }
 
-  /** Abonnement au tableau de bord d'un événement : réservé à son organisateur et aux admins. */
+  /**
+   * Abonnement aux ventes et entrées d'un événement : son organisateur, les admins,
+   * et les agents de contrôle affectés à cet événement (compteurs de l'appli de scan).
+   */
   @SubscribeMessage('dashboard:subscribe')
   async subscribeDashboard(@ConnectedSocket() client: Socket, @MessageBody() body: { event_id?: string }): Promise<{ ok: boolean }> {
     const eventId = body?.event_id;
     if (!eventId || !UUID.test(eventId) || !client.data.userId) return { ok: false };
-    if (!ADMIN_ROLES.includes(client.data.role)) {
-      const event = await firstValueFrom(
-        this.eventClient.send<{ organizer_id?: string }>('event.get', { id: eventId }).pipe(timeout(5000)),
-      ).catch(() => null);
-      if (!event || event.organizer_id !== client.data.userId) return { ok: false };
-    }
+    if (!(await this.canFollowEvent(client.data.userId, client.data.role, eventId))) return { ok: false };
     await client.join(rooms.event(eventId));
     return { ok: true };
+  }
+
+  private async canFollowEvent(userId: string, role: string, eventId: string): Promise<boolean> {
+    if (ADMIN_ROLES.includes(role)) return true;
+    if (role === AGENT_ROLE) {
+      const assignedEventIds = await firstValueFrom(
+        this.ticketClient
+          .send<string[]>('ticket.get_agent_events', { user_id: userId })
+          .pipe(timeout(SUBSCRIPTION_CHECK_TIMEOUT_MILLISECONDS)),
+      ).catch(() => [] as string[]);
+      return assignedEventIds.includes(eventId);
+    }
+    const event = await firstValueFrom(
+      this.eventClient
+        .send<{ organizer_id?: string }>('event.get', { id: eventId })
+        .pipe(timeout(SUBSCRIPTION_CHECK_TIMEOUT_MILLISECONDS)),
+    ).catch(() => null);
+    return !!event && event.organizer_id === userId;
   }
 
   @SubscribeMessage('dashboard:unsubscribe')

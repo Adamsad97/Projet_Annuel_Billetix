@@ -11,6 +11,8 @@ class RealtimeServiceEnvironment {
   @IsOptional() @IsString() REDIS_URL?: string;
   @IsOptional() @IsString() EVENT_SERVICE_HOST?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(65535) EVENT_SERVICE_PORT?: number;
+  @IsOptional() @IsString() TICKET_SERVICE_HOST?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(65535) TICKET_SERVICE_PORT?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(65535) PORT?: number;
 }
 
