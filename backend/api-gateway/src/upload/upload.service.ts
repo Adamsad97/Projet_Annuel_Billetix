@@ -31,9 +31,11 @@ export class UploadService implements OnModuleInit {
     const ssl = this.config.get("MINIO_USE_SSL", "false") === "true";
     const internalBase = `${ssl ? "https" : "http"}://${endpoint}:${port}`;
 
-    // URLs publiques construites avec MINIO_PUBLIC_ENDPOINT, joignable depuis le navigateur.
+    // URLs publiques joignables depuis le navigateur : MINIO_PUBLIC_URL en production
+    // (MinIO derrière le reverse proxy HTTPS), sinon MINIO_PUBLIC_ENDPOINT et le port MinIO.
+    const publicUrl = this.config.get<string>("MINIO_PUBLIC_URL", "").replace(/\/+$/, "");
     const publicEndpoint = this.config.get("MINIO_PUBLIC_ENDPOINT", "localhost");
-    this.publicBase = `${ssl ? "https" : "http"}://${publicEndpoint}:${port}`;
+    this.publicBase = publicUrl || `${ssl ? "https" : "http"}://${publicEndpoint}:${port}`;
 
     this.client = new S3Client({
       endpoint: internalBase,
