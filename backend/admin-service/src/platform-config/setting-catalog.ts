@@ -100,6 +100,11 @@ export const SETTING_SECTIONS: SettingSection[] = [
     super_admin_only: false,
     keys: ['list_page_size'],
   },
+  {
+    id: 'maintenance',
+    super_admin_only: false,
+    keys: ['maintenance_mode', 'maintenance_message', 'maintenance_end_at'],
+  },
 ];
 
 const SECTION_BY_KEY = new Map(
@@ -130,6 +135,20 @@ export function numericBoundsError(key: string, value: number): string | null {
   if (key === 'ip_retention_days') {
     if (!Number.isInteger(value) || value < IP_RETENTION_MIN_DAYS) return `nombre entier de jours attendu, ${IP_RETENTION_MIN_DAYS} au minimum (enquête sur un incident)`;
     if (value > IP_RETENTION_MAX_DAYS) return `${IP_RETENTION_MAX_DAYS} jours au maximum : la CNIL recommande de 6 mois à 1 an`;
+  }
+  return null;
+}
+
+/** Message de maintenance : assez pour expliquer l'intervention, pas un article. */
+export const MAINTENANCE_MESSAGE_MAX_LENGTH = 500;
+
+/** Contrôle des réglages texte qui ont un format attendu (les autres acceptent toute valeur). */
+export function textValueError(key: string, value: string): string | null {
+  if (key === 'maintenance_message' && value.length > MAINTENANCE_MESSAGE_MAX_LENGTH) {
+    return `${MAINTENANCE_MESSAGE_MAX_LENGTH} caractères au maximum`;
+  }
+  if (key === 'maintenance_end_at' && value !== '' && Number.isNaN(Date.parse(value))) {
+    return 'date ISO 8601 attendue (ex. 2026-12-31T18:00:00.000Z), ou vide';
   }
   return null;
 }
