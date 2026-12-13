@@ -591,8 +591,6 @@
   "{length} paramètre enregistré.": "{length} setting saved.",
   "{length} enregistré(s), puis erreur : ": "{length} saved, then error: ",
   "L'enregistrement a échoué.": "Saving failed.",
-  "Visible uniquement par le super admin": "Only visible to the super admin",
-  "réglage": "setting",
   "Tous les transferts": "All transfers",
   "Demandes d'annulation": "Cancellation requests",
   "sur appel": "by phone",
@@ -892,5 +890,12 @@
   "Modifications non enregistrées": "Unsaved changes",
   "Facultatif": "Optional",
   "Masquer les réglages de maintenance": "Hide maintenance settings",
-  "Afficher les réglages de maintenance": "Show maintenance settings"
+  "Afficher les réglages de maintenance": "Show maintenance settings",
+  "Valeur invalide : {label}.": "Invalid value: {label}.",
+  "Super admin": "Super admin",
+  "{count} modifications": "{count} changes",
+  "1 modification": "1 change",
+  "{count} réglages": "{count} settings",
+  "1 réglage": "1 setting",
+  "Chaque modification est enregistrée dans le journal d'audit.": "Every change is recorded in the audit log."
 }

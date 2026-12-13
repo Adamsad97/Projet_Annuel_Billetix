@@ -243,8 +243,10 @@ export function MaintenancePanel() {
             aria-label={open ? t("Masquer les réglages de maintenance") : t("Afficher les réglages de maintenance")}
             className="flex h-8 w-8 items-center justify-center rounded-full text-base text-ink-5 transition-colors hover:bg-hairline-2 hover:text-ink-1"
           >
-            <span aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>
-              ▾
+            <span aria-hidden="true" className={`flex transition-transform ${open ? "rotate-180" : ""}`}>
+              <SvgIcon>
+                <path d="m6 9 6 6 6-6" />
+              </SvgIcon>
             </span>
           </button>
         </div>

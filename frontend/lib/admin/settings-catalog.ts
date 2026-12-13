@@ -4,7 +4,6 @@ import { msg, t } from "@/lib/i18n/translate";
 export type SettingFormat = "number" | "ratio" | "thresholds" | "text";
 
 export interface SectionMeta {
-  icon: string;
   title: string;
   description: string;
 }
@@ -34,59 +33,48 @@ export const SECTION_ORDER = [
 
 export const SECTIONS: Record<string, SectionMeta> = {
   display: {
-    icon: "🗂️",
     title: msg("Affichage"),
     description: msg(
       "Nombre d'éléments par page dans les listes de l'administration, du tableau de bord et du profil.",
     ),
   },
   security: {
-    icon: "🔒",
     title: msg("Sécurité des comptes"),
     description: msg("Mots de passe, âge minimum, verrouillage après échecs, durée et renouvellement des sessions."),
   },
   tickets: {
-    icon: "🎫",
     title: msg("Billets et QR codes"),
     description: msg("QR code dynamique, transferts entre comptes, revente et session des agents de contrôle."),
   },
   events: {
-    icon: "📅",
     title: msg("Événements"),
     description: msg("Validation des soumissions, archivage, annulation par l'acheteur et alertes de remplissage."),
   },
   orders: {
-    icon: "🛒",
     title: msg("Commandes et stock"),
     description: msg("Réservation temporaire des places et abandon des paniers."),
   },
   fees: {
-    icon: "💶",
     title: msg("Commissions et TVA"),
     description: msg("Taux de TVA, commissions de la plateforme et frais des billets gratuits."),
   },
   payment_fees: {
-    icon: "💳",
     title: msg("Frais des moyens de paiement"),
     description: msg("Frais prélevés par chaque prestataire, déduits des reversements."),
   },
   payouts: {
-    icon: "🏦",
     title: msg("Reversements et litiges"),
     description: msg("Délais de reversement aux organisateurs et gestion des litiges."),
   },
   notifications: {
-    icon: "✉️",
     title: msg("Emails et documents"),
     description: msg("Nouvelles tentatives d'envoi d'email et de génération des factures."),
   },
   legal: {
-    icon: "⚖️",
     title: msg("Informations légales"),
     description: msg("Mentions affichées sur les factures et les pages légales."),
   },
   other: {
-    icon: "⚙️",
     title: msg("Autres paramètres"),
     description: msg("Réglages non classés."),
   },
