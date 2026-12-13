@@ -31,4 +31,16 @@ describe("en-têtes de sécurité", () => {
     expect(csp).toContain("wss://realtime.billetix.fr");
     expect(csp).not.toContain("'unsafe-eval'");
   });
+
+  it("autorise les images de l'adresse publique des fichiers", () => {
+    const localPolicy = contentSecurityPolicy({ isProduction: false });
+    expect(localPolicy).toMatch(/img-src [^;]*http:\/\/localhost:9000/);
+
+    const productionPolicy = contentSecurityPolicy({
+      isProduction: true,
+      storageUrl: "https://stockage.billetix.fr",
+    });
+    expect(productionPolicy).toMatch(/img-src [^;]*https:\/\/stockage\.billetix\.fr/);
+    expect(productionPolicy).not.toContain("localhost:9000");
+  });
 });

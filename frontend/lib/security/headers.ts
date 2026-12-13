@@ -5,6 +5,8 @@ export interface SecurityHeaderOptions {
   isProduction: boolean;
   apiUrl?: string;
   realtimeUrl?: string;
+  /** Adresse publique des fichiers (MinIO) : affiches, logos, justificatifs. */
+  storageUrl?: string;
 }
 
 export interface SecurityHeader {
@@ -33,6 +35,7 @@ function websocketOrigin(httpOrigin: string): string {
 export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
   const apiOrigin = originOf(options.apiUrl, "http://localhost:4000");
   const realtimeOrigin = originOf(options.realtimeUrl, "http://localhost:3010");
+  const storageOrigin = originOf(options.storageUrl, "http://localhost:9000");
 
   const scriptSrc = ["'self'", "'unsafe-inline'", "https://js.stripe.com", "https://m.stripe.network"];
   // Le serveur de dev de Next.js a besoin de eval pour le rechargement à chaud.
@@ -54,7 +57,7 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com https://*.stripe.com http://localhost:9000",
+    `img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com https://*.stripe.com ${storageOrigin}`,
     "font-src 'self' data:",
     `connect-src ${[...new Set(connectSrc)].join(" ")}`,
     "frame-src https://js.stripe.com https://hooks.stripe.com https://m.stripe.network",

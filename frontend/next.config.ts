@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
           isProduction: process.env.NODE_ENV === "production",
           apiUrl: process.env.NEXT_PUBLIC_API_URL,
           realtimeUrl: process.env.NEXT_PUBLIC_REALTIME_URL,
+          storageUrl: process.env.NEXT_PUBLIC_STORAGE_URL,
         }),
       },
     ];
