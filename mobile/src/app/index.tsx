@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,6 +15,10 @@ import { isSession, login } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import { useSession } from "@/session";
 import { colors } from "@/theme";
+
+const LOGO = require("../../assets/logo.png");
+// Proportions de assets/logo.png (largeur / hauteur).
+const LOGO_ASPECT_RATIO = 652 / 200;
 
 export default function LoginScreen() {
   const { token, ready, signIn } = useSession();
@@ -55,14 +60,15 @@ export default function LoginScreen() {
   if (!ready) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} />
+        <Image source={LOGO} style={styles.splashLogo} resizeMode="contain" accessibilityLabel="BilleTix" />
+        <ActivityIndicator color={colors.brand} style={styles.splashLoader} />
       </View>
     );
   }
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Text style={styles.brand}>BilleTix</Text>
+      <Image source={LOGO} style={styles.logo} resizeMode="contain" accessibilityLabel="BilleTix" />
       <Text style={styles.title}>Contrôle des entrées</Text>
       <Text style={styles.lead}>Connectez-vous avec le compte agent qui vous a été assigné.</Text>
 
@@ -104,8 +110,10 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  brand: { color: colors.brand, fontSize: 14, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" },
-  title: { color: colors.text, fontSize: 32, fontWeight: "800", marginTop: 8 },
+  splashLogo: { width: 260, height: 260 / LOGO_ASPECT_RATIO },
+  splashLoader: { marginTop: 32 },
+  logo: { width: 180, height: 180 / LOGO_ASPECT_RATIO, marginBottom: 20 },
+  title: { color: colors.text, fontSize: 32, fontWeight: "800" },
   lead: { color: colors.muted, fontSize: 16, lineHeight: 22, marginTop: 8, marginBottom: 28 },
   label: { color: colors.text, fontSize: 14, fontWeight: "600", marginBottom: 8 },
   input: {
