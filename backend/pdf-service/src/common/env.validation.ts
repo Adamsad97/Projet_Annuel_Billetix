@@ -10,9 +10,12 @@ class PdfServiceEnvironment {
   @IsString() @IsNotEmpty() MINIO_ACCESS_KEY: string;
   @IsString() @IsNotEmpty() MINIO_SECRET_KEY: string;
   @IsOptional() @IsString() MINIO_BUCKET_INVOICES?: string;
+  @IsOptional() @IsString() MINIO_BUCKET_TICKETS?: string;
   @IsOptional() @IsString() MINIO_PUBLIC_ENDPOINT?: string;
   @IsOptional() @IsString() MINIO_PUBLIC_URL?: string;
   @IsOptional() @IsIn(['true', 'false']) MINIO_USE_SSL?: string;
+  @IsOptional() @IsString() TICKET_SERVICE_HOST?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(65535) TICKET_SERVICE_PORT?: number;
 
   @IsOptional() @IsString() PUPPETEER_EXECUTABLE_PATH?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(65535) PORT?: number;

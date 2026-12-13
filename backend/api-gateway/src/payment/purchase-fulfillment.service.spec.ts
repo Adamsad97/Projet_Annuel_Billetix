@@ -92,7 +92,24 @@ describe("PurchaseFulfillmentService — commande de revente (bug webhook)", () 
     );
   });
 
-  it("génère bien les billets pour une commande normale (non-revente)", async () => {
+  it("génère bien les billets et leurs PDFs pour une commande normale (non-revente)", async () => {
+    const generatedTicket = {
+      id: "ticket-1",
+      reference: "TKT-2026-000001",
+      order_id: "order-1",
+      event_name: "Concert Test",
+      event_start_at: baseOrder.event_start_at,
+      event_venue_name: "Zenith",
+      event_venue_address: "1 rue Test",
+      event_city: "Paris",
+      artist_name: "Artiste Test",
+      ticket_category_name: "Fosse",
+      unit_price_ttc: 12,
+      holder_first_name: "Jean",
+      holder_last_name: "Dupont",
+      buyer_email: "jean@test.com",
+    };
+
     orderClient.send.mockImplementation((pattern: string) => {
       if (pattern === "order.get") {
         return of({ order: { ...baseOrder, is_resale: false }, items: [] });
@@ -100,7 +117,9 @@ describe("PurchaseFulfillmentService — commande de revente (bug webhook)", () 
       return of({});
     });
     ticketClient.send.mockImplementation((pattern: string) => {
-      if (pattern === "ticket.generate") return of([]);
+      if (pattern === "ticket.generate") return of([generatedTicket]);
+      if (pattern === "ticket.get_pdf_qr") return of({ qr_code_url: "data:image/png;base64,abc" });
+      if (pattern === "ticket.get") return of({ ...generatedTicket, pdf_url: "http://minio:9000/tickets/ticket-TKT-2026-000001.pdf" });
       return of({});
     });
 
@@ -111,7 +130,16 @@ describe("PurchaseFulfillmentService — commande de revente (bug webhook)", () 
       expect.objectContaining({ order_id: "order-1" }),
     );
     expect(pdfClient.emit).toHaveBeenCalledWith("pdf.generate_invoice", expect.anything());
-    expect(pdfClient.emit).not.toHaveBeenCalledWith("pdf.generate_ticket", expect.anything());
+    expect(pdfClient.emit).toHaveBeenCalledWith(
+      "pdf.generate_ticket",
+      expect.objectContaining({ ticket_id: "ticket-1", qr_code_url: "data:image/png;base64,abc" }),
+    );
+    expect(notifClient.emit).toHaveBeenCalledWith(
+      "notification.ticket_ready",
+      expect.objectContaining({
+        tickets: [expect.objectContaining({ ticketNumber: "TKT-2026-000001", pdfBase64: Buffer.from("%PDF").toString("base64") })],
+      }),
+    );
     expect(paymentClient.send).toHaveBeenCalledWith(
       "payment.create_payout",
       expect.objectContaining({ order_id: "order-1" }),

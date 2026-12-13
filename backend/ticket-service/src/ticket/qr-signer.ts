@@ -5,16 +5,19 @@ import { createHash, createPrivateKey, createPublicKey, KeyObject, sign, verify 
 /** Préfixe du QR code signé : `BTX3.<données>.<signature>`. */
 export const SIGNED_QR_PREFIX = 'BTX3';
 const FORMAT_VERSION = 1;
+const PDF_FORMAT_VERSION = 2;
 // version (1) + billet (16) + événement (16) + début (4) + durée (2) + empreinte (8)
 const PAYLOAD_LENGTH = 47;
 
 /** Ce qu'atteste un QR code signé. */
 export interface QrClaims {
+  /** 1 = QR rotatif de l'application web ; 2 = QR du billet PDF nominatif. */
+  version?: 1 | 2;
   ticketId: string;
   eventId: string;
-  /** Début de la période de validité (secondes epoch). */
+  /** Début de la période de validité (secondes epoch, 0 pour un billet PDF). */
   validFrom: number;
-  /** Durée de la période (secondes). */
+  /** Durée de la période (secondes, 0 pour un billet PDF). */
   validSeconds: number;
   /** Empreinte du jeton du porteur (hex, 8 octets) : change à chaque revente ou transfert. */
   tokenFingerprint: string;
@@ -36,7 +39,7 @@ function bytesToUuid(bytes: Buffer): string {
 
 function encodeClaims(claims: QrClaims): Buffer {
   const payload = Buffer.alloc(PAYLOAD_LENGTH);
-  payload.writeUInt8(FORMAT_VERSION, 0);
+  payload.writeUInt8(claims.version ?? FORMAT_VERSION, 0);
   uuidToBytes(claims.ticketId).copy(payload, 1);
   uuidToBytes(claims.eventId).copy(payload, 17);
   payload.writeUInt32BE(claims.validFrom, 33);
@@ -46,8 +49,11 @@ function encodeClaims(claims: QrClaims): Buffer {
 }
 
 function decodeClaims(payload: Buffer): QrClaims | null {
-  if (payload.length !== PAYLOAD_LENGTH || payload.readUInt8(0) !== FORMAT_VERSION) return null;
+  if (payload.length !== PAYLOAD_LENGTH) return null;
+  const version = payload.readUInt8(0);
+  if (version !== FORMAT_VERSION && version !== PDF_FORMAT_VERSION) return null;
   return {
+    version,
     ticketId: bytesToUuid(payload.subarray(1, 17)),
     eventId: bytesToUuid(payload.subarray(17, 33)),
     validFrom: payload.readUInt32BE(33),
@@ -84,6 +90,18 @@ export class QrSigner {
     const payload = encodeClaims(claims);
     const signature = sign(null, payload, this.privateKey);
     return `${SIGNED_QR_PREFIX}.${payload.toString('base64url')}.${signature.toString('base64url')}`;
+  }
+
+  /** Texte du QR d'un billet PDF nominatif : signé Ed25519 avec l'empreinte du porteur, sans rotation courte. */
+  signPdf(claims: Pick<QrClaims, 'ticketId' | 'eventId' | 'tokenFingerprint'>): string {
+    return this.sign({
+      version: PDF_FORMAT_VERSION,
+      ticketId: claims.ticketId,
+      eventId: claims.eventId,
+      validFrom: 0,
+      validSeconds: 0,
+      tokenFingerprint: claims.tokenFingerprint,
+    });
   }
 
   /** Attestation d'un QR signé authentique, null sinon (format, version ou signature invalide). */

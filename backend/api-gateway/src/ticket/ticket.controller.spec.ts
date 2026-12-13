@@ -70,6 +70,8 @@ describe("TicketController — notification de revente (préférences niveau 2)"
       adminClient as any,
       {} as RealtimePublisher,
       { issueInBackground: jest.fn() } as any,
+      pdfClient as any,
+      { readStoredFile: jest.fn().mockResolvedValue(Buffer.from("%PDF")) } as any,
     );
   });
 
@@ -149,22 +151,35 @@ describe("TicketController — notification de revente (préférences niveau 2)"
     expect(notifClient.emit).not.toHaveBeenCalled();
   });
 
-  it("envoie l'email d'accès au billet, sans billet ni QR code", async () => {
+  it("envoie l'email avec le billet PDF nominatif joint après achat en revente", async () => {
+    ticketClient.send.mockImplementation((pattern: string) => {
+      if (pattern === "ticket.get_pdf_qr") return of({ qr_code_url: "data:image/png;base64,abc" });
+      if (pattern === "ticket.get") {
+        return of({ ...ticketFixture, pdf_url: "http://minio:9000/tickets/ticket-TKT-2026-000001.pdf" });
+      }
+      return of({});
+    });
+
     await (controller as any).notifyBuyerResalePurchase("ticket-1");
 
+    expect(pdfClient.emit).toHaveBeenCalledWith(
+      "pdf.generate_ticket",
+      expect.objectContaining({ ticket_id: "ticket-1", qr_code_url: "data:image/png;base64,abc" }),
+    );
     expect(notifClient.emit).toHaveBeenCalledWith(
       "notification.ticket_ready",
       expect.objectContaining({
         email: "marie@test.com",
         firstName: "Marie",
         eventName: "Concert Test",
-        tickets: [expect.objectContaining({ ticketNumber: "TKT-2026-000001" })],
+        tickets: [
+          expect.objectContaining({
+            ticketNumber: "TKT-2026-000001",
+            pdfBase64: Buffer.from("%PDF").toString("base64"),
+          }),
+        ],
       }),
     );
-    // Sécurité : jamais le PDF ni le QR code dans l'email.
-    const payload = notifClient.emit.mock.calls.find(([pattern]) => pattern === "notification.ticket_ready")[1];
-    expect(payload.tickets[0]).not.toHaveProperty("pdfUrl");
-    expect(payload.tickets[0]).not.toHaveProperty("qrCodeUrl");
   });
 });
 

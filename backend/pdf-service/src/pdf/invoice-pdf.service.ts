@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import puppeteer from 'puppeteer';
 import { MinioService } from '../storage/minio.service';
 import type { CreditNotePdfDto } from './dto/credit-note-pdf.dto';
+import { BRAND, LOGO_HTML, escapeHtml, renderHtmlToPdf } from './pdf-render.util';
 
 export interface InvoicePdfItem {
   ticket_category_name: string;
@@ -39,39 +39,6 @@ export interface InvoicePdfData {
   platform_address: string;
 }
 
-/** Couleur de marque (corail), identique au site (--color-brand). */
-const BRAND = '#e8532b';
-
-/** Logo BilleTix en HTML et SVG autonome (aucune ressource externe), repris de components/layout/logo.tsx. */
-const LOGO_HTML = `<div class="logo" aria-label="BilleTix">
-        <div class="logo-text">
-          <div class="logo-word">Bille<span>Tix</span></div>
-          <div class="logo-tagline">Simple &amp; sûr !</div>
-        </div>
-        <svg viewBox="0 0 44 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <mask id="logo-back">
-              <rect x="-10" y="-10" width="64" height="54" fill="white"/>
-              <circle cx="9" cy="12.5" r="3" fill="black"/>
-              <circle cx="37" cy="12.5" r="3" fill="black"/>
-            </mask>
-            <mask id="logo-front">
-              <rect x="-10" y="-10" width="64" height="54" fill="white"/>
-              <circle cx="5" cy="20" r="3.2" fill="black"/>
-              <circle cx="35" cy="20" r="3.2" fill="black"/>
-            </mask>
-          </defs>
-          <g transform="rotate(12 22 14)">
-            <rect x="9" y="5" width="28" height="15" rx="2.1" fill="#f4a07f" mask="url(#logo-back)"/>
-          </g>
-          <g transform="rotate(-10 20 20)">
-            <rect x="5" y="12" width="30" height="16" rx="2.2" fill="${BRAND}" mask="url(#logo-front)"/>
-            <polygon points="16,16 16.94,18.71 19.8,18.76 17.52,20.49 18.35,23.24 16,21.6 13.65,23.24 14.48,20.49 12.2,18.76 15.06,18.71" fill="white"/>
-            <line x1="27" y1="14.9" x2="27" y2="25.1" stroke="white" stroke-width="1.1" stroke-dasharray="1.6 1.45" stroke-linecap="round"/>
-          </g>
-        </svg>
-      </div>`;
-
 /** « 20 % », « 5,5 % », « 2,1 % » : jamais arrondi à l'entier (5,5 % ≠ 6 %). */
 export function vatPercent(rate: number): string {
   return `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(Number(rate) * 100)} %`;
@@ -105,28 +72,12 @@ export class InvoicePdfService {
     return url;
   }
 
-  private async render(html: string): Promise<Buffer> {
-    const browser = await puppeteer.launch({
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? '/usr/bin/chromium',
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-      headless: true,
+  private render(html: string): Promise<Buffer> {
+    return renderHtmlToPdf(html, {
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
     });
-
-    let pdfBuffer: Buffer;
-    try {
-      const page = await browser.newPage();
-      // HTML autonome (ni image ni script) : « load » suffit, et networkidle n'existe plus pour setContent depuis Puppeteer 23.
-      await page.setContent(html, { waitUntil: 'load' });
-      const raw = await page.pdf({
-        format: 'A4',
-        printBackground: true,
-        margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
-      });
-      pdfBuffer = Buffer.from(raw);
-    } finally {
-      await browser.close();
-    }
-    return pdfBuffer;
   }
 
   buildCreditNoteHtml(note: CreditNotePdfDto): string {
@@ -345,6 +296,6 @@ export class InvoicePdfService {
   }
 
   private esc(value: string | null | undefined): string {
-    return value?.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') ?? '';
+    return escapeHtml(value);
   }
 }

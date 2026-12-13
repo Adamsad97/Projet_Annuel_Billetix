@@ -21,8 +21,7 @@ export class MinioService implements OnModuleInit {
     const port = this.config.get<string>('MINIO_PORT', '9000');
     const useSSL = this.config.get<string>('MINIO_USE_SSL', 'false') === 'true';
 
-    // Seules les factures sont stockées : le billet n'existe que dans
-    // l'application (QR éphémère), il n'y a plus de billet PDF.
+    // Factures et billets PDF stockés dans des buckets privés, servis uniquement par la gateway.
     this.bucket = this.config.get<string>('MINIO_BUCKET_INVOICES', 'invoices');
 
     this.client = new S3Client({
