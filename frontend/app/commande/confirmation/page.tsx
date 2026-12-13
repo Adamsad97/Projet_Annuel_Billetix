@@ -15,7 +15,11 @@ export default async function OrderConfirmationPage({
       <Navbar active="/evenements" />
 
       {!order_id ? (
-        <main id="contenu" tabIndex={-1} className="flex flex-1 items-center justify-center px-6 py-10 text-center text-sm text-ink-5">
+        <main
+          id="contenu"
+          tabIndex={-1}
+          className="flex flex-1 items-center justify-center px-6 py-10 text-center text-sm text-ink-5"
+        >
           {t("Aucune commande à afficher.")}
         </main>
       ) : (
