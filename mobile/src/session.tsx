@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { AuthUser } from "@/api/auth";
+import { refreshTokens, type AuthUser } from "@/api/auth";
+import { ApiError, setAccessTokenRefresher } from "@/api/client";
 
 const ACCESS = "billetix_access_token";
 const REFRESH = "billetix_refresh_token";
@@ -57,6 +58,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setToken(null);
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    setAccessTokenRefresher(async () => {
+      // Toujours le dernier refresh token enregistré : chaque renouvellement le remplace.
+      const storedRefreshToken = await SecureStore.getItemAsync(REFRESH).catch(() => null);
+      if (!storedRefreshToken) return null;
+      try {
+        const pair = await refreshTokens(storedRefreshToken);
+        await Promise.all([
+          SecureStore.setItemAsync(ACCESS, pair.access_token),
+          SecureStore.setItemAsync(REFRESH, pair.refresh_token),
+        ]);
+        setToken(pair.access_token);
+        return pair.access_token;
+      } catch (err) {
+        // Refus réel du serveur (inactivité, durée maximale, révocation) : retour à la connexion.
+        // Serveur injoignable : la session est gardée, seule la requête échoue.
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) await signOut();
+        return null;
+      }
+    });
+    return () => setAccessTokenRefresher(null);
+  }, [signOut]);
 
   const value = useMemo(() => ({ token, user, ready, signIn, signOut }), [token, user, ready, signIn, signOut]);
 

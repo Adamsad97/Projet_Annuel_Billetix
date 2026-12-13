@@ -23,6 +23,19 @@ export function login(email: string, password: string): Promise<LoginResult> {
   });
 }
 
+export interface TokenPair {
+  access_token: string;
+  refresh_token: string;
+}
+
+/** Nouvelle paire de jetons ; l'ancien refresh token est révoqué (rotation). */
+export function refreshTokens(refreshToken: string): Promise<TokenPair> {
+  return apiRequest<TokenPair>("/auth/refresh", {
+    method: "POST",
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+}
+
 export function isSession(result: LoginResult): result is AuthSession {
   return "access_token" in result;
 }
