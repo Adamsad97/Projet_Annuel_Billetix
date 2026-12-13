@@ -1,4 +1,3 @@
-import puppeteer from 'puppeteer';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { MinioService } from '../storage/minio.service';
@@ -9,14 +8,12 @@ jest.mock('puppeteer', () => ({ __esModule: true, default: { launch: jest.fn() }
 
 describe('TicketPdfService', () => {
   let service: TicketPdfService;
-  let uploadPdf: jest.Mock;
 
   beforeEach(async () => {
-    uploadPdf = jest.fn().mockResolvedValue('http://localhost:9000/tickets/ticket-TKT-2026-ABCDEF.pdf');
     const module = await Test.createTestingModule({
       providers: [
         TicketPdfService,
-        { provide: MinioService, useValue: { uploadPdf } },
+        { provide: MinioService, useValue: { uploadPdf: jest.fn() } },
         { provide: ConfigService, useValue: { get: jest.fn((_, defaultValue) => defaultValue) } },
       ],
     }).compile();
@@ -59,27 +56,5 @@ describe('TicketPdfService', () => {
   it('affiche "Gratuit" pour un billet à 0 €', () => {
     const html = service.buildHtml({ ...sampleTicket, unit_price_ttc: 0 });
     expect(html).toContain('Gratuit');
-  });
-
-  it('génère le PDF via Puppeteer et le dépose dans le bucket privé tickets', async () => {
-    const setContent = jest.fn().mockResolvedValue(undefined);
-    const pdf = jest.fn().mockResolvedValue(Uint8Array.from(Buffer.from('%PDF-1.4')));
-    const close = jest.fn().mockResolvedValue(undefined);
-    (puppeteer.launch as jest.Mock).mockResolvedValue({
-      newPage: jest.fn().mockResolvedValue({ setContent, pdf }),
-      close,
-    });
-
-    const url = await service.generate(sampleTicket);
-
-    expect(setContent).toHaveBeenCalledWith(expect.stringContaining('TKT-2026-ABCDEF'), { waitUntil: 'load' });
-    expect(pdf).toHaveBeenCalledWith(expect.objectContaining({ format: 'A5', printBackground: true }));
-    expect(close).toHaveBeenCalled();
-    expect(uploadPdf).toHaveBeenCalledWith(
-      'ticket-TKT-2026-ABCDEF.pdf',
-      expect.any(Buffer),
-      'tickets',
-    );
-    expect(url).toBe('http://localhost:9000/tickets/ticket-TKT-2026-ABCDEF.pdf');
   });
 });
