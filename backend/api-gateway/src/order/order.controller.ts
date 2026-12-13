@@ -10,6 +10,7 @@ import {
   HttpStatus,
   Inject,
   Logger,
+  Optional,
   Param,
   Post,
   Req,
@@ -33,6 +34,7 @@ import { OptionalReasonDto } from "../common/dto/common.dto";
 import { CreateOrderDto, ReserveStockDto } from "./dto/order.dto";
 import { UuidPipe } from "../common/pipes/uuid.pipe";
 import { formatEventDate } from "../common/event-date";
+import { prepareTicketReadyItems, type TicketPdfSource } from "../common/ticket-pdf";
 import { assertCanBuyTickets } from "../common/purchase-roles";
 
 @ApiTags("orders")
@@ -51,6 +53,7 @@ export class OrderController {
     private readonly fulfillment: PurchaseFulfillmentService,
     private readonly uploads: UploadService,
     private readonly postponement: EventPostponementService,
+    @Optional() @Inject("PDF_SERVICE") private readonly pdfClient?: ClientProxy,
   ) {}
 
   /** Détail et facture d'une commande réservés à son acheteur. */
@@ -293,17 +296,29 @@ export class OrderController {
       order.buyer_id,
     );
 
+    const platformConfig = await firstValueFrom(
+      this.adminClient.send<{ ticket_pdf_wait_max_attempts: number; ticket_pdf_wait_delay_seconds: number }>(
+        "admin.get_platform_config",
+        {},
+      ),
+    ).catch(() => ({ ticket_pdf_wait_max_attempts: 5, ticket_pdf_wait_delay_seconds: 2 }));
+
+    const ticketItems = await prepareTicketReadyItems({
+      ticketClient: this.ticketClient,
+      pdfClient: this.pdfClient,
+      uploads: this.uploads,
+      tickets: tickets.filter((ticket): ticket is OrderTicket & TicketPdfSource => Boolean(ticket.id)),
+      maxAttempts: platformConfig.ticket_pdf_wait_max_attempts,
+      delayMs: platformConfig.ticket_pdf_wait_delay_seconds * 1000,
+    });
+
     this.notifClient.emit("notification.ticket_ready", {
       email: order.buyer_email,
       firstName: order.buyer_first_name,
       eventName: order.event_name,
       eventDate: formatEventDate(order.event_start_at),
       eventVenue: order.event_venue_name,
-      tickets: tickets.map((ticket) => ({
-        ticketNumber: ticket.reference,
-        categoryName: ticket.ticket_category_name,
-        seatInfo: ticket.seat_info,
-      })),
+      tickets: ticketItems,
     });
 
     return { success: true };

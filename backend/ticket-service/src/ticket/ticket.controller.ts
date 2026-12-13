@@ -1,7 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { TicketService } from './ticket.service';
-import { BuyerPayload, EventDatesPayload, EventIdPayload, GenerateTicketsPayload, IdPayload, InvalidateTicketPayload, MarkUsedPayload, OrderIdPayload, TransferToNewBuyerPayload, VerifyQrPayload } from '../common/payloads';
+import { BuyerPayload, EventDatesPayload, EventIdPayload, GenerateTicketsPayload, IdPayload, InvalidateTicketPayload, MarkUsedPayload, OrderIdPayload, SetTicketPdfUrlPayload, TransferToNewBuyerPayload, VerifyQrPayload } from '../common/payloads';
 
 @Controller()
 export class TicketController {
@@ -15,6 +15,16 @@ export class TicketController {
   @MessagePattern('ticket.get_display_qr')
   getDisplayQr(@Payload() data: IdPayload) {
     return this.ticketService.getDisplayQr(data.id);
+  }
+
+  @MessagePattern('ticket.get_pdf_qr')
+  getPdfQr(@Payload() data: IdPayload) {
+    return this.ticketService.getPdfQr(data.id);
+  }
+
+  @MessagePattern('ticket.set_pdf_url')
+  setPdfUrl(@Payload() data: SetTicketPdfUrlPayload) {
+    return this.ticketService.setPdfUrl(data.id, data.url);
   }
 
   @MessagePattern('ticket.get')

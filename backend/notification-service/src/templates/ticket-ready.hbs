@@ -26,7 +26,11 @@
     <div class="body">
       <h2>Vos billets sont disponibles 🎟</h2>
       <p>Bonjour {{firstName}},</p>
+      {{#if hasPdfs}}
+      <p>Vos billets nominatifs au format PDF (avec leur QR code signé à usage unique) sont joints à cet e-mail et disponibles dans votre espace BilleTix :</p>
+      {{else}}
       <p>Vos billets pour l'événement suivant sont prêts dans votre espace BilleTix :</p>
+      {{/if}}
 
       <div class="event-box">
         <div class="event-name">{{eventName}}</div>
@@ -39,9 +43,8 @@
       </div>
 
       <div class="security">
-        🔒 Pour votre sécurité, vos billets et leurs QR codes ne sont jamais envoyés par email.
-        Ils ne sont consultables que dans l'application, et une connexion à votre compte vous
-        sera demandée à chaque accès depuis ce lien.
+        🔒 Chaque billet comporte un QR code cryptographiquement signé à <strong>usage unique</strong>.
+        Tout double scan à l'entrée est immédiatement bloqué, et un billet revendu ou transféré voit son ancien PDF invalidé automatiquement.
       </div>
     </div>
     <div class="footer">© {{year}} BilleTix — Tous droits réservés</div>

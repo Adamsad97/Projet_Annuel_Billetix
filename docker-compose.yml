@@ -670,6 +670,9 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET_INVOICES: ${MINIO_BUCKET_INVOICES:-invoices}
+      MINIO_BUCKET_TICKETS: ${MINIO_BUCKET_TICKETS:-tickets}
+      TICKET_SERVICE_HOST: ticket-service
+      TICKET_SERVICE_PORT: 3005
       ORDER_SERVICE_HOST: order-service
       ORDER_SERVICE_PORT: 3004
       # Plafond de tentatives de génération PDF lu chez admin-service, sans dépendance circulaire.
@@ -679,6 +682,8 @@ services:
       rabbitmq:
         condition: service_healthy
       minio:
+        condition: service_healthy
+      ticket-service:
         condition: service_healthy
       order-service:
         condition: service_healthy

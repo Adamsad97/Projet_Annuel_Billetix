@@ -361,4 +361,40 @@ describe('NotificationController', () => {
       },
     });
   });
+
+  it('billets prêts : joint les billets PDF nominatifs en pièce jointe', async () => {
+    const pdfBytes = Buffer.from('%PDF-1.4-billet');
+    await controller.onTicketReady(
+      {
+        email: 'jean@example.com',
+        firstName: 'Jean',
+        eventName: 'Concert Test',
+        eventDate: '12 octobre 2026',
+        eventVenue: 'Zénith',
+        tickets: [
+          {
+            ticketNumber: 'TKT-2026-000001',
+            categoryName: 'Fosse',
+            pdfBase64: pdfBytes.toString('base64'),
+          },
+        ],
+      },
+      rmqContext,
+    );
+
+    expect(mail.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'jean@example.com',
+        template: 'ticket-ready',
+        context: expect.objectContaining({ hasPdfs: true, ticketCount: 1, plural: false }),
+        attachments: [
+          expect.objectContaining({
+            filename: 'billet-TKT-2026-000001.pdf',
+            contentType: 'application/pdf',
+            content: pdfBytes,
+          }),
+        ],
+      }),
+    );
+  });
 });

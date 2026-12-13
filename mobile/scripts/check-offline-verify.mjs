@@ -63,4 +63,16 @@ const invalid = await verifyOffline("pas-un-qr", pack, now);
 if (invalid.result !== "INVALID") throw new Error(`attendu INVALID, reçu ${invalid.result}`);
 const reused = await verifyOffline(token, { ...pack, tickets: [{ ...pack.tickets[0], status: "USED" }] }, now);
 if (reused.result !== "ALREADY_USED") throw new Error(`attendu ALREADY_USED, reçu ${reused.result}`);
+
+// QR de billet PDF nominatif (version 2)
+const pdfPayload = new Uint8Array(47);
+pdfPayload[0] = 2;
+pdfPayload.set(uuidBytes(ticketId), 1);
+pdfPayload.set(uuidBytes(eventId), 17);
+pdfPayload.set(fingerprint, 39);
+const pdfToken = `BTX3.${b64url(pdfPayload)}.${b64url(sign(pdfPayload, secretKey))}`;
+const pdfOk = await verifyOffline(pdfToken, pack, now);
+if (pdfOk.result !== "SUCCESS" || pdfOk.ticketId !== ticketId) {
+  throw new Error(`PDF attendu SUCCESS, reçu ${JSON.stringify(pdfOk)}`);
+}
 console.log("offline-verify OK");

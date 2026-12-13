@@ -7,6 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Optional,
   Param,
   Patch,
   Post,
@@ -23,6 +24,8 @@ import { Roles } from "../common/decorators/roles.decorator";
 import { CancelledEventSnapshot, EventRefundService } from "../event/event-refund.service";
 import { EventPostponementService, type PostponedEvent } from "../event/event-postponement.service";
 import { formatEventDate } from "../common/event-date";
+import { emitTicketPdf, prepareTicketReadyItems, type TicketPdfSource } from "../common/ticket-pdf";
+import { UploadService } from "../upload/upload.service";
 import { redactIpUnlessSuperAdmin } from "../common/redact-ip";
 import { RejectTransferRevertDto, RevertTransferDto } from "../ticket/dto/transfer-revert.dto";
 import { MessageDto, OptionalMessageDto, ReasonDto } from "../common/dto/common.dto";
@@ -89,6 +92,8 @@ export class AdminController {
     private readonly postponement: EventPostponementService,
     private readonly creditNotes: CreditNoteIssuer,
     private readonly disputes: DisputeWorkflow,
+    @Optional() @Inject("PDF_SERVICE") private readonly pdfClient?: ClientProxy,
+    @Optional() private readonly uploads?: UploadService,
   ) {}
 
   private ip(req: Request): string {
@@ -146,7 +151,7 @@ export class AdminController {
     @Req() req: Request,
   ) {
     const { ticket, transfer } = await firstValueFrom(
-      this.ticketClient.send<{ ticket: { id: string; reference: string }; transfer: RevertedTransfer }>(
+      this.ticketClient.send<{ ticket: TicketPdfSource; transfer: RevertedTransfer }>(
         "ticket.revert_transfer",
         {
           transfer_id: id,
@@ -158,6 +163,10 @@ export class AdminController {
         },
       ),
     );
+
+    if (this.pdfClient && ticket.event_name) {
+      emitTicketPdf(this.ticketClient, this.pdfClient, ticket).catch(() => undefined);
+    }
 
     this.audit(user, req, "TICKET_TRANSFER_REVERTED", "TICKET", ticket.id, transfer.revert_reason ?? undefined, {
       reference: ticket.reference,
@@ -1723,17 +1732,29 @@ export class AdminController {
       order.buyer_id,
     );
 
+    const platformConfig = await firstValueFrom(
+      this.adminClient.send<{ ticket_pdf_wait_max_attempts: number; ticket_pdf_wait_delay_seconds: number }>(
+        "admin.get_platform_config",
+        {},
+      ),
+    ).catch(() => ({ ticket_pdf_wait_max_attempts: 5, ticket_pdf_wait_delay_seconds: 2 }));
+
+    const ticketItems = await prepareTicketReadyItems({
+      ticketClient: this.ticketClient,
+      pdfClient: this.pdfClient,
+      uploads: this.uploads,
+      tickets: tickets.filter((ticket): ticket is OrderTicket & TicketPdfSource => Boolean(ticket.id)),
+      maxAttempts: platformConfig.ticket_pdf_wait_max_attempts,
+      delayMs: platformConfig.ticket_pdf_wait_delay_seconds * 1000,
+    });
+
     this.notifClient.emit("notification.ticket_ready", {
       email: order.buyer_email,
       firstName: order.buyer_first_name,
       eventName: order.event_name,
       eventDate: formatEventDate(order.event_start_at),
       eventVenue: order.event_venue_name,
-      tickets: tickets.map((ticket) => ({
-        ticketNumber: ticket.reference,
-        categoryName: ticket.ticket_category_name,
-        seatInfo: ticket.seat_info,
-      })),
+      tickets: ticketItems,
     });
 
     this.audit(user, req, "CUSTOM", "ORDER", id, "Billets renvoyés par le support");

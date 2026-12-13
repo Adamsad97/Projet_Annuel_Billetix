@@ -140,6 +140,7 @@ export class TicketTransferService {
     await manager.save(manager.create(QrTokenHistory, { token: newToken, ticket_id: ticket.id, is_current: true }));
     Object.assign(ticket, holder);
     ticket.qr_code_token = newToken;
+    ticket.pdf_url = null;
     return manager.save(ticket);
   }
 

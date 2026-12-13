@@ -185,9 +185,19 @@ export class NotificationController {
     this.ack(rmqContext);
   }
 
-  /** Sécurité : aucun billet ni QR code dans l'email, seulement un bouton vers l'application (connexion exigée). */
+  /** Billets nominatifs prêts : PDFs avec QR code signé joints à l'email + accès espace client. */
   @EventPattern('notification.ticket_ready')
   async onTicketReady(@Payload() data: TicketReadyDto, @Ctx() rmqContext: RmqContext) {
+    const attachments: MailAttachment[] = [];
+    for (const ticket of data.tickets) {
+      if (!ticket.pdfBase64) continue;
+      attachments.push({
+        filename: ticket.filename || `billet-${ticket.ticketNumber}.pdf`,
+        content: Buffer.from(ticket.pdfBase64, 'base64'),
+        contentType: 'application/pdf',
+      });
+    }
+
     await this.mail.send({
       to: data.email,
       subject: `Vos billets pour ${data.eventName} sont disponibles — BilleTix`,
@@ -199,8 +209,11 @@ export class NotificationController {
         eventVenue: data.eventVenue,
         ticketCount: data.tickets.length,
         plural: data.tickets.length > 1,
+        hasPdfs: attachments.length > 0,
+        tickets: data.tickets.map(({ pdfBase64: _pdf, ...rest }) => rest),
         ticketsUrl: this.reauthUrl('/profil/billets'),
       },
+      ...(attachments.length > 0 ? { attachments } : {}),
     });
     this.ack(rmqContext);
   }

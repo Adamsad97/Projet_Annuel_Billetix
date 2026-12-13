@@ -11,11 +11,13 @@ import {
   HttpStatus,
   Inject,
   Logger,
+  Optional,
   Param,
   Post,
   Query,
   Req,
   Res,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { Request, Response } from "express";
 import { clientIp, logAccess } from "../common/access-log";
@@ -42,6 +44,8 @@ import { findScheduleConflict, type ScheduledEvent } from "./agent-schedule";
 import { assertCanBuyTickets, canHoldTickets } from "../common/purchase-roles";
 import { sellerRefundCentsFor } from "./seller-refund";
 import { CreditNoteIssuer } from "../credit-notes/credit-note-issuer.service";
+import { emitTicketPdf, ensureTicketPdfUrl, prepareTicketReadyItems, type TicketPdfSource } from "../common/ticket-pdf";
+import { UploadService } from "../upload/upload.service";
 
 
 /** Ligne de tickets.ticket_transfers (ticket-service). */
@@ -105,17 +109,10 @@ interface AccountSummary {
   is_suspended?: boolean;
 }
 
-/** Billet tel que renvoyé par le ticket-service (champs utiles aux emails). */
-interface TransferredTicket {
+/** Billet tel que renvoyé par le ticket-service (champs utiles aux emails et au PDF). */
+interface TransferredTicket extends TicketPdfSource {
   id: string;
   reference: string;
-  event_name: string;
-  event_start_at: string;
-  event_venue_name: string;
-  ticket_category_name: string;
-  seat_info?: string;
-  holder_first_name: string;
-  buyer_email: string;
 }
 
 @ApiTags("tickets")
@@ -135,6 +132,8 @@ export class TicketController {
     @Inject("ADMIN_SERVICE") private readonly adminClient: ClientProxy,
     private readonly realtime: RealtimePublisher,
     private readonly creditNotes: CreditNoteIssuer,
+    @Optional() @Inject("PDF_SERVICE") private readonly pdfClient?: ClientProxy,
+    @Optional() private readonly uploads?: UploadService,
   ) {}
 
   /** Échec de lecture des préférences : on notifie quand même (fail-open), sans bloquer le remboursement. */
@@ -387,6 +386,56 @@ export class TicketController {
     };
   }
 
+  /** Billet PDF nominatif avec QR code signé, réservé au titulaire tant que le billet est utilisable. */
+  @Get(":id/pdf")
+  @ApiOperation({ summary: "Télécharger le billet PDF nominatif (le sien uniquement)" })
+  async downloadPdf(
+    @CurrentUser() user: JwtPayload,
+    @Param("id", UuidPipe) id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const ticket = await firstValueFrom(
+      this.ticketClient.send<TicketPdfSource & { buyer_id: string; status: string }>("ticket.get", { id }),
+    );
+    if (ticket.buyer_id !== user.sub) {
+      throw new ForbiddenException("Ce billet ne vous appartient pas");
+    }
+    if (!["GENERATED", "SENT"].includes(ticket.status)) {
+      throw new ForbiddenException("Ce billet n'est pas utilisable : aucun PDF à télécharger.");
+    }
+    if (!this.uploads) {
+      throw new ServiceUnavailableException("Service de stockage indisponible.");
+    }
+
+    const config = await firstValueFrom(
+      this.adminClient.send<{ ticket_pdf_wait_max_attempts: number; ticket_pdf_wait_delay_seconds: number }>(
+        "admin.get_platform_config",
+        {},
+      ),
+    ).catch(() => ({ ticket_pdf_wait_max_attempts: 5, ticket_pdf_wait_delay_seconds: 2 }));
+
+    const pdfUrl = await ensureTicketPdfUrl(
+      this.ticketClient,
+      this.pdfClient,
+      ticket,
+      config.ticket_pdf_wait_max_attempts,
+      config.ticket_pdf_wait_delay_seconds * 1000,
+    );
+    if (!pdfUrl) {
+      throw new ServiceUnavailableException("Billet PDF en cours de génération, réessayez dans un instant.");
+    }
+
+    const pdf = await this.uploads.readStoredFile(pdfUrl);
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="billet-${ticket.reference}.pdf"`,
+      "Cache-Control": "no-store, private",
+    });
+    res.send(pdf);
+    logAccess(this.adminClient, user, req, "TICKET_PDF_DOWNLOADED", { type: "TICKET", id, reference: ticket.reference });
+  }
+
   /** Détail d'un billet réservé à son titulaire actuel. */
   @Get(":id")
   @ApiOperation({ summary: "Détail d'un billet (le sien uniquement, sans QR code)" })
@@ -496,6 +545,12 @@ export class TicketController {
         event_name: transfer.event_name,
       },
     );
+
+    if (this.pdfClient && ticket.event_name) {
+      emitTicketPdf(this.ticketClient, this.pdfClient, ticket).catch((err) =>
+        this.logger.warn(`Régénération PDF billet ${ticket.reference} après don échouée : ${(err as Error)?.message}`),
+      );
+    }
 
     this.notifClient.emit("notification.ticket_transferred", {
       ticketReference: ticket.reference,
@@ -772,22 +827,30 @@ export class TicketController {
     const ticket = await firstValueFrom(
       this.ticketClient.send<TransferredTicket>("ticket.get", { id: ticketId }),
     );
+    const config = await firstValueFrom(
+      this.adminClient.send<{ ticket_pdf_wait_max_attempts: number; ticket_pdf_wait_delay_seconds: number }>(
+        "admin.get_platform_config",
+        {},
+      ),
+    ).catch(() => ({ ticket_pdf_wait_max_attempts: 5, ticket_pdf_wait_delay_seconds: 2 }));
 
-    // Le billet ne se consulte que dans l'application : l'email ne contient
-    // ni billet ni QR code.
+    const ticketItems = await prepareTicketReadyItems({
+      ticketClient: this.ticketClient,
+      pdfClient: this.pdfClient,
+      uploads: this.uploads,
+      tickets: [ticket],
+      maxAttempts: config.ticket_pdf_wait_max_attempts,
+      delayMs: config.ticket_pdf_wait_delay_seconds * 1000,
+      forceRegenerate: true,
+    });
+
     this.notifClient.emit("notification.ticket_ready", {
       email: ticket.buyer_email,
       firstName: ticket.holder_first_name,
       eventName: ticket.event_name,
       eventDate: formatEventDate(ticket.event_start_at),
       eventVenue: ticket.event_venue_name,
-      tickets: [
-        {
-          ticketNumber: ticket.reference,
-          categoryName: ticket.ticket_category_name,
-          seatInfo: ticket.seat_info,
-        },
-      ],
+      tickets: ticketItems,
     });
   }
 

@@ -11,8 +11,14 @@ class TicketReadyItemDto {
   @IsString()
   @IsOptional()
   seatInfo?: string;
-  // Ni QR code ni PDF dans l'email (sécurité) : le billet se consulte dans
-  // l'application, après connexion.
+
+  @IsString()
+  @IsOptional()
+  pdfBase64?: string;
+
+  @IsString()
+  @IsOptional()
+  filename?: string;
 }
 
 export class TicketReadyDto {

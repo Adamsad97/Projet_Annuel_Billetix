@@ -4,6 +4,7 @@ import { firstValueFrom } from "rxjs";
 import { RealtimePublisher } from "../realtime/realtime.publisher";
 import { UploadService } from "../upload/upload.service";
 import { DEFAULT_EVENT_TIMEZONE, formatEventDate } from "../common/event-date";
+import { prepareTicketReadyItems, type TicketPdfSource } from "../common/ticket-pdf";
 
 /** Traitement post-achat (billets, facture, notifications, reversement), payant comme gratuit. */
 
@@ -185,31 +186,28 @@ export class PurchaseFulfillmentService {
         // Mappe id → order_item_id attendu par ticket-service.
         items: items.map((item) => ({ ...item, order_item_id: item.id })),
       }),
-    )) as Array<{
-      id: string;
-      reference: string;
-      ticket_category_name: string;
-      unit_price_ttc: number;
-      seat_info?: string;
-      holder_first_name: string;
-      holder_last_name: string;
-    }>;
+    )) as TicketPdfSource[];
 
     // Signal temps réel — le dashboard organisateur ouvert sur cet événement se rafraîchit
     this.realtime.dashboardChanged(order.event_id, "sale");
 
-    // Sécurité : ni billet ni QR par email, seulement un accès à l'application puis la facture.
+    // Génère les billets PDF nominatifs (QR signé Ed25519) et les joint à l'email.
+    const ticketItems = await prepareTicketReadyItems({
+      ticketClient: this.ticketClient,
+      pdfClient: this.pdfClient,
+      uploads: this.uploads,
+      tickets,
+      maxAttempts: platformConfig.ticket_pdf_wait_max_attempts,
+      delayMs: platformConfig.ticket_pdf_wait_delay_seconds * 1000,
+    });
+
     this.notifClient.emit("notification.ticket_ready", {
       email: order.buyer_email,
       firstName: order.buyer_first_name,
       eventName: order.event_name,
       eventDate: formatEventDate(order.event_start_at),
       eventVenue: order.event_venue_name,
-      tickets: tickets.map((ticket) => ({
-        ticketNumber: ticket.reference,
-        categoryName: ticket.ticket_category_name,
-        seatInfo: ticket.seat_info,
-      })),
+      tickets: ticketItems,
     });
 
     // Réservation gratuite : l'email d'accès aux billets suffit — pas de

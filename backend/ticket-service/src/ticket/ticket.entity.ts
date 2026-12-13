@@ -97,6 +97,10 @@ export class Ticket {
   @Column({ unique: true })
   qr_code_token: string;
 
+  /** Localisateur du billet PDF nominatif dans MinIO (bucket privé tickets). */
+  @Column({ type: 'varchar', nullable: true })
+  pdf_url: string | null;
+
   // ─── Statut & scan ────────────────────────────────────────────────────────────
 
   @Column({ type: 'enum', enum: TicketStatus, default: TicketStatus.GENERATED })
