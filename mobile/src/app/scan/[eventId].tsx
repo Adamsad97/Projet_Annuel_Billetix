@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -27,6 +28,8 @@ import {
 } from "@/api/scan";
 import { clearQueue, enqueue, loadPack, loadQueue, markUsedInPack, savePack } from "@/scan/offline-store";
 import { verifyOffline } from "@/scan/offline-verify";
+import { useEventLiveUpdates, type LiveChangeReason } from "@/scan/live-updates";
+import { useScanSounds } from "@/scan/scan-sounds";
 import { VERDICTS, type Tone } from "@/scan/verdicts";
 import { useSession } from "@/session";
 import { colors } from "@/theme";
@@ -63,6 +66,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
 
   const [torch, setTorch] = useState(false);
+  const { soundEnabled, changeSoundEnabled, playScanSound } = useScanSounds();
   const [paused, setPaused] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualCode, setManualCode] = useState("");
@@ -126,6 +130,35 @@ export default function ScanScreen() {
       );
     }
   }, [token, eventId]);
+
+  // Liste hors ligne rechargée à chaque vente : un billet acheté à l'instant reste vérifiable
+  // si le réseau tombe. Plusieurs ventes rapprochées = un seul rechargement de plus.
+  const packRefreshRunning = useRef(false);
+  const packRefreshRequested = useRef(false);
+  const refreshPackAfterSale = useCallback(async () => {
+    if (packRefreshRunning.current) {
+      packRefreshRequested.current = true;
+      return;
+    }
+    packRefreshRunning.current = true;
+    try {
+      do {
+        packRefreshRequested.current = false;
+        await refreshPack();
+      } while (packRefreshRequested.current);
+    } finally {
+      packRefreshRunning.current = false;
+    }
+  }, [refreshPack]);
+
+  const handleLiveChange = useCallback(
+    (reason: LiveChangeReason) => {
+      void refreshStats();
+      if (reason === "sale") void refreshPackAfterSale();
+    },
+    [refreshStats, refreshPackAfterSale],
+  );
+  const live = useEventLiveUpdates(eventId, token, handleLiveChange);
 
   const syncQueue = useCallback(async () => {
     if (!token || !eventId || syncing.current) return;
@@ -194,6 +227,7 @@ export default function ScanScreen() {
           ? Haptics.NotificationFeedbackType.Warning
           : Haptics.NotificationFeedbackType.Error;
     void Haptics.notificationAsync(haptic).catch(() => undefined);
+    playScanSound(next.tone);
     if (resumeTimer.current) clearTimeout(resumeTimer.current);
     resumeTimer.current = setTimeout(() => {
       busy.current = false;
@@ -299,6 +333,7 @@ export default function ScanScreen() {
   }
 
   const countLabel = stats ? `${stats.admitted} / ${stats.expected}` : "—";
+  const remaining = stats ? Math.max(stats.expected - stats.admitted, 0) : null;
 
   return (
     <View style={styles.screen}>
@@ -315,9 +350,12 @@ export default function ScanScreen() {
 
       <View style={styles.top} pointerEvents="none">
         <Text style={styles.count}>{countLabel}</Text>
-        <Text style={styles.countHint}>{statsLive ? "entrées sur le serveur" : "entrées sur ce téléphone"}</Text>
+        <Text style={styles.countHint}>
+          {statsLive ? "entrées sur le serveur" : "entrées sur ce téléphone"}
+          {remaining !== null ? ` · ${remaining} restant${remaining > 1 ? "s" : ""} à entrer` : ""}
+        </Text>
         <Text style={styles.statusLine}>
-          {online ? "En ligne" : "Hors ligne"}
+          {!online ? "Hors ligne" : live ? "En direct" : "En ligne"}
           {pending > 0 ? ` · ${pending} scan${pending > 1 ? "s" : ""} à envoyer` : ""}
         </Text>
         {packNote ? <Text style={styles.note}>{packNote}</Text> : null}
@@ -339,6 +377,17 @@ export default function ScanScreen() {
         <Pressable onPress={() => setTorch((current) => !current)} style={[styles.action, torch && styles.actionOn]}>
           <Text style={styles.actionLabel}>{torch ? "Lampe allumée" : "Lampe"}</Text>
         </Pressable>
+        <View style={[styles.action, styles.soundAction]}>
+          <Text style={styles.actionLabel}>Bip</Text>
+          <Switch
+            value={soundEnabled}
+            onValueChange={changeSoundEnabled}
+            trackColor={{ false: colors.line, true: colors.brand }}
+            thumbColor="#fff"
+            ios_backgroundColor={colors.line}
+            accessibilityLabel="Bip sonore après chaque scan"
+          />
+        </View>
         <Pressable onPress={openManual} style={styles.action}>
           <Text style={styles.actionLabel}>Saisie du code</Text>
         </Pressable>
@@ -426,6 +475,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   actionOn: { backgroundColor: colors.brand },
+  soundAction: { flexDirection: "row", gap: 8 },
   actionLabel: { color: "#fff", fontWeight: "700" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" },
   modalCard: { backgroundColor: colors.card, padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 },

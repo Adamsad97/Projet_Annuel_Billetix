@@ -18,3 +18,8 @@ const devHost = devMachineHost();
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL ??
   (devHost ? `http://${devHost}:4000/api/v1` : "http://localhost:4000/api/v1");
+
+// Service temps réel (ventes et entrées en direct), sur la même machine que l'API en développement.
+// Forcer une adresse : EXPO_PUBLIC_REALTIME_URL=http://<ip-du-pc>:3010
+export const REALTIME_URL =
+  process.env.EXPO_PUBLIC_REALTIME_URL ?? (devHost ? `http://${devHost}:3010` : "http://localhost:3010");
