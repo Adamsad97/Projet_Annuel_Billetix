@@ -78,15 +78,5 @@ describe("vérification QR hors ligne", () => {
     const wrongSignature = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, payload));
     const wrong = `BTX3.${base64Url(payload)}.${base64Url(wrongSignature)}`;
     expect(await verifyOffline(wrong, ready, NOW)).toEqual({ result: "WRONG_EVENT", ticketId });
-
-    // QR d'un billet PDF nominatif (version 2) : valide sans rotation courte
-    const pdfPayload = new Uint8Array(47);
-    pdfPayload[0] = 2;
-    pdfPayload.set(uuidBytes(ticketId), 1);
-    pdfPayload.set(uuidBytes(eventId), 17);
-    pdfPayload.set([1, 2, 3, 4, 5, 6, 7, 8], 39);
-    const pdfSignature = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, keys.privateKey, pdfPayload));
-    const pdfRaw = `BTX3.${base64Url(pdfPayload)}.${base64Url(pdfSignature)}`;
-    expect(await verifyOffline(pdfRaw, ready, NOW)).toEqual({ result: "SUCCESS", ticketId });
   });
 });

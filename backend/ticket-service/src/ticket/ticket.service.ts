@@ -54,26 +54,6 @@ export class TicketService {
     };
   }
 
-  /** QR signé Ed25519 (BTX3 v2) embarqué dans le billet PDF nominatif : lié au porteur actuel, sans rotation courte. */
-  async getPdfQr(id: string): Promise<{ qr_code_url: string }> {
-    const ticket = await this.getById(id);
-    const text = this.qrSigner.signPdf({
-      ticketId: ticket.id,
-      eventId: ticket.event_id,
-      tokenFingerprint: tokenFingerprint(ticket.qr_code_token),
-    });
-    return {
-      qr_code_url: await QRCode.toDataURL(text, { errorCorrectionLevel: 'M', width: 320 }),
-    };
-  }
-
-  /** Enregistre le localisateur du billet PDF généré par pdf-service. */
-  async setPdfUrl(id: string, url: string): Promise<Ticket> {
-    const ticket = await this.getById(id);
-    ticket.pdf_url = url;
-    return this.repo.save(ticket);
-  }
-
   /** Entrées d'un événement : billets scannés sur l'ensemble des billets valables. */
   async getEntryStats(eventId: string): Promise<{ admitted: number; expected: number }> {
     const rows: Array<{ status: TicketStatus; count: string }> = await this.repo
@@ -267,18 +247,16 @@ export class TicketService {
       });
     }
 
-    if (claims.version !== 2) {
-      const { ticket_qr_rotation_tolerance_steps: tolerance } = await this.platformConfig.get();
-      const periodMs = claims.validSeconds * 1000;
-      const toleranceMs = tolerance * periodMs;
-      const validFromMs = claims.validFrom * 1000;
-      if (at.getTime() < validFromMs - toleranceMs || at.getTime() >= validFromMs + periodMs + toleranceMs) {
-        throw new RpcException({
-          statusCode: 409,
-          code: 'EXPIRED',
-          message: "QR code expiré — le porteur doit afficher son billet en direct depuis l'application",
-        });
-      }
+    const { ticket_qr_rotation_tolerance_steps: tolerance } = await this.platformConfig.get();
+    const periodMs = claims.validSeconds * 1000;
+    const toleranceMs = tolerance * periodMs;
+    const validFromMs = claims.validFrom * 1000;
+    if (at.getTime() < validFromMs - toleranceMs || at.getTime() >= validFromMs + periodMs + toleranceMs) {
+      throw new RpcException({
+        statusCode: 409,
+        code: 'EXPIRED',
+        message: "QR code expiré — le porteur doit afficher son billet en direct depuis l'application",
+      });
     }
 
     const ticket = await this.repo.findOne({ where: { id: claims.ticketId } });
@@ -385,7 +363,6 @@ export class TicketService {
     ticket.holder_first_name = newHolderFirstName;
     ticket.holder_last_name = newHolderLastName;
     ticket.status = TicketStatus.SENT;
-    ticket.pdf_url = null;
     // Nouveau jeton courant ; l'ancien reste dans l'historique et ressort SUPERSEDED.
     await this.qrHistoryRepo.update({ token: ticket.qr_code_token }, { is_current: false });
     const newToken = this.generateOpaqueToken();

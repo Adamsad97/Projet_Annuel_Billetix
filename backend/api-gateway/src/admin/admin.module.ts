@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { EventModule } from "../event/event.module";
-import { UploadModule } from "../upload/upload.module";
 import { AdminController } from "./admin.controller";
 import { BankTransfersController } from "./bank-transfers.controller";
 
@@ -9,7 +8,6 @@ import { BankTransfersController } from "./bank-transfers.controller";
   imports: [
     // EventRefundService : remboursements après une annulation.
     EventModule,
-    UploadModule,
     ClientsModule.register([
       {
         name: "NOTIFICATION_SERVICE",

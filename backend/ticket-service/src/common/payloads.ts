@@ -137,10 +137,6 @@ export class VerifyQrPayload {
   @IsString() @MaxLength(512) token: string;
 }
 
-export class SetTicketPdfUrlPayload extends IdPayload {
-  @IsString() @MaxLength(1000) url: string;
-}
-
 export class MarkUsedPayload extends IdPayload {
   @IsUUID() agent_id: string;
   @IsOptional() @IsString() @MaxLength(300) device_info?: string;

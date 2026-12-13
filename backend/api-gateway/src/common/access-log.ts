@@ -3,7 +3,7 @@ import { Request } from "express";
 import { JwtPayload } from "./decorators/current-user.decorator";
 
 export type AccessLogAction =
-  "TICKET_QR_VIEWED" | "TICKET_PDF_DOWNLOADED" | "INVOICE_DOWNLOADED" | "TICKET_TRANSFERRED" | "TICKET_TRANSFER_REVERT_REQUESTED";
+  "TICKET_QR_VIEWED" | "INVOICE_DOWNLOADED" | "TICKET_TRANSFERRED" | "TICKET_TRANSFER_REVERT_REQUESTED";
 
 /** Journalise l'accès du titulaire à son billet ou sa facture (IP, appareil), sans jamais bloquer l'accès. */
 /**

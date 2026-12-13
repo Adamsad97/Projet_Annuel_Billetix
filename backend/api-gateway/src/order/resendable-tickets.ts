@@ -1,9 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 
-import type { TicketPdfSource } from "../common/ticket-pdf";
-
-/** Billet tel que renvoyé par ticket.get_by_order (champs utiles au renvoi et au PDF). */
-export interface OrderTicket extends Partial<TicketPdfSource> {
+/** Billet tel que renvoyé par ticket.get_by_order (champs utiles au renvoi). */
+export interface OrderTicket {
   reference: string;
   ticket_category_name: string;
   seat_info: string | null;

@@ -8,7 +8,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { TicketVisual } from "@/components/tickets/ticket-visual";
 import { SiblingTicketsNav } from "@/components/tickets/sibling-tickets-nav";
 import { ResaleManagePanel } from "@/components/tickets/resale-manage-panel";
-import { downloadTicketPdf, getTicket } from "@/lib/api/tickets";
+import { getTicket } from "@/lib/api/tickets";
 import { downloadInvoice, getOrder } from "@/lib/api/orders";
 import { apiTicketToDetail } from "@/lib/mappers/profile-mappers";
 import type { TicketDetail } from "@/lib/constants/ticket-detail";
@@ -25,7 +25,6 @@ import { useRealtimeEvent, type TicketScannedMessage } from "@/lib/realtime/sock
 export default function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [downloading, setDownloading] = useState(false);
-  const [downloadingTicket, setDownloadingTicket] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [ticket, setTicket] = useState<TicketDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -106,30 +105,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
           <TicketVisual ticket={ticket} />
 
           <div className="mt-6 flex flex-col gap-3">
-            {ticket.status === "valid" ? (
-              <button
-                type="button"
-                disabled={downloadingTicket}
-                onClick={async () => {
-                  setDownloadingTicket(true);
-                  setDownloadError(null);
-                  try {
-                    await downloadTicketPdf(id, ticket.reference);
-                  } catch (err) {
-                    setDownloadError(
-                      err instanceof ApiError ? err.message : t("Téléchargement impossible, veuillez réessayer."),
-                    );
-                  } finally {
-                    setDownloadingTicket(false);
-                  }
-                }}
-                className={buttonClass("primary", "w-full rounded-full py-3 text-center text-sm disabled:opacity-60")}
-              >
-                {downloadingTicket ? t("Téléchargement…") : t("⬇️ Télécharger mon billet (PDF)")}
-              </button>
-            ) : null}
-
-            {/* La facture sert de preuve comptable ; pour un billet offert, elle appartient à l'acheteur d'origine. */}
+            {/* Pas de billet PDF : la facture sert de preuve d'achat ; pour un billet offert, elle appartient à l'acheteur d'origine. */}
             {ticket.unitPriceTtc === 0 ? null : ticket.receivedFrom ? (
               <p className="rounded-xl bg-hairline-1 px-4 py-3 text-center text-sm text-ink-4">
                 {t("Billet reçu en cadeau : la facture reste celle de la personne qui l'a acheté.")}

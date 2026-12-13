@@ -263,23 +263,6 @@ describe('TicketService', () => {
       expect(pack.tickets).toEqual([{ id: TICKET_ID, fingerprint: expect.stringMatching(/^[0-9a-f]{16}$/), status: TicketStatus.SENT }]);
       expect(JSON.stringify(pack)).not.toContain('jeton-courant');
     });
-
-    it('billet PDF (BTX3 v2) : signé Ed25519, sans expiration courte, invalidé après transfert/revente', async () => {
-      const signPdfSpy = jest.spyOn(signer, 'signPdf');
-      const qrResult = await service.getPdfQr(TICKET_ID);
-      expect(qrResult.qr_code_url).toMatch(/^data:image\/png;base64,/);
-      const pdfQrText = signPdfSpy.mock.results[0].value as string;
-
-      // Valide même bien après la période de rotation courte
-      await expect(service.verifyQr(pdfQrText, new Date(Date.now() + 7 * 24 * 3600_000))).resolves.toMatchObject({
-        valid: true,
-        ticket: { id: TICKET_ID },
-      });
-
-      // Invalidé si le billet change de titulaire
-      repo.findOne.mockResolvedValue(ticketRow({ qr_code_token: 'nouveau-jeton-apres-don' }));
-      await expect(service.verifyQr(pdfQrText)).rejects.toMatchObject({ error: { code: 'SUPERSEDED' } });
-    });
   });
 
   describe('Ticket — sérialisation des réponses RPC', () => {

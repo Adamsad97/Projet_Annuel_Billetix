@@ -1,7 +1,7 @@
 // Client pour les endpoints /tickets de l'api-gateway
 // (backend/api-gateway/src/ticket/ticket.controller.ts). Câblage réel.
 
-import { apiDownload, apiGet, apiPost } from "./client";
+import { apiGet, apiPost } from "./client";
 
 export type ApiTicketStatus = "GENERATED" | "SENT" | "FOR_RESALE" | "USED" | "CANCELLED" | "REFUNDED";
 
@@ -116,11 +116,6 @@ export function getTicketsByOrder(orderId: string): Promise<ApiTicket[]> {
 
 export function getTicket(id: string): Promise<ApiTicket> {
   return apiGet<ApiTicket>(`/tickets/${id}`);
-}
-
-/** Billet PDF nominatif avec QR signé, servi uniquement à son titulaire connecté. */
-export function downloadTicketPdf(ticketId: string, reference: string): Promise<void> {
-  return apiDownload(`/tickets/${ticketId}/pdf`, `billet-${reference}.pdf`);
 }
 
 // Prix initial du billet et commande remboursée fixés par le serveur

@@ -48,10 +48,7 @@ export async function verifyOffline(raw: string, pack: OfflinePack, at: Date = n
   }
   const payload = fromBase64Url(match[1]);
   const signature = fromBase64Url(match[2]);
-  const version = payload[0];
-  if (payload.length !== PAYLOAD_LENGTH || signature.length !== 64 || (version !== 1 && version !== 2)) {
-    return { result: "INVALID" };
-  }
+  if (payload.length !== PAYLOAD_LENGTH || signature.length !== 64 || payload[0] !== 1) return { result: "INVALID" };
 
   let authentic: boolean;
   try {
@@ -69,11 +66,9 @@ export async function verifyOffline(raw: string, pack: OfflinePack, at: Date = n
   const fingerprint = hex(payload.subarray(39, 47));
 
   if (eventId !== pack.event.id) return { result: "WRONG_EVENT", ticketId };
-  if (version === 1) {
-    const tolerance = pack.tolerance_steps * periodMs;
-    if (at.getTime() < validFrom - tolerance || at.getTime() >= validFrom + periodMs + tolerance) {
-      return { result: "EXPIRED", ticketId };
-    }
+  const tolerance = pack.tolerance_steps * periodMs;
+  if (at.getTime() < validFrom - tolerance || at.getTime() >= validFrom + periodMs + tolerance) {
+    return { result: "EXPIRED", ticketId };
   }
 
   const ticket = pack.tickets.find((t) => t.id === ticketId);
