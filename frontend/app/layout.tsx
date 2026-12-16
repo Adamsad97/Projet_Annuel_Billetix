@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     // Base des URL absolues (aperçus de partage, adresses canoniques).
     metadataBase: SITE_URL,
-    title: t("BilleTix — Votre prochain événement commence ici"),
+    title: t("BilleTix — Simple & sûr !"),
     description: t("Concerts, festivals, spectacles près de chez vous. Paiement sécurisé."),
     openGraph: { ...SHARED_OPEN_GRAPH, url: "/" },
   };
