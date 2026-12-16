@@ -2,6 +2,8 @@
 
 Plateforme de billetterie électronique : site web (Next.js), API en microservices (NestJS), appli mobile de contrôle des billets (Expo).
 
+Site en ligne : **https://billetix.muenappy.com**
+
 ## Prérequis
 
 - [Git](https://git-scm.com/)
