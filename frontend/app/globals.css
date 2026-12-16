@@ -122,6 +122,8 @@ body {
   background: var(--color-page);
   color: var(--color-ink-1);
   font-family: Arial, Helvetica, sans-serif;
+  /* Sur mobile, un élément trop large ne doit jamais élargir toute la page. */
+  overflow-x: clip;
 }
 
 /* Curseur « pointer » sur tous les boutons. */
