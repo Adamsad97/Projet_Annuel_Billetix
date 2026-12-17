@@ -1,0 +1,57 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  lint-test-build:
+    name: frontend (lint, typecheck, tests, build)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SITE_URL: https://billetix.muenappy.com
+      NEXT_PUBLIC_API_URL: https://billetix.muenappy.com/api/v1
+      NEXT_PUBLIC_REALTIME_URL: https://billetix.muenappy.com
+      NEXT_PUBLIC_STORAGE_URL: https://billetix-storage.muenappy.com
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci --legacy-peer-deps
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Vérification TypeScript
+        run: npx tsc --noEmit
+
+      - name: Tests unitaires (Vitest)
+        run: npm test
+
+      - name: Build de production (Next.js)
+        run: npm run build
