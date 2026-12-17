@@ -1,0 +1,97 @@
+# Configuration serveur de secours (PC 2 — Windows / Docker Desktop — 192.168.1.38).
+# S'ajoute à docker-compose.yml :
+#   docker compose -f docker-compose.yml -f docker-compose.standby.yml up -d
+# (ou dans .env sur Windows : COMPOSE_FILE=docker-compose.yml;docker-compose.standby.yml)
+#
+# - Expose 9100–9103 pour le load balancing / failover depuis Nginx PC 1 (192.168.1.35).
+# - Expose les 7 bases PostgreSQL sur 9201–9207 pour la synchronisation automatique depuis PC 1.
+# - Le pare-feu Windows doit restreindre ces ports UNIQUEMENT à l'IP source 192.168.1.35.
+
+services:
+  auth-db:
+    ports: !override
+      - "9201:5432"
+  user-db:
+    ports: !override
+      - "9202:5432"
+  event-db:
+    ports: !override
+      - "9203:5432"
+  order-db:
+    ports: !override
+      - "9204:5432"
+  ticket-db:
+    ports: !override
+      - "9205:5432"
+  payment-db:
+    ports: !override
+      - "9206:5432"
+  admin-db:
+    ports: !override
+      - "9207:5432"
+
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  mailpit:
+    ports: !reset []
+
+  minio:
+    ports: !override
+      - "9103:9000"
+
+  api-gateway:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX manquant dans .env}-api-gateway:${IMAGE_TAG:-develop}
+    ports: !override
+      - "9101:4000"
+
+  auth-service:
+    image: ${IMAGE_PREFIX}-auth-service:${IMAGE_TAG:-develop}
+  user-service:
+    image: ${IMAGE_PREFIX}-user-service:${IMAGE_TAG:-develop}
+  event-service:
+    image: ${IMAGE_PREFIX}-event-service:${IMAGE_TAG:-develop}
+  order-service:
+    image: ${IMAGE_PREFIX}-order-service:${IMAGE_TAG:-develop}
+  ticket-service:
+    image: ${IMAGE_PREFIX}-ticket-service:${IMAGE_TAG:-develop}
+  payment-service:
+    image: ${IMAGE_PREFIX}-payment-service:${IMAGE_TAG:-develop}
+  notification-service:
+    image: ${IMAGE_PREFIX}-notification-service:${IMAGE_TAG:-develop}
+
+  realtime-service:
+    image: ${IMAGE_PREFIX}-realtime-service:${IMAGE_TAG:-develop}
+    ports: !override
+      - "9102:3010"
+
+  pdf-service:
+    image: ${IMAGE_PREFIX}-pdf-service:${IMAGE_TAG:-develop}
+  admin-service:
+    image: ${IMAGE_PREFIX}-admin-service:${IMAGE_TAG:-develop}
+
+  frontend:
+    environment:
+      NEXT_PUBLIC_STORAGE_URL: ${NEXT_PUBLIC_STORAGE_URL:-https://billetix-storage.muenappy.com}
+    ports: !override
+      - "9100:3000"
+
+  # Exportateur de métriques système pour Prometheus sur le Serveur Primaire (port 9106)
+  node-exporter:
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    ports:
+      - "9106:9100"
+    networks:
+      - billetix-net
