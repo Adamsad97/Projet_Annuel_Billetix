@@ -52,6 +52,14 @@ export default async function ConfidentialitePage() {
           )}
         </p>
       </LegalSection>
+
+      <LegalSection title={t("Application mobile BilleTix Scan")}>
+        <p>
+          {t(
+            "L'application mobile BilleTix Scan, réservée aux agents de contrôle d'accès, demande l'accès à la caméra uniquement pour lire en temps réel les QR codes des billets. Aucune photo ni vidéo n'est enregistrée ou transmise. Les jetons de session sont stockés de façon chiffrée sur l'appareil, et la liste hors-ligne des billets de l'événement contrôlé est conservée localement uniquement pour assurer la continuité du contrôle sans réseau.",
+          )}
+        </p>
+      </LegalSection>
     </LegalPage>
   );
 }
