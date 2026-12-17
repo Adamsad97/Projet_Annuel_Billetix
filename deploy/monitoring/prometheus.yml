@@ -1,0 +1,90 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          instance: 'serveur-primaire'
+      - targets: ['192.168.1.38:9106']
+        labels:
+          instance: 'serveur-secondaire'
+
+  - job_name: 'billetix-public'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://billetix.muenappy.com/
+          - https://billetix.muenappy.com/api/v1/events
+          - https://billetix-storage.muenappy.com/minio/health/live
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: 'billetix-nodes'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://frontend:3000/']
+        labels: { service: 'frontend', node: 'noeud-1' }
+      - targets: ['http://192.168.1.38:9100/']
+        labels: { service: 'frontend', node: 'noeud-2' }
+      - targets: ['http://api-gateway:4000/health']
+        labels: { service: 'api-gateway', node: 'noeud-1' }
+      - targets: ['http://192.168.1.38:9101/health']
+        labels: { service: 'api-gateway', node: 'noeud-2' }
+      - targets: ['http://realtime-service:3010/health']
+        labels: { service: 'realtime', node: 'noeud-1' }
+      - targets: ['http://192.168.1.38:9102/health']
+        labels: { service: 'realtime', node: 'noeud-2' }
+      - targets: ['http://minio:9000/minio/health/live']
+        labels: { service: 'minio', node: 'noeud-1' }
+      - targets: ['http://192.168.1.38:9103/minio/health/live']
+        labels: { service: 'minio', node: 'noeud-2' }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: 'billetix-microservices'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://auth-service:9001/health']
+        labels: { service: 'auth-service' }
+      - targets: ['http://user-service:9002/health']
+        labels: { service: 'user-service' }
+      - targets: ['http://event-service:9003/health']
+        labels: { service: 'event-service' }
+      - targets: ['http://order-service:9004/health']
+        labels: { service: 'order-service' }
+      - targets: ['http://ticket-service:9005/health']
+        labels: { service: 'ticket-service' }
+      - targets: ['http://payment-service:9006/health']
+        labels: { service: 'payment-service' }
+      - targets: ['http://notification-service:9007/health']
+        labels: { service: 'notification-service' }
+      - targets: ['http://pdf-service:9008/health']
+        labels: { service: 'pdf-service' }
+      - targets: ['http://admin-service:9009/health']
+        labels: { service: 'admin-service' }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
