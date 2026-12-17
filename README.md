@@ -62,6 +62,53 @@ Scanner le QR code affiché avec Expo Go (iPhone : avec l'appareil photo). Sous 
 
 Se connecter avec un compte agent de contrôle, invité par l'organisateur depuis la page de son événement.
 
+## Déploiement en production
+
+Le guide complet (VPS autonome avec Caddy) est disponible dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
+### Architecture bi-serveur (HestiaCP / Nginx + Serveur Secondaire)
+
+En production sur **https://billetix.muenappy.com**, la pile tourne derrière Nginx (SSL Let's Encrypt) avec deux serveurs :
+
+- **Serveur Primaire (Nœud 1)** : `docker-compose.yml` + `docker-compose.hestia.yml` (ports loopback `127.0.0.1:9100–9104`, aucun port base de données exposé publiquement).
+- **Serveur Secondaire (Nœud 2)** : `docker-compose.yml` + `docker-compose.standby.yml` (Load Balancing Actif/Actif sur le frontend Next.js + failover automatique `backup` sur API, Realtime et MinIO).
+- **Templates Nginx HestiaCP** : [deploy/hestia/](deploy/hestia/) (`billetix-app`, `billetix-storage`, `billetix-mail`).
+- **CI/CD** : GitHub Actions exécute les tests/builds backend ([.github/workflows/ci.yml](.github/workflows/ci.yml)) et frontend ([.github/workflows/frontend-ci.yml](.github/workflows/frontend-ci.yml)) avant publication des images backend sur GHCR.
+
+## Sauvegardes 3-2-1 et tests de restauration
+
+La stratégie de sauvegarde applique la règle **3-2-1** sur les 7 bases PostgreSQL et les 4 buckets MinIO (`posters`, `avatars`, `invoices`, `documents`) :
+
+1. **Copie 1** : données actives de production sur le Serveur Primaire.
+2. **Copie 2** : archive compressée `.tar.gz` + empreinte `SHA-256` dans `/home/arole/billetix-backups/daily/` (rétention 14 jours).
+3. **Copie 3 (hors-nœud)** : archive + `SHA-256` répliquées dans le bucket privé `backups` du Serveur Secondaire, en complément de la synchronisation continue toutes les 10 minutes.
+
+```bash
+# Exécuter une sauvegarde 3-2-1 manuelle
+./scripts/backup-321.sh
+
+# Tester la restauration complète dans un conteneur PostgreSQL 16 jetable (zéro impact prod)
+./scripts/test-restore-backup.sh
+
+# Synchroniser manuellement les 7 bases et MinIO vers le Serveur Secondaire
+./scripts/sync-to-standby.sh
+```
+
+Planification `cron` en production :
+- `*/10 * * * *` : réplication vers le Serveur Secondaire (`scripts/sync-to-standby.sh`)
+- `0 3 * * *` : sauvegarde quotidienne 3-2-1 (`scripts/backup-321.sh`)
+- `0 4 * * 0` : test hebdomadaire automatisé de restauration (`scripts/test-restore-backup.sh`)
+
+## Supervision (Grafana & Prometheus)
+
+Une pile légère Prometheus + Blackbox Exporter + Node Exporter + Grafana est fournie dans [docker-compose.monitoring.yml](docker-compose.monitoring.yml) avec un tableau de bord pré-provisionné (disponibilité des 11 microservices, Nœud 1 vs Nœud 2, latence HTTP, expiration SSL et ressources système) :
+
+```bash
+docker compose -f docker-compose.monitoring.yml up -d
+```
+
+Grafana est accessible localement sur `http://127.0.0.1:9105` (ou derrière un sous-domaine Nginx via [deploy/hestia/billetix-grafana.stpl](deploy/hestia/billetix-grafana.stpl)).
+
 ## Arrêter
 
 ```bash
