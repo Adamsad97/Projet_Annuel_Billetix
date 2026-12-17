@@ -1,0 +1,49 @@
+# Stockage MinIO — Actif sur PC 1, bascule automatique sur PC 2 si panne
+upstream billetix_storage {
+    server 127.0.0.1:9103 max_fails=2 fail_timeout=10s;
+    server 192.168.1.38:9103 backup;
+}
+
+server {
+    listen      %ip%:%proxy_ssl_port% ssl;
+    server_name %domain_idn% %alias_idn%;
+    error_log   /var/log/apache2/domains/%domain%.error.log error;
+
+    ssl_certificate     %ssl_pem%;
+    ssl_certificate_key %ssl_key%;
+
+    # TLS 1.3 0-RTT anti-replay
+    if ($anti_replay = 307) { return 307 https://$host$request_uri; }
+    if ($anti_replay = 425) { return 425; }
+
+    include %home%/%user%/conf/web/%domain%/nginx.hsts.conf*;
+
+    ignore_invalid_headers off;
+    client_max_body_size 100M;
+
+    location ~ /\.(?!well-known\/|file) {
+        deny all;
+        return 404;
+    }
+
+    location / {
+        proxy_pass http://billetix_storage;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 2s;
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    location /error/ {
+        alias %home%/%user%/web/%domain%/document_errors/;
+    }
+
+    include %home%/%user%/conf/web/%domain%/nginx.ssl.conf_*;
+}
