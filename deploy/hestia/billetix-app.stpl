@@ -1,0 +1,101 @@
+# Load Balancing Actif/Actif sur le frontend stateless (PC 1 + PC 2)
+upstream billetix_frontend {
+    server 127.0.0.1:9100 max_fails=2 fail_timeout=10s;
+    server 192.168.1.38:9100 max_fails=2 fail_timeout=10s;
+}
+
+# Failover automatique Actif/Passif (backup) sur API et Realtime : évite tout split-brain PostgreSQL
+upstream billetix_api {
+    server 127.0.0.1:9101 max_fails=2 fail_timeout=10s;
+    server 192.168.1.38:9101 backup;
+}
+
+upstream billetix_realtime {
+    server 127.0.0.1:9102 max_fails=2 fail_timeout=10s;
+    server 192.168.1.38:9102 backup;
+}
+
+server {
+    listen      %ip%:%proxy_ssl_port% ssl;
+    server_name %domain_idn% %alias_idn%;
+    error_log   /var/log/apache2/domains/%domain%.error.log error;
+
+    ssl_certificate     %ssl_pem%;
+    ssl_certificate_key %ssl_key%;
+
+    # TLS 1.3 0-RTT anti-replay
+    if ($anti_replay = 307) { return 307 https://$host$request_uri; }
+    if ($anti_replay = 425) { return 425; }
+
+    include %home%/%user%/conf/web/%domain%/nginx.hsts.conf*;
+
+    client_max_body_size 50M;
+
+    # En-tête de diagnostic indiquant le nœud upstream ayant servi la requête
+    add_header X-Upstream-Node $upstream_addr always;
+
+    location ~ /\.(?!well-known\/|file) {
+        deny all;
+        return 404;
+    }
+
+    # Passerelle API (routes /api/v1/*) — Actif sur PC 1, bascule auto sur PC 2 si panne
+    location /api/ {
+        proxy_pass http://billetix_api;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 2s;
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    # Notifications en temps réel (Socket.IO + WebSocket)
+    location /socket.io/ {
+        proxy_pass http://billetix_realtime;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 2s;
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Site web Next.js — Load Balancing Actif/Actif entre PC 1 et PC 2
+    location / {
+        proxy_pass http://billetix_frontend;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 2s;
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    location /error/ {
+        alias %home%/%user%/web/%domain%/document_errors/;
+    }
+
+    include %home%/%user%/conf/web/%domain%/nginx.ssl.conf_*;
+}
