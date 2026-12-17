@@ -1,0 +1,63 @@
+# Hébergement sur serveur HestiaCP (Nginx frontal sur 80/443 + SSL Let's Encrypt).
+# S'ajoute à docker-compose.yml à la place de docker-compose.prod.yml (sans Caddy) :
+#   docker compose -f docker-compose.yml -f docker-compose.hestia.yml up -d
+#
+# - Ports exposés uniquement sur 127.0.0.1 (9100–9104) pour le reverse proxy Nginx HestiaCP.
+# - Aucun conflit avec HestiaCP (80, 443, 8080, 8083, 8443) ni les autres apps locales (3000, 5678, 8026, 8085...).
+# - Les microservices backend utilisent les images publiées par la CI (ghcr.io) ; le site est construit localement.
+
+services:
+  # Ports internes fermés : joignables uniquement sur le réseau Docker billetix-net.
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+
+  # Stockage fichiers public (proxifié par billetix-storage.muenappy.com).
+  minio:
+    ports: !override
+      - "127.0.0.1:${HESTIA_MINIO_PORT:-9103}:9000"
+
+  # Boîte de capture SMTP (proxifiée par billetix-mail.muenappy.com si pas de SMTP externe).
+  mailpit:
+    ports: !override
+      - "127.0.0.1:${HESTIA_MAILPIT_PORT:-9104}:8025"
+
+  # Passerelle API (proxifiée sur billetix.muenappy.com/api/*).
+  api-gateway:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX manquant dans .env}-api-gateway:${IMAGE_TAG:-develop}
+    ports: !override
+      - "127.0.0.1:${HESTIA_API_PORT:-9101}:4000"
+
+  auth-service:
+    image: ${IMAGE_PREFIX}-auth-service:${IMAGE_TAG:-develop}
+  user-service:
+    image: ${IMAGE_PREFIX}-user-service:${IMAGE_TAG:-develop}
+  event-service:
+    image: ${IMAGE_PREFIX}-event-service:${IMAGE_TAG:-develop}
+  order-service:
+    image: ${IMAGE_PREFIX}-order-service:${IMAGE_TAG:-develop}
+  ticket-service:
+    image: ${IMAGE_PREFIX}-ticket-service:${IMAGE_TAG:-develop}
+  payment-service:
+    image: ${IMAGE_PREFIX}-payment-service:${IMAGE_TAG:-develop}
+  notification-service:
+    image: ${IMAGE_PREFIX}-notification-service:${IMAGE_TAG:-develop}
+
+  # Notifications temps réel Socket.IO (proxifiées sur billetix.muenappy.com/socket.io/*).
+  realtime-service:
+    image: ${IMAGE_PREFIX}-realtime-service:${IMAGE_TAG:-develop}
+    ports: !override
+      - "127.0.0.1:${HESTIA_REALTIME_PORT:-9102}:3010"
+
+  pdf-service:
+    image: ${IMAGE_PREFIX}-pdf-service:${IMAGE_TAG:-develop}
+  admin-service:
+    image: ${IMAGE_PREFIX}-admin-service:${IMAGE_TAG:-develop}
+
+  # Site web Next.js (proxifié sur billetix.muenappy.com/).
+  frontend:
+    environment:
+      NEXT_PUBLIC_STORAGE_URL: ${NEXT_PUBLIC_STORAGE_URL:-https://billetix-storage.muenappy.com}
+    ports: !override
+      - "127.0.0.1:${HESTIA_FRONTEND_PORT:-9100}:3000"
